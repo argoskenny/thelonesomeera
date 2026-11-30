@@ -10,6 +10,20 @@ export type Demo = {
 
 export const demos: Demo[] = [
   {
+    title: "Galactic Drift｜銀河漂航",
+    description: "從軌道觀測站出發，捲動穿過恆星誕生的星雲，再回頭看見整座螺旋星系。",
+    image: "/showcase/galactic-drift/assets/orbit.webp",
+    href: "/showcase/galactic-drift/index.html",
+    tags: ["WebGL", "太空探索", "Web Audio"],
+  },
+  {
+    title: "The Course of Empire",
+    description: "捲動畫面穿過美術館的金色畫框，跟著湯瑪斯・科爾的三幅油畫，看同一座港城從盛世走向荒蕪。",
+    image: "/showcase/course-of-empire/assets/og.jpg",
+    href: "/showcase/course-of-empire/index.html",
+    tags: ["Three.js", "互動展覽", "Web Audio"],
+  },
+  {
     title: "ELSEWHERE 場景選集",
     description: "十五個可自由漫遊的 3D 場景，從雨夜饒河街到阿爾卑斯湖畔山城，每個入口皆附製作模型。",
     image: "/showcase/suprise-demo/assets/hallstatt/preview.webp",

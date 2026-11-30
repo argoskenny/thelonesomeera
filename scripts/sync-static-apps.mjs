@@ -18,6 +18,12 @@ function handleMissing(message) {
 
 const syncTargets = [
   {
+    name: "galactic-drift",
+    sourceDir: "showcase/galactic-drift",
+    targetDir: "public/showcase/galactic-drift",
+    entries: ["index.html", "style.css", "main.js", "flight.js", "sound.js", "assets"],
+  },
+  {
     name: "suprise-demo",
     sourceDir: "showcase/suprise-demo/dist",
     targetDir: "public/showcase/suprise-demo",
@@ -125,7 +131,16 @@ function ensureEntriesExist(sourceDir, entries) {
   return null;
 }
 
-for (const target of syncTargets) {
+const names = process.argv.slice(2).filter((arg) => arg !== "--allow-skip");
+for (const name of names) {
+  if (!syncTargets.some((target) => target.name === name)) {
+    console.error(`[sync-static] unknown project: ${name}`);
+    process.exit(1);
+  }
+}
+const targets = names.length ? syncTargets.filter((target) => names.includes(target.name)) : syncTargets;
+
+for (const target of targets) {
   const sourceDir = path.join(rootDir, target.sourceDir);
   const targetDir = path.join(rootDir, target.targetDir);
 

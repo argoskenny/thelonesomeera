@@ -147,6 +147,8 @@ async function waitUntilReady() {
 }
 
 const checks = [
+  ["/showcase/galactic-drift/", "Galactic Drift"],
+  ["/showcase/course-of-empire/", "The Course of Empire"],
   ["/showcase/suprise-demo/index.html", "ELSEWHERE"],
   ["/showcase/suprise-demo/raohe/index.html", "GPT 6.2 Astra"],
   ["/", "The Lonesome Era"],

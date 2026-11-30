@@ -25,6 +25,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
+            showcase/course-of-empire/package-lock.json
             showcase/androidtest/package-lock.json
             showcase/cod2/package-lock.json
             showcase/room/package-lock.json

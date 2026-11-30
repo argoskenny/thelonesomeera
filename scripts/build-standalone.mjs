@@ -18,6 +18,11 @@ function handleMissing(message) {
 }
 
 const tasks = [
+  {
+    name: "course-of-empire",
+    checkPath: "showcase/course-of-empire/package.json",
+    command: ["npm", "run", "build:course-of-empire"],
+  },
   { name: "suprise-demo", checkPath: "showcase/suprise-demo/package.json", command: ["npm", "--prefix", "showcase/suprise-demo", "run", "build"] },
   {
     name: "easylog",
