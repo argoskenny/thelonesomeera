@@ -1,4 +1,4 @@
-import{a1 as n,V as s,ab as i}from"./three-engine-CqPjmk1h.js";class u extends n{constructor(e){super({uniforms:{tDiffuse:{value:null},depthMap:{value:null},inverseProjection:{value:new i},projectionScale:{value:new s}},vertexShader:"varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",fragmentShader:`
+import{a1 as n,V as s,ab as i}from"./three-engine-BRMn0hTP.js";class u extends n{constructor(e){super({uniforms:{tDiffuse:{value:null},depthMap:{value:null},inverseProjection:{value:new i},projectionScale:{value:new s}},vertexShader:"varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",fragmentShader:`
         uniform sampler2D tDiffuse,depthMap;
         uniform mat4 inverseProjection;uniform vec2 projectionScale;varying vec2 st;
         vec3 reconstruct(vec2 uv,float depth){

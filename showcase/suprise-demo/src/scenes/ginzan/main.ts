@@ -11,7 +11,6 @@ import { WinterSound } from './weather-sound';
 import { buildInns } from './inns';
 import { buildCanal } from './canal';
 import { buildWinter } from './winter';
-import { addGuests, guestObstacles } from './visitors';
 import { addStreetDetails,streetObstacles } from './street';
 import './style.css';
 const el = (id: string) => document.getElementById(id)!;
@@ -152,9 +151,10 @@ async function init() {
     if(support)view.position.y=(support.heightAt?.(x,z)??support.y)+1.7;
   }
   const winter=buildWinter(scene);
-  const obstacles=[...canal.obstacles,...buildInns(scene),...guestObstacles,...streetObstacles];
+  const obstacles=[...canal.obstacles,...buildInns(scene),...streetObstacles];
   const steam=addStreetDetails(scene);
-  await Promise.all([addGuests(scene,canal.surfaces).finally(()=>manager.itemEnd('ginzan-build')),decoded]);
+  manager.itemEnd('ginzan-build');
+  await decoded;
   renderer.shadowMap.needsUpdate=true;
   const nav=new Navigation(camera,canvas,obstacles,views,
     {minX:-37,maxX:37,minZ:-93,maxZ:42,maxY:40},canal.surfaces,true);
