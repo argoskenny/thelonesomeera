@@ -25,8 +25,8 @@ export const demos: Demo[] = [
   },
   {
     title: "ELSEWHERE 場景選集",
-    description: "十七個可自由漫遊的 3D 場景，從雨夜饒河街到高架橋下的河灣步道，每個入口皆附製作模型。",
-    image: "/showcase/suprise-demo/assets/riverbend/preview.webp",
+    description: "自由漫遊 18 個 3D 場景。沿著夜渡光橋看河岸燈火，也能走進白天的橋下河灣，沿自行車道望向山脊。",
+    image: "/showcase/suprise-demo/assets/moonbridge/preview.webp",
     href: "/showcase/suprise-demo/index.html",
     tags: ["Three.js", "3D 漫遊", "Suprise Demo"],
   },

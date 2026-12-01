@@ -1,0 +1,18 @@
+@import '../hanami/style.css';
+
+:root {
+  --glass: rgba(18, 22, 34, .78);
+  --paper: #f8f3ea;
+  --border: rgba(235, 233, 245, .35);
+  background: #0c111e;
+}
+.shade { background: linear-gradient(180deg, #080b141c, transparent 15% 72%, #07091180) }
+#intro { filter: drop-shadow(0 2px 7px #080a13) }
+#intro h1 { letter-spacing: .13em }
+#intro p { letter-spacing: .36em }
+.tools #locations, #toast { background: #181b2aee }
+.tools #locations button[aria-current=true]:after { background: #cbb3f6 }
+.tools button:hover, .choices button:hover { background: #4a455cde }
+.choices button[aria-pressed=true], #explore { color: #2a2632 }
+#loading, #error { background: #111623; color: #f3edf9 }
+.loader { border-color: #d9c6eb36; border-top-color: #cfb9e7 }
