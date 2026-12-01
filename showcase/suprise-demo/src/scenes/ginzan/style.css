@@ -1,0 +1,8 @@
+@import '../hanami/style.css';
+:root{--glass:rgba(37,40,45,.79);--paper:#fbfaf7;background:#686b72}
+#intro h1{font-family:'Songti TC','Noto Serif CJK TC',serif;font-weight:580;letter-spacing:.14em}
+#intro p{font-family:Georgia,serif;letter-spacing:.26em}
+.tools #locations{background:#292c33ed}
+.tools #locations button[aria-current=true]:after{background:#dfb9a3}
+#loading,#error{background:#ececef;color:#36393e}
+.loader{border-top-color:#916658}
