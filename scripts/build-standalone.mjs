@@ -19,6 +19,16 @@ function handleMissing(message) {
 
 const tasks = [
   {
+    name: "ximen-premiere",
+    checkPath: "showcase/ximen-premiere/package.json",
+    command: ["npm", "run", "build:ximen-premiere"],
+  },
+  {
+    name: "rongan-after-rain",
+    checkPath: "showcase/rongan-after-rain/package.json",
+    command: ["npm", "run", "build:rongan-after-rain"],
+  },
+  {
     name: "course-of-empire",
     checkPath: "showcase/course-of-empire/package.json",
     command: ["npm", "run", "build:course-of-empire"],

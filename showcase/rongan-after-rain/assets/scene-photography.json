@@ -1,0 +1,15 @@
+{
+  "origin": "Original OpenAI ImageGen artwork for the fictional Rongan Night Market",
+  "entrance.webp": "Wide editorial street photograph at eye level after rain. Vanishing point towards the right, weathered Taiwanese apartments, red lanterns, striped vinyl awnings, a vendor at a stainless-steel counter, warm tungsten lights and naturally shaded lower left for the title.",
+  "reference/neighbourhood.webp": "Continuous late-night cylindrical panorama of distant tiled Taiwanese shophouses and apartments. Window grilles, water tanks, shuttered storefronts and sparse warm windows below a near-black indigo sky. The wet street occupies the bottom 15 percent.",
+  "plates": {
+    "panoramas": "Full 360 by 180 degree equirectangular views from an eye height of 1.65 metres in the same fictional Taiwanese market after evening rain. Central horizontal viewing band at street level, sky at the zenith and wet pavement at the nadir. No text overlays, divisions or frames.",
+    "notes": "Documentary still lifes in warm tungsten light and deep green shadows. Paired images were generated as vertical diptychs, split on the horizontal seam and exported individually.",
+    "oven": "A pepper bun stall with a charcoal oven on the double-sided northern street. The close view shows a baker lifting a sesame bun from the oven wall.",
+    "inn": "Seven-storey Rongan Grand Hotel on a narrow corner. Red vertical sign, old green window grilles and stacked air conditioners.",
+    "tea": "An old winter melon tea stand with heavy glass urns under a striped awning. The close view shows the colour of the tea and reflections in the glass.",
+    "fish": "A goldfish scooping stand with low blue tubs and hanging coloured toys. A paper scoop meets the water.",
+    "temple": "Fuan Temple, red doors, a stone dragon pillar, incense burner and a street of food carts beyond its forecourt.",
+    "garage": "A late-opening scooter repair shop. Toolboxes, tyres, a half-lowered shutter and fluorescent light reflected in the wet alley."
+  }
+}

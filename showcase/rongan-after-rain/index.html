@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111612">
+  <meta name="description" content="雨後榕安，一座可自由步行的台灣夜市。漫遊六個街區，聽台北實地錄音，收藏六張街景手記。GPT 6.2 Astra Ultra 製作。">
+  <title>雨後榕安｜After the Rain</title>
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%seal.svg">
+  <link rel="preload" as="image" href="%BASE_URL%entrance.webp">
+</head>
+<body data-mode="title">
+  <main id="app">
+    <div id="world"></div>
+    <div id="panorama" hidden aria-label="360°"></div>
+    <section class="cover" id="cover" aria-labelledby="title">
+      <div class="cover-photo"></div>
+      <div class="cover-copy">
+        <p class="script">After the Rain</p>
+        <h1 id="title">雨後榕安</h1>
+        <p class="intro" data-zh="雨停了。沿著騎樓裡的燈火，走一圈榕安夜市。" data-en="The rain has stopped. Follow the lights into Rongan Night Market."></p>
+        <div class="entry-actions">
+          <button id="enter" class="primary"><span data-zh="走進夜市" data-en="Enter the market"></span><i data-icon="arrow"></i></button>
+          <button id="tour" class="cover-link"><i data-icon="panorama"></i><span data-zh="環景導覽" data-en="Panorama tour"></span></button>
+        </div>
+        <p id="load" aria-live="polite"></p>
+      </div>
+      <footer class="cover-foot"><span data-zh="GPT 6.2 Astra Ultra 製作" data-en="Created by GPT 6.2 Astra Ultra"></span><button id="cover-settings"><i data-icon="settings"></i><span data-zh="聲音與操作" data-en="Sound & controls"></span></button></footer>
+    </section>
+    <header class="top">
+      <div class="brand"><span class="seal" aria-hidden="true">榕</span><span class="brand-type"><strong data-zh="榕安夜市" data-en="Rongan Night Market"></strong><small lang="en">RONG’AN NIGHT MARKET</small></span></div>
+      <div class="top-tools">
+        <button id="sound" class="glass icon-only" aria-label="環境音"></button>
+        <button id="lang" class="glass language" aria-label="Switch to English">EN</button>
+        <button id="menu" class="glass icon-only in-walk" aria-label="選單"><i data-icon="pause"></i></button>
+      </div>
+    </header>
+    <div id="walk-hud" hidden>
+      <span class="reticle" aria-hidden="true"></span>
+      <div class="place"><small data-zh="目前位置" data-en="CURRENT LOCATION"></small><b id="location"></b></div>
+      <div class="map-tool"><button id="mini" aria-label="街區地圖"><canvas width="280" height="224"></canvas><span><i data-icon="map"></i><span data-zh="街區地圖" data-en="Street map"></span><kbd>M</kbd></span></button></div>
+      <button id="stall-card" class="glass" hidden><i data-icon="book"></i><span></span><kbd>E</kbd></button>
+      <button id="inspect" class="glass" hidden><i data-icon="book"></i><span></span><kbd>F</kbd></button>
+      <div id="hint" class="hint"></div>
+      <div id="stick" aria-label="移動搖桿"><span></span></div>
+    </div>
+    <div id="tour-hud" hidden>
+      <div class="tour-tools"><button id="tour-back" class="glass"><i data-icon="back"></i><span data-zh="返回" data-en="Back"></span></button><button id="tour-walk" class="glass"><i data-icon="map"></i><span data-zh="從這裡步行" data-en="Walk from here"></span></button></div>
+      <div class="tour-caption"><button id="tour-prev" class="glass icon-only" aria-label="上一站"><i data-icon="back"></i></button><div><small id="tour-index"></small><h2 id="tour-name"></h2><p data-zh="拖曳環顧街景" data-en="Drag to look around"></p></div><button id="tour-next" class="glass icon-only" aria-label="下一站"><i data-icon="arrow"></i></button></div>
+      <p class="tour-loading" id="tour-loading" aria-live="polite"></p>
+    </div>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="panel-top"><span class="panel-brand"><span class="tiny-seal">榕</span> RONG’AN</span><button id="close" class="close" aria-label="關閉"><i data-icon="close"></i></button></div>
+      <div class="panel-body" id="panel-body"></div>
+    </dialog>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body></html>

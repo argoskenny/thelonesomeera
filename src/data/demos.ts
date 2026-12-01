@@ -10,6 +10,20 @@ export type Demo = {
 
 export const demos: Demo[] = [
   {
+    title: "西門町・今晚首映",
+    description: "登上西門町小行星，拍下紅樓、替電影畫看板、採集街聲，把親手完成的短片送上公園銀幕。",
+    image: "/showcase/ximen-premiere/art/planet-poster.webp",
+    href: "/showcase/ximen-premiere/index.html",
+    tags: ["Three.js", "城市探索", "互動電影"],
+  },
+  {
+    title: "雨後榕安｜After the Rain",
+    description: "走進雨後的台灣夜市，沿著六個街區聽攤聲、找老店，收下夜色裡的六張街景手記。GPT 6.2 Astra Ultra 製作。",
+    image: "/showcase/rongan-after-rain/entrance.webp",
+    href: "/showcase/rongan-after-rain/index.html",
+    tags: ["Three.js", "台灣夜市", "第一人稱漫遊"],
+  },
+  {
     title: "Galactic Drift｜銀河漂航",
     description: "從軌道觀測站出發，捲動穿過恆星誕生的星雲，再回頭看見整座螺旋星系。",
     image: "/showcase/galactic-drift/assets/orbit.webp",
