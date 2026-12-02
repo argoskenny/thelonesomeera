@@ -122,14 +122,6 @@ export const demos: Demo[] = [
     tags: ["iOS", "Camera", "Pet Tech"],
     imagePosition: "center top",
   },
-  {
-    title: "小明問答遊戲",
-    description:
-      "把熟悉的網路迷因做成輕鬆問答，搭配聲音、動畫與排行榜。",
-    image: "/showcase/xiaoming/assets/imgs/mvp.png",
-    href: "/showcase/xiaoming/index.html",
-    tags: ["HTML", "Quiz", "Audio"],
-  },
 ];
 
 export const featuredDemos = demos.slice(0, 3);
