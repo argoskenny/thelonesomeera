@@ -147,9 +147,7 @@ async function waitUntilReady() {
 }
 
 const checks = [
-  ["/showcase/ximen-premiere/", "西門町・今晚首映"],
   ["/showcase/rongan-after-rain/", "雨後榕安"],
-  ["/showcase/galactic-drift/", "Galactic Drift"],
   ["/showcase/course-of-empire/", "The Course of Empire"],
   ["/showcase/suprise-demo/index.html", "ELSEWHERE"],
   ["/showcase/suprise-demo/moonbridge/", "夜渡光橋"],

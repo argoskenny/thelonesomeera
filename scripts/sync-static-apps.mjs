@@ -18,12 +18,6 @@ function handleMissing(message) {
 
 const syncTargets = [
   {
-    name: "galactic-drift",
-    sourceDir: "showcase/galactic-drift",
-    targetDir: "public/showcase/galactic-drift",
-    entries: ["index.html", "style.css", "main.js", "flight.js", "sound.js", "assets"],
-  },
-  {
     name: "suprise-demo",
     sourceDir: "showcase/suprise-demo/dist",
     targetDir: "public/showcase/suprise-demo",

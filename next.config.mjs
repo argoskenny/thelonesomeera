@@ -7,9 +7,7 @@ const nextConfig = {
   allowedDevOrigins: ['127.0.0.1'],
   async redirects() {
     return [
-      { source: "/showcase/ximen-premiere", destination: "/showcase/ximen-premiere/index.html", permanent: false },
       { source: "/showcase/rongan-after-rain", destination: "/showcase/rongan-after-rain/index.html", permanent: false },
-      { source: "/showcase/galactic-drift", destination: "/showcase/galactic-drift/index.html", permanent: false },
       { source: "/showcase/course-of-empire", destination: "/showcase/course-of-empire/index.html", permanent: false },
     ];
   },
