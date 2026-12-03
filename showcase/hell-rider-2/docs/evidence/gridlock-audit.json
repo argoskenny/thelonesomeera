@@ -1,0 +1,83 @@
+{
+  "method": {
+    "levels": [
+      5,
+      6
+    ],
+    "fps": 60,
+    "firstSampleAfterStep": 1,
+    "seedStart": 1,
+    "lives": "每個模擬步將生命補至三顆，只用於等里程比較。",
+    "density": {
+      "sampleEverySteps": 30,
+      "lookAheadM": 120,
+      "steerTargetXM": 0.3,
+      "throttle": 0
+    },
+    "overlap": {
+      "sampleEverySteps": 7,
+      "penetrationToleranceM": 0.025,
+      "steerTargetXM": 0.3,
+      "throttle": 0,
+      "countUnit": "每關每個種子的實體配對計一次，檢查取樣當下的車身、行人和固定障礙物。坑洞及另行展開的車門不在取樣範圍。"
+    }
+  },
+  "current": {
+    "module": "src/simulation.js",
+    "density": {
+      "seedCount": 8,
+      "distanceM": 48000,
+      "samples": 8585,
+      "meanOrdinaryVehicles": 25.258,
+      "meanAllEntities": 42.566,
+      "activated": 2090,
+      "byLevel": [
+        {
+          "level": 5,
+          "distanceM": 24000,
+          "samples": 4314,
+          "meanOrdinaryVehicles": 15.498,
+          "meanPedestrians": 4.225,
+          "shareOfOrdinaryVehiclesBelow2mps": 0.292,
+          "meanAllEntities": 26.075,
+          "scheduled": 1001,
+          "activated": 645,
+          "recordedNpcContacts": 1718
+        },
+        {
+          "level": 6,
+          "distanceM": 24000,
+          "samples": 4271,
+          "meanOrdinaryVehicles": 35.117,
+          "meanPedestrians": 9.07,
+          "shareOfOrdinaryVehiclesBelow2mps": 0.558,
+          "meanAllEntities": 59.223,
+          "scheduled": 2455,
+          "activated": 1445,
+          "recordedNpcContacts": 5151
+        }
+      ]
+    },
+    "overlap": {
+      "seedCount": 4,
+      "distanceM": 24000,
+      "samples": 18421,
+      "penetratingPairs": 0,
+      "byLevel": [
+        {
+          "level": 5,
+          "distanceM": 12000,
+          "samples": 9252,
+          "penetratingPairs": 0
+        },
+        {
+          "level": 6,
+          "distanceM": 12000,
+          "samples": 9169,
+          "penetratingPairs": 0
+        }
+      ],
+      "examples": []
+    }
+  }
+}

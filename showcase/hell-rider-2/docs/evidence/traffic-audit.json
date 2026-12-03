@@ -1,0 +1,402 @@
+{
+  "method": {
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "fps": 60,
+    "firstSampleAfterStep": 1,
+    "seedStart": 1,
+    "lives": "每個模擬步將生命補至三顆，只用於等里程比較。",
+    "density": {
+      "sampleEverySteps": 30,
+      "lookAheadM": 120,
+      "steerTargetXM": 0.3,
+      "throttle": 0
+    },
+    "overlap": {
+      "sampleEverySteps": 7,
+      "penetrationToleranceM": 0.025,
+      "steer": 0,
+      "throttle": 0,
+      "countUnit": "每關每個種子的實體配對計一次，檢查取樣當下的車身、行人和固定障礙物。坑洞及另行展開的車門不在取樣範圍。"
+    }
+  },
+  "current": {
+    "module": "src/simulation.js",
+    "density": {
+      "seedCount": 8,
+      "distanceM": 68000,
+      "samples": 12244,
+      "meanOrdinaryVehicles": 13.097,
+      "meanAllEntities": 23.369,
+      "activated": 1682,
+      "byLevel": [
+        {
+          "level": 1,
+          "distanceM": 6400,
+          "samples": 1134,
+          "meanOrdinaryVehicles": 8.822,
+          "meanAllEntities": 15.948,
+          "scheduled": 144,
+          "activated": 109,
+          "recordedNpcContacts": 222
+        },
+        {
+          "level": 2,
+          "distanceM": 12000,
+          "samples": 2182,
+          "meanOrdinaryVehicles": 12.861,
+          "meanAllEntities": 22.5,
+          "scheduled": 453,
+          "activated": 258,
+          "recordedNpcContacts": 675
+        },
+        {
+          "level": 3,
+          "distanceM": 9600,
+          "samples": 1719,
+          "meanOrdinaryVehicles": 10.751,
+          "meanAllEntities": 23.439,
+          "scheduled": 403,
+          "activated": 258,
+          "recordedNpcContacts": 731
+        },
+        {
+          "level": 4,
+          "distanceM": 16000,
+          "samples": 2895,
+          "meanOrdinaryVehicles": 12.763,
+          "meanAllEntities": 22.857,
+          "scheduled": 648,
+          "activated": 412,
+          "recordedNpcContacts": 1195
+        },
+        {
+          "level": 5,
+          "distanceM": 24000,
+          "samples": 4314,
+          "meanOrdinaryVehicles": 15.498,
+          "meanAllEntities": 26.075,
+          "scheduled": 1001,
+          "activated": 645,
+          "recordedNpcContacts": 1719
+        }
+      ]
+    },
+    "overlap": {
+      "seedCount": 12,
+      "distanceM": 102000,
+      "samples": 89539,
+      "penetratingPairs": 0,
+      "byLevel": [
+        {
+          "level": 1,
+          "distanceM": 9600,
+          "samples": 8002,
+          "penetratingPairs": 0
+        },
+        {
+          "level": 2,
+          "distanceM": 18000,
+          "samples": 15746,
+          "penetratingPairs": 0
+        },
+        {
+          "level": 3,
+          "distanceM": 14400,
+          "samples": 12906,
+          "penetratingPairs": 0
+        },
+        {
+          "level": 4,
+          "distanceM": 24000,
+          "samples": 21107,
+          "penetratingPairs": 0
+        },
+        {
+          "level": 5,
+          "distanceM": 36000,
+          "samples": 31778,
+          "penetratingPairs": 0
+        }
+      ],
+      "examples": []
+    }
+  },
+  "baseline": {
+    "module": "擴充前的 Hell Rider 2 快照（simulation.js 及同版本 levels.js）",
+    "density": {
+      "seedCount": 8,
+      "distanceM": 68000,
+      "samples": 11853,
+      "meanOrdinaryVehicles": 6.176,
+      "meanAllEntities": 8.054,
+      "activated": 789,
+      "byLevel": [
+        {
+          "level": 1,
+          "distanceM": 6400,
+          "samples": 1110,
+          "meanOrdinaryVehicles": 4.214,
+          "meanAllEntities": 5.399,
+          "scheduled": 52,
+          "activated": 52,
+          "recordedNpcContacts": 0
+        },
+        {
+          "level": 2,
+          "distanceM": 12000,
+          "samples": 2100,
+          "meanOrdinaryVehicles": 6.013,
+          "meanAllEntities": 7.831,
+          "scheduled": 128,
+          "activated": 128,
+          "recordedNpcContacts": 0
+        },
+        {
+          "level": 3,
+          "distanceM": 9600,
+          "samples": 1668,
+          "meanOrdinaryVehicles": 5.001,
+          "meanAllEntities": 6.841,
+          "scheduled": 118,
+          "activated": 116,
+          "recordedNpcContacts": 0
+        },
+        {
+          "level": 4,
+          "distanceM": 16000,
+          "samples": 2797,
+          "meanOrdinaryVehicles": 5.987,
+          "meanAllEntities": 7.898,
+          "scheduled": 184,
+          "activated": 183,
+          "recordedNpcContacts": 0
+        },
+        {
+          "level": 5,
+          "distanceM": 24000,
+          "samples": 4178,
+          "meanOrdinaryVehicles": 7.376,
+          "meanAllEntities": 9.461,
+          "scheduled": 314,
+          "activated": 310,
+          "recordedNpcContacts": 0
+        }
+      ]
+    },
+    "overlap": {
+      "seedCount": 12,
+      "distanceM": 102000,
+      "samples": 80640,
+      "penetratingPairs": 456,
+      "byLevel": [
+        {
+          "level": 1,
+          "distanceM": 9600,
+          "samples": 7433,
+          "penetratingPairs": 4
+        },
+        {
+          "level": 2,
+          "distanceM": 18000,
+          "samples": 14036,
+          "penetratingPairs": 59
+        },
+        {
+          "level": 3,
+          "distanceM": 14400,
+          "samples": 11539,
+          "penetratingPairs": 76
+        },
+        {
+          "level": 4,
+          "distanceM": 24000,
+          "samples": 19041,
+          "penetratingPairs": 95
+        },
+        {
+          "level": 5,
+          "distanceM": 36000,
+          "samples": 28591,
+          "penetratingPairs": 222
+        }
+      ],
+      "examples": [
+        {
+          "level": 1,
+          "seed": 6,
+          "timeSeconds": 10.517,
+          "actors": [
+            {
+              "id": 1,
+              "type": "car",
+              "x": 2.24,
+              "z": 136.81,
+              "eventId": "E01",
+              "state": "change"
+            },
+            {
+              "id": 2,
+              "type": "scooter",
+              "x": 2.24,
+              "z": 139.681,
+              "eventId": null,
+              "state": "follow"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "seed": 7,
+          "timeSeconds": 61.15,
+          "actors": [
+            {
+              "id": 18,
+              "type": "scooter",
+              "x": 2.198,
+              "z": 671.955,
+              "eventId": null,
+              "state": "queue"
+            },
+            {
+              "id": 33,
+              "type": "pedestrian",
+              "x": 2.65,
+              "z": 672,
+              "eventId": "E10",
+              "state": "cross"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "seed": 9,
+          "timeSeconds": 7.367,
+          "actors": [
+            {
+              "id": 1,
+              "type": "car",
+              "x": 4.457,
+              "z": 119.17,
+              "eventId": "E01",
+              "state": "change"
+            },
+            {
+              "id": 5,
+              "type": "suv",
+              "x": 2.146,
+              "z": 120.976,
+              "eventId": null,
+              "state": "cruise"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "seed": 9,
+          "timeSeconds": 38.167,
+          "actors": [
+            {
+              "id": 16,
+              "type": "scooter",
+              "x": 4.805,
+              "z": 429.255,
+              "eventId": "E02",
+              "state": "weave"
+            },
+            {
+              "id": 20,
+              "type": "car",
+              "x": 5.91,
+              "z": 432,
+              "eventId": "E03",
+              "state": "door"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "seed": 1,
+          "timeSeconds": 25.333,
+          "actors": [
+            {
+              "id": 23,
+              "type": "suv",
+              "x": 2.627,
+              "z": 407.515,
+              "eventId": null,
+              "state": "queue"
+            },
+            {
+              "id": 33,
+              "type": "scooter",
+              "x": 2.784,
+              "z": 410.407,
+              "eventId": "E04",
+              "state": "oncoming"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "seed": 1,
+          "timeSeconds": 27.2,
+          "actors": [
+            {
+              "id": 15,
+              "type": "car",
+              "x": 2.61,
+              "z": 400.069,
+              "eventId": null,
+              "state": "queue"
+            },
+            {
+              "id": 33,
+              "type": "scooter",
+              "x": 2.784,
+              "z": 402.753,
+              "eventId": "E04",
+              "state": "oncoming"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "densityRatios": {
+    "meanOrdinaryVehicleRatio": 2.121,
+    "activatedEventRatio": 2.132,
+    "byLevel": [
+      {
+        "level": 1,
+        "meanOrdinaryVehicleRatio": 2.093,
+        "activatedEventRatio": 2.096
+      },
+      {
+        "level": 2,
+        "meanOrdinaryVehicleRatio": 2.139,
+        "activatedEventRatio": 2.016
+      },
+      {
+        "level": 3,
+        "meanOrdinaryVehicleRatio": 2.15,
+        "activatedEventRatio": 2.224
+      },
+      {
+        "level": 4,
+        "meanOrdinaryVehicleRatio": 2.132,
+        "activatedEventRatio": 2.251
+      },
+      {
+        "level": 5,
+        "meanOrdinaryVehicleRatio": 2.101,
+        "activatedEventRatio": 2.081
+      }
+    ]
+  }
+}

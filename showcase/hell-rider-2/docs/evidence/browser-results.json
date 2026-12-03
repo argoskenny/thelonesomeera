@@ -1,0 +1,358 @@
+{
+  "date": "2026-12-03",
+  "browser": "158.0.8127.89",
+  "entry": "http://127.0.0.1:4183/",
+  "checks": [
+    "Public menu, locked route details, help, settings and reload",
+    "Complete public 800 m ride with real-time keyboard steering and throttle, pause and resume",
+    "Normal unlock and best distance survived reload",
+    "All five full distances via fixed-step replay and actual next-stage buttons, final ending",
+    "Three-hit failure, cause, retry and focus loss clears inputs",
+    "Portrait and landscape, simultaneous touch steering and throttle, release and pause settings",
+    "No page errors, console errors or failing HTTP responses"
+  ],
+  "stageMetrics": [
+    {
+      "id": 1,
+      "fps": 60.00263747857053,
+      "frames": 91,
+      "renderer": {
+        "calls": 52,
+        "triangles": 75210,
+        "geometries": 38,
+        "textures": 2,
+        "segments": 6,
+        "actors": 30,
+        "pixelRatio": 1
+      }
+    },
+    {
+      "id": 2,
+      "fps": 60.00263747857042,
+      "frames": 91,
+      "renderer": {
+        "calls": 65,
+        "triangles": 71064,
+        "geometries": 60,
+        "textures": 2,
+        "segments": 6,
+        "actors": 43,
+        "pixelRatio": 1
+      }
+    },
+    {
+      "id": 3,
+      "fps": 60.00247432883825,
+      "frames": 97,
+      "renderer": {
+        "calls": 81,
+        "triangles": 93802,
+        "geometries": 75,
+        "textures": 2,
+        "segments": 6,
+        "actors": 39,
+        "pixelRatio": 1
+      }
+    },
+    {
+      "id": 4,
+      "fps": 60.00247432883828,
+      "frames": 97,
+      "renderer": {
+        "calls": 71,
+        "triangles": 83970,
+        "geometries": 85,
+        "textures": 2,
+        "segments": 6,
+        "actors": 46,
+        "pixelRatio": 1
+      }
+    },
+    {
+      "id": 5,
+      "fps": 59.99868134766265,
+      "frames": 91,
+      "renderer": {
+        "calls": 74,
+        "triangles": 92718,
+        "geometries": 97,
+        "textures": 2,
+        "segments": 6,
+        "actors": 50,
+        "pixelRatio": 1
+      }
+    }
+  ],
+  "mobileMetrics": {
+    "fps": 60.111342600621114,
+    "frames": 176,
+    "renderer": {
+      "calls": 65,
+      "triangles": 84538,
+      "geometries": 53,
+      "textures": 2,
+      "segments": 5,
+      "actors": 35,
+      "pixelRatio": 0.76
+    }
+  },
+  "errors": [],
+  "events": [
+    {
+      "id": "E01",
+      "name": "突然換道",
+      "state": "change",
+      "participants": 1,
+      "distance": 30
+    },
+    {
+      "id": "E02",
+      "name": "機車蛇行",
+      "state": "weave",
+      "participants": 1,
+      "distance": 31
+    },
+    {
+      "id": "E03",
+      "name": "突然開車門",
+      "state": "door",
+      "participants": 1,
+      "distance": 25
+    },
+    {
+      "id": "E04",
+      "name": "逆向機車",
+      "state": "wrongWay",
+      "participants": 1,
+      "distance": 19
+    },
+    {
+      "id": "E05",
+      "name": "自行車切入",
+      "state": "merge",
+      "participants": 1,
+      "distance": 26
+    },
+    {
+      "id": "E06",
+      "name": "計程車臨停",
+      "state": "pullIn",
+      "participants": 1,
+      "distance": 27
+    },
+    {
+      "id": "E07",
+      "name": "公車靠站",
+      "state": "pullIn",
+      "participants": 1,
+      "distance": 27
+    },
+    {
+      "id": "E08",
+      "name": "突然迴轉",
+      "state": "uTurn",
+      "participants": 1,
+      "distance": 26
+    },
+    {
+      "id": "E09",
+      "name": "雙排停車",
+      "state": "parked",
+      "participants": 2,
+      "distance": 24
+    },
+    {
+      "id": "E10",
+      "name": "行人穿越",
+      "state": "cross",
+      "participants": 1,
+      "distance": 18
+    },
+    {
+      "id": "E11",
+      "name": "路口闖紅燈",
+      "state": "cross",
+      "participants": 1,
+      "distance": 11
+    },
+    {
+      "id": "E12",
+      "name": "道路施工",
+      "state": "obstacle",
+      "participants": 4,
+      "distance": 24
+    },
+    {
+      "id": "E13",
+      "name": "巷口駛出",
+      "state": "turn",
+      "participants": 1,
+      "distance": 25
+    },
+    {
+      "id": "E14",
+      "name": "前車急煞",
+      "state": "stopped",
+      "participants": 1,
+      "distance": 26
+    },
+    {
+      "id": "E15",
+      "name": "大車轉彎",
+      "state": "turn",
+      "participants": 1,
+      "distance": 27
+    },
+    {
+      "id": "E16",
+      "name": "路面障礙",
+      "state": "obstacle",
+      "participants": 1,
+      "distance": 25
+    },
+    {
+      "id": "E17",
+      "name": "對向跨線超車",
+      "state": "overtakeOut",
+      "participants": 2,
+      "distance": 44
+    },
+    {
+      "id": "E18",
+      "name": "左轉切西瓜",
+      "state": "cutCorner",
+      "participants": 1,
+      "distance": 32
+    },
+    {
+      "id": "E19",
+      "name": "對向施工借道",
+      "state": "borrowLane",
+      "participants": 3,
+      "distance": 47
+    },
+    {
+      "id": "E20",
+      "name": "左轉車後方來車",
+      "state": "emergeBlind",
+      "participants": 2,
+      "distance": 36
+    },
+    {
+      "id": "E21",
+      "name": "路邊倒車入格",
+      "state": "hold",
+      "participants": 1,
+      "distance": 25
+    },
+    {
+      "id": "E22",
+      "name": "停車格起駛",
+      "state": "hold",
+      "participants": 1,
+      "distance": 25
+    },
+    {
+      "id": "E23",
+      "name": "公車出站交織",
+      "state": "busDeparture",
+      "participants": 2,
+      "distance": 24
+    },
+    {
+      "id": "E24",
+      "name": "公車下客跨越車道",
+      "state": "alight",
+      "participants": 2,
+      "distance": 24
+    },
+    {
+      "id": "E25",
+      "name": "車縫探身穿越",
+      "state": "hold",
+      "participants": 3,
+      "distance": 24
+    },
+    {
+      "id": "E26",
+      "name": "超越停讓車",
+      "state": "passYieldingCar",
+      "participants": 3,
+      "distance": 23
+    },
+    {
+      "id": "E27",
+      "name": "回堵占住路口",
+      "state": "enterBox",
+      "participants": 2,
+      "distance": 25
+    },
+    {
+      "id": "E28",
+      "name": "待轉區排隊溢出",
+      "state": "joinHookQueue",
+      "participants": 2,
+      "distance": 27
+    },
+    {
+      "id": "E29",
+      "name": "內側車搶右轉",
+      "state": "approach",
+      "participants": 2,
+      "distance": 27
+    },
+    {
+      "id": "E30",
+      "name": "自行車閃車門",
+      "state": "avoidDoor",
+      "participants": 2,
+      "distance": 27
+    },
+    {
+      "id": "E31",
+      "name": "單車並排收隊",
+      "state": "abreast",
+      "participants": 2,
+      "distance": 26
+    },
+    {
+      "id": "E32",
+      "name": "穿越途中折返",
+      "state": "startCross",
+      "participants": 1,
+      "distance": 24
+    },
+    {
+      "id": "E33",
+      "name": "慢車逆向繞停車",
+      "state": "curbWrongWay",
+      "participants": 2,
+      "distance": 47
+    },
+    {
+      "id": "E34",
+      "name": "散落貨物滑移",
+      "state": "slideLoad",
+      "participants": 2,
+      "distance": 26
+    },
+    {
+      "id": "E35",
+      "name": "巷口倒車駛出",
+      "state": "reverseExit",
+      "participants": 1,
+      "distance": 24
+    },
+    {
+      "id": "E36",
+      "name": "施工匯流交錯",
+      "state": "hold",
+      "participants": 4,
+      "distance": 25
+    }
+  ],
+  "eventChecks": [
+    "36 directed hazards active ahead of the rider in real WebGL scenes",
+    "No page errors, console errors or failing HTTP responses"
+  ]
+}

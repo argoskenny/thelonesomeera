@@ -147,6 +147,8 @@ async function waitUntilReady() {
 }
 
 const checks = [
+  ["/showcase/hell-rider-2/index.html", "Hell Rider 2"],
+  ["/showcase/hellrider/index.html", "Hell Rider"],
   ["/showcase/rongan-after-rain/", "雨後榕安"],
   ["/showcase/course-of-empire/", "The Course of Empire"],
   ["/showcase/suprise-demo/index.html", "ELSEWHERE"],

@@ -10,6 +10,15 @@ export type Demo = {
 
 export const demos: Demo[] = [
   {
+    title: "Hell Rider 2",
+    description:
+      "騎著速克達從巷口早餐店出發，穿過台灣街頭的尖峰車陣。閃避突發路況、撿取急救包，闖過五關就能挑戰限時的「交通地獄」。",
+    image: "/showcase/hell-rider-2/art/voxel-taipei.webp",
+    href: "/showcase/hell-rider-2/index.html",
+    tags: ["Three.js", "台灣街景", "街機騎乘"],
+    imagePosition: "center 55%",
+  },
+  {
     title: "雨後榕安｜After the Rain",
     description: "走進雨後的台灣夜市，沿著六個街區聽攤聲、找老店，收下夜色裡的六張街景手記。GPT 6.2 Astra Ultra 製作。",
     image: "/showcase/rongan-after-rain/entrance.webp",

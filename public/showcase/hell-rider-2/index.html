@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101019" />
+    <meta name="description" content="騎上速克達，穿梭台灣街頭車流，平安抵達終點。" />
+    <link rel="icon" href="./helmet.svg" type="image/svg+xml" />
+    <title>Hell Rider 2｜台灣街頭生存街機</title>
+    <script type="module" crossorigin src="./assets/index-B9Bqci_T.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DnWNPdwA.css">
+  </head>
+  <body data-screen="home">
+    <div id="cabinet">
+      <header class="topbar frame">
+        <button type="button" class="brand" data-action="home" aria-label="Hell Rider 2 主選單">
+          <img src="./helmet.svg" width="43" height="40" alt="" /><span>HELL RIDER <b>2</b></span>
+        </button>
+        <div class="system-tools">
+          <span class="system-status"><i></i>街機模式</span><span class="divider"></span
+          ><button class="tool" data-action="sound" aria-label="切換聲音">
+            <span data-icon="sound"></span><span class="sound-label">聲音</span></button
+          ><button class="tool icon-only" data-action="settings" aria-label="遊戲設定" title="遊戲設定">
+            <span data-icon="settings"></span></button
+          ><button
+            class="tool icon-only full"
+            data-action="fullscreen"
+            aria-label="全螢幕"
+            title="全螢幕"
+          >
+            <span data-icon="expand"></span>
+          </button>
+        </div>
+      </header>
+      <main class="frame">
+        <section id="stage" class="stage">
+          <div id="cover" class="cover"></div>
+          <canvas id="world" aria-label="第三人稱台灣街道騎乘畫面" hidden></canvas>
+          <div class="hero-shade"></div>
+          <div class="glass"></div>
+          <div id="loadStatus" class="scene-loading" role="status" hidden>載入街景中…</div>
+          <section id="home" class="home" aria-labelledby="gameTitle">
+            <div class="hero-copy">
+              <div class="kicker"><span class="speed-stripes"></span> 台灣街頭生存街機</div>
+              <h1 id="gameTitle">
+                <canvas id="wordmark" width="512" height="167" aria-label="Hell Rider 2"
+                  >HELL RIDER 2</canvas
+                >
+              </h1>
+              <nav class="hero-actions" aria-label="主選單">
+                <button class="primary" data-action="routes"><span data-icon="play"></span>開啟你的地獄之行</button>
+                <button class="secondary" data-action="help"><span data-icon="gamepad"></span>操作說明</button>
+                <button class="secondary" data-action="settings"><span data-icon="settings"></span>設定</button>
+                <button class="secondary" data-action="sound"><span data-icon="sound"></span><span class="sound-label">聲音</span></button>
+              </nav>
+            </div>
+          </section>
+          <section id="hud" hidden aria-label="騎乘儀表">
+            <div class="hudtop">
+              <div class="hud-place"><small id="hudRoute"></small><strong id="hudName"></strong></div>
+              <div class="hud-hearts" aria-label="剩餘生命" id="hearts"></div>
+              <button class="hud-button" data-action="pause" title="暫停（Esc）" aria-label="暫停">
+                <span data-icon="pause"></span>
+              </button>
+            </div>
+            <div class="hud-bottom">
+              <div class="speed"><strong id="kmh">0</strong><small>KM/H</small></div>
+              <div class="odometer">
+                <div><span id="meters"></span><small id="remaining"></small></div>
+                <div id="routeTimer" role="timer" aria-label="剩餘時間" hidden><small>剩餘時間</small><strong id="remainingTime"></strong></div>
+                <div class="progress"><i id="distanceBar"></i></div>
+              </div>
+            </div>
+            <aside id="ticketHud" aria-label="逆向罰單">
+              <span>罰單 <b id="ticketCount">0 / 5</b></span>
+              <div id="wrongWayMeter" hidden><label for="wrongWayBar">逆向計時</label>
+                <progress id="wrongWayBar" max="2.5" value="0"></progress>
+              </div>
+              <div id="ticketStack" aria-hidden="true"></div>
+              <strong id="ticketAlert" role="status"></strong>
+            </aside>
+            <div id="countdown"></div>
+            <div id="touch" aria-label="觸控駕駛">
+              <div>
+                <button data-drive="left" aria-label="向左"><span data-icon="left"></span></button
+                ><button data-drive="right" aria-label="向右"><span data-icon="right"></span></button>
+              </div>
+              <div><button data-drive="brake">減速</button><button data-drive="gas">加速</button></div>
+            </div>
+          </section>
+          <div id="flash"></div>
+        </section>
+        <section id="routes" class="routes" aria-labelledby="routeTitle" hidden>
+          <div class="section-heading">
+            <div>
+              <button class="route-back tool" data-action="home"><span data-icon="left"></span>首頁</button>
+              <h2 id="routeTitle">關卡選擇</h2>
+              <small>STAGE SELECT</small>
+            </div>
+            <div class="unlock"><span id="unlockDots"></span><span id="unlockText"></span></div>
+          </div>
+          <nav id="routeGrid" aria-label="各關路線"></nav>
+        </section>
+        <footer>
+          <span class="footer-key"
+            ><kbd>A</kbd><kbd>D</kbd> 轉向 <i></i> <kbd>W</kbd><kbd>S</kbd> 加減速 <i></i>
+            <kbd>ESC</kbd> 暫停</span
+          ><span class="touch-help">按住方向鍵轉向，搭配加減速閃避車流</span
+          ><span class="footer-sign">HELL RIDER 2 <i></i> 台灣街頭生存街機</span>
+        </footer>
+      </main>
+      <dialog id="dialog"><div id="dialogInner"></div></dialog>
+      <div id="toast" role="status" hidden></div>
+    </div>
+  </body>
+</html>

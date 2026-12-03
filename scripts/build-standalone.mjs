@@ -19,6 +19,11 @@ function handleMissing(message) {
 
 const tasks = [
   {
+    name: "hell-rider-2",
+    checkPath: "showcase/hell-rider-2/package.json",
+    command: ["npm", "run", "build:hell-rider-2"],
+  },
+  {
     name: "rongan-after-rain",
     checkPath: "showcase/rongan-after-rain/package.json",
     command: ["npm", "run", "build:rongan-after-rain"],
