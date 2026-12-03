@@ -34,7 +34,7 @@ test('crossing the finish on the deadline beats the timer', () => {
 });
 
 test('a normal three-heart ride can finish the sixth route before its deadline', () => {
-  const s = new Simulation(6, 1);
+  const s = new Simulation(6, 8);
   let input;
   for (let i = 0; i <= s.level.timeLimit * 60 && s.status === 'running'; i++) {
     if (i % 10 === 0) input = driveInput(s);

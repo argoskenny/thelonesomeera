@@ -1,3 +1,4 @@
+import { MEDIANS, medianKind } from './medians.js';
 import { sidewalkById } from './sidewalk.js';
 import { doorPose, doorLength, doorThickness } from './car-door.js';
 import { resolveTrafficContacts, restorePose, pedestrianThreat } from './traffic-contacts.js';
@@ -290,7 +291,7 @@ export class Simulation {
     const type = types[Math.floor(this.random() * types.length)];
     const inner = this.random() < (initial ? 0.5 : 0.53);
     let lane = inner ? 0.32 : 0.72;
-    if (this.level.gridlock) lane = [0.25, 0.56, 0.87][Math.floor(this.random() * 3)];
+    if (this.level.gridlock) lane = [0.34, 0.61, 0.87][Math.floor(this.random() * 3)];
     const x = dir * (h * lane + (this.random() - 0.5) * 0.44);
     const model = pickFleetModel(type, this.level.id, this.fleetRandom);
     const width = model?.width ?? dimensions[type][0],
@@ -319,6 +320,8 @@ export class Simulation {
     while (this.nextIsland < level.islands.length && level.islands[this.nextIsland] <= p.z + SIGHT) {
       const center = level.islands[this.nextIsland++];
       const refuge = this.create('island', 0, center);
+      refuge.medianKind = medianKind(level.id, this.nextIsland - 1);
+      Object.assign(refuge, MEDIANS[refuge.medianKind]);
       refuge.fixed = true;
       refuge.speed = 0;
       refuge.state = 'refuge';
@@ -823,7 +826,8 @@ export class Simulation {
       }
     }
     const nextIsland = this.level.islands.find((center) => center >= this.player.z - 1);
-    const islandGap = nextIsland - this.player.z - ISLAND_SIZE.length / 2;
+    const islandGap = nextIsland === undefined ? Infinity : nextIsland - this.player.z -
+      MEDIANS[medianKind(this.level.id, this.level.islands.indexOf(nextIsland))].length / 2;
     if (islandGap <= this.player.speed * 4 + 5 && (!closest || islandGap < closest.distance)) {
       closest = {
         id: 'island',
@@ -1070,13 +1074,11 @@ export class Simulation {
       }
     }
     // Steer away from the refuge before reaching it, including while bypassing a stopped vehicle.
-    if (
-      this.level.islands.some((center) => {
-        const gap = (center - a.z) * dir;
-        return gap < 27 && gap > -(ISLAND_SIZE.length + a.length);
-      })
-    ) {
-      const clearance = (ISLAND_SIZE.width + a.width) / 2 + 0.28;
+    for (const island of this.entities) {
+      if (island.type !== 'island') continue;
+      const gap = (island.z - a.z) * dir;
+      if (gap >= 36 || gap <= -(island.length + a.length)) continue;
+      const clearance = (island.width + a.width) / 2 + 1.12;
       a.lane = dir * Math.max(clearance, a.lane * dir);
     }
     a.desired = target;
@@ -1170,7 +1172,7 @@ export class Simulation {
     if (tip < 0) return false;
     // The island tapers at both ends. Glide down the entered side without losing all
     // forward momentum, including when the player keeps steering into a side face.
-    const edge = PLAYER_W / 2 + (a.width / 2) * clamp(tip / ISLAND_SIZE.taper, 0, 1);
+    const edge = PLAYER_W / 2 + (a.width / 2) * clamp(tip / (a.taper ?? ISLAND_SIZE.taper), 0, 1);
     if (Math.abs(p.x) >= edge && p.prevX * p.x >= 0) return false;
     const side = Math.sign(p.prevX) || Math.sign(p.x) || 1;
     p.x = side * (edge + 0.006);

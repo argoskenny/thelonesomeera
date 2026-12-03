@@ -142,7 +142,7 @@ async function normalRun() {
 
 async function campaign() {
   const { page: p, context } = await fresh();
-  await p.goto(deep('dev=1&seed=1'));
+  await p.goto(deep('dev=1&seed=21'));
   await chooseRoute(p);
   await p.addScriptTag({ content: 'window.testRider = ' + driveInput.toString() });
   const metrics = [];

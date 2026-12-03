@@ -1,3 +1,4 @@
+import { MEDIANS, furnishMedian } from './medians.js';
 import { Batch, vehicleLabelTile } from './scenery-art.js';
 import { ISLAND_SIZE } from './levels.js';
 import { fleetModel } from './fleet.js';
@@ -276,20 +277,15 @@ export function buildLimb(i) {
   b.box(0, -0.64, 0.042, 0.133, 0.112, 0.213, '#555365');
   return b.geometry();
 }
-function refugeIsland(b) {
-  const { width, length, taper } = ISLAND_SIZE;
+function refugeIsland(b, kind = 'refuge') {
+  const { width, length, taper } = MEDIANS[kind];
   const amber = '#f4bc52',
     ivory = '#fff1bd',
     steel = '#526172';
   const straight = length - 2 * taper;
   b.box(0, 0.098, 0, width, 0.196, straight, '#a29886');
   b.top(0, 0.198, 0, width - 0.1, straight, '#d8cbb1');
-  // A strip of tactile paving spans the pedestrian landing between the two marker assemblies.
-  b.top(0, 0.202, 0, width - 0.24, 1.18, '#ddb15d');
-  for (let row = -2; row <= 2; row++)
-    for (let col = -2; col <= 2; col++) {
-      b.box(col * 0.17, 0.216, row * 0.19, 0.074, 0.025, 0.082, '#f3ce78');
-    }
+  furnishMedian(b, kind, width, straight);
   const half = length / 2;
   for (const dir of [-1, 1]) {
     const shoulder = dir * (half - taper),
@@ -421,7 +417,7 @@ export function buildVehicle(type, i = 0, modelId = null) {
   if (model && model.type === type) return buildFleetVehicle(model);
   const b = new Batch();
   i = Math.abs(i | 0);
-  if (type === 'island') refugeIsland(b);
+  if (type === 'island') refugeIsland(b, modelId ?? 'refuge');
   else if (['scooter', 'player', 'delivery'].includes(type)) scooter(b, type, i);
   else if (type === 'bicycle' || type === 'ebike') bicycle(b, type === 'ebike', i);
   else if (type === 'pedestrian') person(b, i);

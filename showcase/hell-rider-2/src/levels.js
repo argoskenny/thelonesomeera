@@ -1,7 +1,7 @@
+import { MEDIANS, medianCenters, medianKind } from './medians.js';
 // Road positions and the traffic clock are shared by the simulation and street renderer.
 export const ROAD_SEGMENT = 48;
-export const ISLAND_SIZE = Object.freeze({ width: 1.36, length: 7.2, taper: 1.45 });
-const refugeCenters = [[], [384, 1152], [], [576, 1536], [768, 2256], [768, 1920]];
+export const ISLAND_SIZE = MEDIANS.refuge;
 const featurePatterns = [
   ['street', 'alley', 'intersection', 'street', 'alley', 'stop', 'intersection', 'works'],
   ['street', 'intersection', 'stop', 'alley', 'intersection', 'works', 'stop', 'street'],
@@ -95,7 +95,7 @@ export const LEVELS = configurations.map(
     description,
     trafficCap: trafficCap * 2,
     weights: [...weights, ...extraWeights[i]],
-    islands: refugeCenters[i],
+    islands: medianCenters(i + 1, distance),
   }),
 );
 
@@ -152,9 +152,10 @@ export function roadFeatureAt(z, level) {
   return pattern[mod(Math.round(z / ROAD_SEGMENT), pattern.length)];
 }
 export function islandAt(z, level) {
-  const center = Math.round(z / ROAD_SEGMENT) * ROAD_SEGMENT;
-  const list = refugeCenters[(level?.id ?? level ?? 1) - 1] || [];
-  return list.includes(center) ? center : null;
+  const route = LEVELS[(level?.id ?? level ?? 1) - 1];
+  return route?.islands.find((center, i) =>
+    Math.abs(z - center) <= MEDIANS[medianKind(route.id, i)].length / 2 + 7
+  ) ?? null;
 }
 export function intersectionAt(z, level) {
   const center = Math.round(z / ROAD_SEGMENT) * ROAD_SEGMENT;

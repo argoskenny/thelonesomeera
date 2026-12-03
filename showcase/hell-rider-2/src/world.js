@@ -294,13 +294,14 @@ export function createWorld(canvas) {
   function renderActor(a, key, z0, isPlayer, menu, t) {
     const type = isPlayer ? 'player' : a.type,
       col = a.color || 0;
+    const modelId = a.medianKind ?? a.modelId;
     let v = actors.get(key);
-    if (v && (type !== v.type || v.color !== col || a.modelId !== v.modelId)) {
+    if (v && (type !== v.type || v.color !== col || modelId !== v.modelId)) {
       scene.remove(v.group);
       actors.delete(key);
       v = null;
     }
-    v = v || addVisual(key, type, col, a.modelId);
+    v = v || addVisual(key, type, col, modelId);
     v.stamp = frame;
     const dz = a.z - z0;
     const head = a.heading || 0,

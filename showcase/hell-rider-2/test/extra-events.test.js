@@ -1,3 +1,4 @@
+import { driveInput } from '../scripts/test-rider.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EVENTS, LEVELS, roadFeatureAt } from '../src/levels.js';
@@ -206,11 +207,12 @@ for (const [id, [count, verify]] of Object.entries(scenarios)) {
 test('all twenty added events can warn, activate and complete through the mixed-traffic scheduler', () => {
   for (const id of Object.keys(scenarios)) {
     let completed = false;
-    for (const seed of [7, 13, 41]) {
+    for (const seed of [7, 13, 41, 1, 2, 3, 4]) {
       const sim = new Simulation(5, seed, { event: id });
+      let input;
       for (let step = 0; step < 65 * fps && sim.status === 'running'; step++) {
-        const steer = sim.player.x > 0.15 ? -0.28 : sim.player.x < -0.1 ? 0.28 : 0;
-        sim.step(1 / fps, { steer });
+        if (step % 10 === 0) input = driveInput(sim);
+        sim.step(1 / fps, input);
         if (!sim.log.some((e) => e.id === id && e.kind === 'complete')) continue;
         const timeline = sim.log.filter((e) => e.id === id);
         for (const kind of ['scheduled', 'warning', 'active'])

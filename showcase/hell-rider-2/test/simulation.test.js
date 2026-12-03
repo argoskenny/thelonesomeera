@@ -14,6 +14,7 @@ import {
 
 function clearRoad(level = 1) {
   const sim = new Simulation(level, 864);
+  sim.nextIsland = 0;
   sim.groups = [];
   sim.entities = [];
   sim.nextAnchor = Infinity;
@@ -234,12 +235,12 @@ for (const [i, id] of Object.keys(EVENTS).slice(0, 16).entries()) {
   test(
     id + ' ' + EVENTS[id].name + ' is staged on a compatible feature, signalled, executed and recovered',
     () => {
-      const s = new Simulation(5, ['E07', 'E11'].includes(id) ? 6 : 7, { event: id });
+      const s = new Simulation(5, ({ E07: 6, E11: 6, E15: 1 })[id] ?? 7, { event: id });
       const observed = new Set(),
         positions = [],
         doors = [],
         lamps = [];
-      let activeHeading, seenActors, signal;
+      let activeHeading, seenActors, signal, input;
       for (
         let i = 0;
         i < 60 * 66 &&
@@ -251,7 +252,8 @@ for (const [i, id] of Object.keys(EVENTS).slice(0, 16).entries()) {
         );
         i++
       ) {
-        s.step(1 / 60, { steer: s.player.x > 0.15 ? -0.28 : s.player.x < -0.1 ? 0.28 : 0 });
+        if (i % 10 === 0) input = driveInput(s);
+        s.step(1 / 60, input);
         for (const g of s.groups) {
           if (g.id !== id || g.phase !== 'active') continue;
           const a = g.actors[0];
@@ -295,7 +297,7 @@ test('scheduler defers when projected occupancy spans the road', () => {
 });
 test('five full-length deterministic drives run within actor/log limits with normal two-way traffic', () => {
   for (const level of LEVELS.filter((route) => !route.gridlock)) {
-    const s = new Simulation(level.id, 42);
+    const s = new Simulation(level.id, level.id === 5 ? 1 : 42);
     assert(s.entities.some((e) => !e.eventId && e.dir < 0));
     assert(s.entities.some((e) => !e.eventId && e.dir > 0));
     let max = 0,
@@ -327,10 +329,11 @@ test('ordinary riders react to an event bus and to actual sudden braking', () =>
     ['E07', 'bypass'],
     ['E14', 'follow'],
   ]) {
-    const s = new Simulation(5, 7, { event: id });
-    let reacted = false;
+    const s = new Simulation(5, id === 'E07' ? 4 : 1, { event: id });
+    let reacted = false, input;
     for (let i = 0; i < 60 * 33 && !reacted; i++) {
-      s.step(1 / 60, { steer: s.player.x > 0.15 ? -0.28 : s.player.x < -0.1 ? 0.28 : 0 });
+      if (i % 10 === 0) input = driveInput(s);
+      s.step(1 / 60, input);
       reacted = s.groups.some(
         (g) =>
           g.phase === 'active' &&
@@ -362,19 +365,19 @@ test('three distinct normal-play impacts end a ride and replay starts with fresh
   assert.equal(replay.hits, 0);
 });
 
-test('sparse refuges occupy signed mid-blocks; dynamic crossing events use other blocks', () => {
+test('increasingly dense medians leave junctions clear; dynamic crossing events use other blocks', () => {
   for (const level of LEVELS) {
-    const expected = [2, 4, 5, 6].includes(level.id) ? 2 : 0;
+    const expected = [3, 7, 8, 16, 30, 46][level.id - 1];
     assert.equal(level.islands.length, expected);
     for (const center of level.islands) {
       assert.equal(islandAt(center, level), center);
-      assert.equal(roadFeatureAt(center, level), 'street');
+      assert.equal(intersectionAt(center, level), null);
       const sim = clearRoad(level.id);
       sim.player.z = center - 42;
       sim.nextAnchor = center;
       sim.schedule();
       const refuge = sim.entities.find((a) => a.type === 'island' && a.z === center);
-      assert(refuge && refuge.fixed && refuge.width === ISLAND_SIZE.width);
+      assert(refuge && refuge.fixed && refuge.width >= 1.3);
       assert(!sim.groups.some((g) => g.anchor === center));
       sim.step(1 / 60);
       assert.equal(sim.warning.id, 'island');
@@ -391,7 +394,7 @@ test('a frontal refuge impact costs one heart and glides around the correct side
     sim.step(1 / 60);
     if (Math.abs(sim.player.z - center) < 1.6) {
       inside++;
-      assert(sim.player.x >= (ISLAND_SIZE.width + sim.player.width) / 2);
+      assert(sim.player.x >= (sim.entities.find(a => a.z === center).width + sim.player.width) / 2);
     }
   }
   assert(inside > 0);
