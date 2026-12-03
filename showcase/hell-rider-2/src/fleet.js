@@ -1,3 +1,4 @@
+import { sidewalkPeople, sidewalkById } from './sidewalk.js';
 import { LEVELS } from './levels.js';
 
 // Authored road users. Width and length are the horizontal game-space envelope in metres.
@@ -92,6 +93,8 @@ const people = [
   ['parcel-walker', '抱紙箱行人', 'pedestrian', 0.61, 0.64, 'adult', 'parcel', '246'],
 ];
 
+for (const p of sidewalkPeople) people.push([p.id, p.name, 'pedestrian', p.width, p.length, p.frame, p.id, p.routes]);
+
 const groups = { vehicle: motorVehicles, motorcycle: motorcycles, cycle: bicycles, person: people };
 export const FLEET = Object.entries(groups).flatMap(([group, entries]) =>
   entries.map(([id, name, type, width, length, frame, kit, routes], index) =>
@@ -103,7 +106,7 @@ export const fleetModel = (id) => byId.get(id);
 const byTypeAndLevel = new Map();
 for (const model of FLEET) {
   for (const { id: level } of LEVELS) {
-    const key = model.type + level;
+    const key = (sidewalkById.has(model.id) ? 'sidewalk' : model.type) + level;
     if (!byTypeAndLevel.has(key)) byTypeAndLevel.set(key, []);
     const pool = byTypeAndLevel.get(key);
     pool.push(model);
@@ -113,6 +116,6 @@ for (const model of FLEET) {
 export function pickFleetModel(type, levelId, random) {
   const pool = byTypeAndLevel.get(type + levelId);
   if (!pool) return null;
-  const index = Math.floor(random() * (pool.length + 2));
+  const index = Math.floor(random() * (pool.length + (type === 'sidewalk' ? 0 : 2)));
   return pool[index] ?? null;
 }

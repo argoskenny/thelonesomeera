@@ -1,3 +1,4 @@
+import { sidewalkById } from './sidewalk.js';
 // Each recipe combines a chassis, cab/frame and a functional body or carried object.
 // Draw operations append static triangles to the same batched geometry as the base models.
 import { vehicleLabelTile } from './scenery-art.js';
@@ -793,6 +794,11 @@ export function dressWalker(b, m) {
     face = ['#bd8068', '#d89e7c', '#aa755e', '#e6b497'][m.paint % 4];
   for (const s of [-1, 1]) b.box(s * 0.061, 1.55, 0.132, 0.026, 0.029, 0.018, rubber);
   b.box(0, 1.489, 0.132, 0.036, 0.042, 0.042, face);
+  const streetwear = sidewalkById.get(m.kit);
+  if (streetwear) {
+    for (const box of streetwear.boxes) b.box(...box);
+    return;
+  }
   switch (m.kit) {
     case 'tote':
       b.box(0.254, 0.62, 0.045, 0.16, 0.345, 0.24, '#ceb892');

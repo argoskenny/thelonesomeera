@@ -1,7 +1,8 @@
+import { sidewalkById } from './sidewalk.js';
 import { doorPose, doorLength, doorThickness } from './car-door.js';
 import { resolveTrafficContacts, restorePose, pedestrianThreat } from './traffic-contacts.js';
 import { pickFleetModel } from './fleet.js';
-import { stageExtra, prepareExtra, forecastExtra, moveExtra, finishExtra } from './extra-events.js';
+import { crossingVariants, stageCrossing, stageExtra, prepareExtra, forecastExtra, moveExtra, finishExtra } from './extra-events.js';
 import {
   LEVELS,
   EVENTS,
@@ -160,6 +161,10 @@ export class Simulation {
     this.random = seeded(seed);
     this.fleetRandom = seeded(seed + '/fleet');
     this.walkRandom = seeded(seed + '/sidewalk');
+    this.pavement = [];
+    this.walkerSerial = 0;
+    this.crowdRandom = seeded(seed + '/pavement-crowd');
+    this.crossingRandom = seeded(seed + '/crossing-variant');
     this.nextWalk = 28;
     this.status = 'running';
     this.lossReason = null;
@@ -318,6 +323,7 @@ export class Simulation {
       refuge.speed = 0;
       refuge.state = 'refuge';
     }
+    const crowdAnchors = [];
     while (this.nextWalk <= p.z + SIGHT) {
       const z = this.nextWalk,
         dir = this.walkRandom() < 0.5 ? -1 : 1;
@@ -337,6 +343,7 @@ export class Simulation {
       walker.sidewalk = true;
       walker.speed = walker.cruise = 0.75 + this.walkRandom() * 0.65;
       walker.state = 'walk';
+      crowdAnchors.push({ x, z, spacing: this.nextWalk - z });
     }
     const slotsPerSegment = level.gridlock ? 6 : level.id === 1 ? 3 : 4;
     const spacing = this.forced ? ROAD_SEGMENT : ROAD_SEGMENT / slotsPerSegment;
@@ -373,6 +380,67 @@ export class Simulation {
             ? 1
             : 0;
       this.nextAnchor += extra * spacing;
+    }
+    // Place the two additional sidewalk users after reserving this section's hazards.
+    for (const { x, z, spacing } of crowdAnchors) {
+      this.addSidewalkWalker(-Math.sign(x), z + spacing * 0.27);
+      this.addSidewalkWalker(Math.sign(x), z + spacing * 0.63);
+    }
+  }
+  addSidewalkWalker(side, anchor) {
+    const rng = this.crowdRandom;
+    const model = pickFleetModel('sidewalk', this.level.id, rng);
+    const x = side * (this.level.roadHalfWidth + 1.28 + rng() * 0.23);
+    for (const offset of [0, 1.6, -1.6, 3.2, -3.2]) {
+      const z = anchor + offset;
+      if ([...this.entities, ...this.pavement].some(a =>
+        Math.abs(a.x - x) < (projectedSize(a, 'x') + (model?.width ?? 0.5)) / 2 + 0.15 &&
+        Math.abs(a.z - z) < (projectedSize(a, 'z') + (model?.length ?? 0.47)) / 2 + 0.35
+      )) continue;
+      const dir = rng() < 0.5 ? -1 : 1;
+      this.pavement.push({
+        id: --this.walkerSerial, type: 'pedestrian', sidewalk: true, x, z, dir,
+        prevHeading: dir === 1 ? 0 : Math.PI, prevX: x, prevZ: z, door: 0, prevDoor: 0,
+        heading: dir === 1 ? 0 : Math.PI, speed: 0, cruise: 0.75 + rng() * 0.65,
+        width: model.width, length: model.length, modelId: model.id, color: model.paint,
+        routine: sidewalkById.get(model.id), style: rng(), state: 'walk', heldUntil: 0,
+      });
+      return;
+    }
+  }
+  updatePavement(dt) {
+    const riders = this.grid, p = this.player;
+    for (let i = this.pavement.length - 1; i >= 0; i--) {
+      const a = this.pavement[i];
+      if (a.z < p.z - 28 || a.z > p.z + SIGHT + 52) {
+        this.pavement.splice(i, 1);
+        continue;
+      }
+      a.prevX = a.x;
+      a.prevZ = a.z;
+      a.prevHeading = a.heading;
+      if (a.heldUntil > this.time) continue;
+      const r = a.routine;
+      const active = (this.time + a.style * 13) % (r.walk + r.active) >= r.walk;
+      a.state = active ? r.action : 'walk';
+      a.speed = a.cruise * (active ? r.activePace : r.pace);
+      a.z += a.dir * a.speed * dt;
+      let danger = false;
+      riders.around(a.z, 18, other => {
+        if (!danger) danger = pedestrianThreat(a, other, dt) ||
+          (Math.abs(other.x - a.x) < (projectedSize(other, 'x') + a.width) / 2 + 0.14 &&
+           Math.abs(other.z - a.z) < (projectedSize(other, 'z') + a.length) / 2 + 0.25);
+      });
+      const blocked = this.pavement.some(b => b !== a && Math.abs(b.x-a.x) < (a.width+b.width)/2 + 0.1 &&
+        (b.z-a.prevZ)*a.dir >= 0 && Math.abs(b.z-a.z) < (a.length+b.length)/2 + 0.3);
+      if (danger || blocked) {
+        a.z = a.prevZ;
+        a.speed = 0;
+        a.state = danger ? 'startled' : 'yieldTraffic';
+        a.heldUntil = this.time + (danger ? 1.1 : 0.55);
+        a.dir *= -1;
+      }
+      a.heading = a.dir === 1 ? 0 : Math.PI;
     }
   }
   chooseEscape(anchor) {
@@ -506,6 +574,14 @@ export class Simulation {
         follower.speed = 5.1;
       }
     }
+    if (def.id === 'E10') {
+      // One draw inside an already admitted E10 slot, sharing its cooldown and onset.
+      const variant = crossingVariants[Math.floor(this.crossingRandom() * (crossingVariants.length + 1))];
+      if (variant) {
+        g.crossing = variant;
+        stageCrossing(g.actors[0], variant);
+      }
+    }
     this.groups.push(g);
     this.record('scheduled', { id: g.id, anchor, escape: +escape.toFixed(2) });
     return true;
@@ -523,7 +599,7 @@ export class Simulation {
       z += Math.cos(heading) * a.speed * t;
       return [x, z, heading, width, a.length];
     }
-    if (g.id >= 'E17') return forecastExtra(a, t);
+    if (g.crossing || g.id >= 'E17') return forecastExtra(a, t);
     const h = this.level.roadHalfWidth,
       type = g.id;
     switch (type) {
@@ -740,8 +816,8 @@ export class Simulation {
       ) {
         closest = {
           id: g.id,
-          name: EVENTS[g.id].name,
-          cue: EVENTS[g.id].cue,
+          name: g.crossing?.name ?? EVENTS[g.id].name,
+          cue: g.crossing?.cue ?? EVENTS[g.id].cue,
           distance: Math.max(0, Math.round(gap)),
         };
       }
@@ -759,7 +835,7 @@ export class Simulation {
     this.warning = closest;
   }
   prepare(g, dt) {
-    if (g.id >= 'E17') return prepareExtra(g, dt);
+    if (g.crossing || g.id >= 'E17') return prepareExtra(g, dt);
     const a = g.actors[0];
     if (g.id === 'E04') {
       a.speed = 5;
@@ -781,7 +857,7 @@ export class Simulation {
     if (['E03', 'E09', 'E14'].includes(g.id)) a.braking = true;
   }
   maneuver(g, dt) {
-    if (g.id >= 'E17') return moveExtra(g, dt);
+    if (g.crossing || g.id >= 'E17') return moveExtra(g, dt);
     const a = g.actors[0],
       t = g.t,
       h = this.level.roadHalfWidth;
@@ -895,7 +971,7 @@ export class Simulation {
   finishGroup(g) {
     g.phase = 'done';
     this.record('complete', { id: g.id });
-    if (g.id >= 'E17') return finishExtra(g);
+    if (g.crossing || g.id >= 'E17') return finishExtra(g);
     for (const a of g.actors) {
       a.script = null;
       a.door = 0;
@@ -1020,10 +1096,10 @@ export class Simulation {
           a.drift = 0;
         }
       } else {
+        a.state = 'walk';
         a.speed = Math.min(a.cruise, 1.45);
         a.z += a.dir * a.speed * dt;
         a.heading = a.dir === 1 ? 0 : Math.PI;
-        a.state = 'walk';
       }
       return;
     }
@@ -1128,7 +1204,7 @@ export class Simulation {
             p.brakeTime = 0.55;
             p.speed = Math.max(MIN_SPEED, p.speed * 0.58);
             this.hits++;
-            this.lastHit = (a.eventId ? EVENTS[a.eventId].name + ' · ' : '') + dimensions[a.type][2];
+            this.lastHit = (a.eventId ? (a.crossingName ?? EVENTS[a.eventId].name) + ' · ' : '') + dimensions[a.type][2];
             this.record('collision', { actor: a.id, id: a.eventId, type: a.type, lives: p.lives });
             if (p.lives === 0) {
               this.status = 'lost';
@@ -1167,8 +1243,25 @@ export class Simulation {
     walker.heldUntil = this.time + 1.4;
   }
   stopAtIncident(a, b) {
+    // Pedestrians meeting on the pavement give way without triggering a traffic
+    // incident or cancelling a nearby driver's maneuver.
+    if ((a.routine || b.routine) && a.sidewalk && b.sidewalk) {
+      const yielding = a.routine ? a : b;
+      yielding.state = 'yieldTraffic';
+      yielding.speed = 0;
+      if (yielding.heldUntil <= this.time) yielding.dir = yielding.z < (yielding === a ? b.z : a.z) ? -1 : 1;
+      yielding.heldUntil = this.time + 0.55;
+      return;
+    }
     const newlyStopped = a.heldUntil <= this.time && b.heldUntil <= this.time;
     if (newlyStopped) {
+      for (const walker of this.pavement) {
+        if (Math.min(Math.hypot(walker.x-a.x,walker.z-a.z), Math.hypot(walker.x-b.x,walker.z-b.z)) < 3.4) {
+          walker.state = 'startled';
+          walker.heldUntil = this.time + 1.4;
+          walker.speed = 0;
+        }
+      }
       this.record('npcContact', { actors: [a.id, b.id], types: [a.type, b.type] });
       this.grid.around(a.z, 8, (walker) => {
         if (
@@ -1271,7 +1364,8 @@ export class Simulation {
     this.updateGroups(STEP);
     for (const a of this.entities) if (!a.script) this.normal(a, STEP);
     this.pedestrianReactions(STEP);
-    resolveTrafficContacts(this.entities, (a, b) => this.stopAtIncident(a, b));
+    this.updatePavement(STEP);
+    resolveTrafficContacts([...this.entities, ...this.pavement], (a, b) => this.stopAtIncident(a, b));
     this.collisions();
     if (this.status === 'running') this.checkWrongWay();
     if (this.status === 'lost') {

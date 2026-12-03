@@ -1,3 +1,4 @@
+import { sidewalkById } from '../src/sidewalk.js';
 import { LEVELS } from '../src/levels.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -5,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { FLEET, fleetModel, pickFleetModel } from '../src/fleet.js';
 import { buildVehicle } from '../src/models.js';
 
-test('fleet adds exactly 30 cars, 20 motorbikes, 20 cycles and 10 people with unique geometry', () => {
+test('fleet adds exactly 30 cars, 20 motorbikes, 20 cycles and 30 people with unique geometry', () => {
   const counts = {},
     shapes = new Set();
   for (const model of FLEET) {
@@ -28,10 +29,11 @@ test('fleet adds exactly 30 cars, 20 motorbikes, 20 cycles and 10 people with un
     );
     geometry.dispose();
   }
-  assert.deepEqual(counts, { vehicle: 30, motorcycle: 20, cycle: 20, person: 10 });
+  assert.deepEqual(counts, { vehicle: 30, motorcycle: 20, cycle: 20, person: 30 });
 });
 test('new builds and legacy silhouettes are all eligible; preferred routes weight local kits', () => {
-  const types = new Set(FLEET.map((item) => item.type));
+  const poolType = m => sidewalkById.has(m.id) ? 'sidewalk' : m.type;
+  const types = new Set(FLEET.map(poolType));
   for (const type of types) {
     for (const { id: level } of LEVELS) {
       const observed = new Map();
@@ -40,10 +42,10 @@ test('new builds and legacy silhouettes are all eligible; preferred routes weigh
         const id = chosen?.id ?? null;
         observed.set(id, 1 + (observed.get(id) || 0));
       }
-      assert(observed.has(null));
-      for (const model of FLEET.filter((m) => m.type === type)) assert(observed.has(model.id), model.id);
-      const favored = FLEET.find((m) => m.type === type && m.routes.includes(String(level)));
-      const ordinary = FLEET.find((m) => m.type === type && !m.routes.includes(String(level)));
+      assert.equal(observed.has(null), type !== 'sidewalk');
+      for (const model of FLEET.filter((m) => poolType(m) === type)) assert(observed.has(model.id), model.id);
+      const favored = FLEET.find((m) => poolType(m) === type && m.routes.includes(String(level)));
+      const ordinary = FLEET.find((m) => poolType(m) === type && !m.routes.includes(String(level)));
       if (favored && ordinary) assert(observed.get(favored.id) > observed.get(ordinary.id) * 3.8);
     }
   }
@@ -53,13 +55,13 @@ test('new builds and legacy silhouettes are all eligible; preferred routes weigh
   );
 });
 
-test('all 80 builds spawn as ordinary road or sidewalk users with model-sized collision bounds', async () => {
+test('all 100 builds spawn as ordinary road or sidewalk users with model-sized collision bounds', async () => {
   const { Simulation } = await import('../src/simulation.js');
   const seen = new Set();
   for (let seed = 0; seed < 48 && seen.size < FLEET.length; seed++) {
     for (const { id: level } of LEVELS) {
       const sim = new Simulation(level, seed);
-      for (const actor of sim.entities) {
+      for (const actor of [...sim.entities, ...sim.pavement]) {
         if (actor.eventId || !actor.modelId) continue;
         const model = fleetModel(actor.modelId);
         assert.equal(actor.type, model.type);

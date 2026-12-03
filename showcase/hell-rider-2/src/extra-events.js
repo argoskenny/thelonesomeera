@@ -10,6 +10,25 @@ const left = { indicator: -1 },
 const back = { reverse: true, braking: true };
 const hold = (t, x = 0, z = 0) => point(t, x, z, 'hold', brake);
 
+// Five alternatives to the ordinary E10 crossing. Offsets are relative to the
+// same curb position and use the parent's six-second movement window.
+export const crossingVariants = [
+  { name: '低頭看手機斜穿', cue: '行人低頭朝車道斜走', exit: -1,
+    points: [point(2, -1.8, 2.2, 'scroll'), point(6, -8.2, 5, 'cross')] },
+  { name: '追公車踏入車道', cue: '路邊乘客往前追車', exit: -1,
+    points: [point(1.3, -0.25, 3.2, 'chaseBus'), point(2.9, -3.8, 6.8, 'cross'), hold(3.5,-3.8,6.8), point(6,-7,7,'cross')] },
+  { name: '路邊招手攔車', cue: '行人探出路緣招車', exit: 1,
+    points: [point(1.6,-2.8,0,'hail'), point(3.8,-2.8,0,'hail'), point(6,0.5,0.3,'returnCurb')] },
+  { name: '彎身撿拾掉落物', cue: '行人急步靠近路面並蹲下', exit: 1,
+    points: [point(1.2,-2.1,-1.7,'cross'), point(2.6,-2.1,-1.7,'retrieve'), point(3.6,-2.8,-2.2,'retrieve'), point(6,0.3,-1.5,'returnCurb')] },
+  { name: '借車道繞過騎樓', cue: '行人將沿外側車道繞行', exit: 1,
+    points: [point(1.4,-2.3,0.4,'stepOut'), point(4.6,-2.3,5.4,'roadDetour'), point(6,0.4,6.1,'returnCurb')] },
+];
+export function stageCrossing(actor, variant) {
+  actor.crossingName = variant.name;
+  actor.extraMotion = { points: makeTrack(variant.points), exit: variant.exit, dir: 1 };
+}
+
 export function stageExtra(id, put, h, anchor) {
   const curb = h - 1.15,
     inner = h * 0.31,

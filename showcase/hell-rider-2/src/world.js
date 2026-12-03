@@ -1,3 +1,4 @@
+import { sidewalkPose } from './sidewalk.js';
 import { doorPose, doorLength, doorThickness } from './car-door.js';
 import * as THREE from 'three';
 import { createAtlas, Batch, rngFrom } from './scenery-art.js';
@@ -353,9 +354,14 @@ export function createWorld(canvas) {
       const stride = startled ? -0.17 : Math.sin(phase) * Math.min(1, (a.speed || 0) / 0.75) * 0.52;
       v.feet[0].rotation.x = stride;
       v.feet[1].rotation.x = -stride;
-      v.mesh.rotation.x = startled ? -0.16 : 0;
-      v.mesh.rotation.y = looking ? Math.sin(t * 3) * 0.4 : 0;
-      v.mesh.position.y = startled ? -0.075 : 0;
+      const pose = (a.sidewalk || a.crossingName) && sidewalkPose(a.state, t + a.style * 7);
+      v.mesh.rotation.x = startled ? -0.16 : (pose?.[0] || 0);
+      v.mesh.rotation.y = looking ? Math.sin(t * 3) * 0.4 : (pose?.[1] || 0) * -a.dir * Math.sign(a.x);
+      v.mesh.position.y = startled ? -0.075 : (pose?.[2] || 0);
+    }
+    if (a.state === 'hail') {
+      part(0.22, 1.38, 0.09, 0.09, 0.31, 0.10, '#b98369');
+      part(0.22, 1.58, 0.09, 0.11, 0.12, 0.11, '#d49b79');
     }
     if (!dynamics.includes(type)) return;
     const bike = twoWheel.has(type),
@@ -546,6 +552,10 @@ export function createWorld(canvas) {
     for (const a of menu ? menuActors : sim.entities || [])
       if (a.z - z0 > -9 && a.z - z0 < (quality === 'low' ? 125 : 167))
         renderActor(a, 'a' + a.id, z0, false, menu, time);
+    if (!menu) for (const a of sim.pavement || []) {
+      if (a.z - z0 > -9 && a.z - z0 < (quality === 'low' ? 125 : 167))
+        renderActor(a, 'a' + a.id, z0, false, menu, time);
+    }
     for (const [id, v] of actors)
       if (v.stamp !== frame) {
         scene.remove(v.group);
