@@ -48,19 +48,20 @@ test("every app page declares its own canonical path", () => {
   }
 });
 
-test("sitemap lists all canonical app pages and standalone articles", () => {
+test("sitemap lists canonical pages, Hell Rider 2 and standalone articles", () => {
   const entries = sitemap();
   const urls = entries.map((entry) => entry.url);
-  const canonicalAppRoutes = [
+  const canonicalRoutes = [
     "/",
     "/demo",
     "/blog",
     "/about",
     "/demo/ai-hub",
+    "/showcase/hell-rider-2/index.html",
   ];
 
-  assert.equal(entries.length, canonicalAppRoutes.length + blogPosts.length);
-  for (const route of canonicalAppRoutes) {
+  assert.equal(entries.length, canonicalRoutes.length + blogPosts.length);
+  for (const route of canonicalRoutes) {
     const url = `${SITE_ORIGIN}${route}`;
     assert.ok(urls.includes(url), `sitemap should include ${url}`);
   }
