@@ -1,7 +1,8 @@
 import { doorPose, doorLength, doorThickness } from './car-door.js';
 import * as THREE from 'three';
 import { createAtlas, Batch, rngFrom } from './scenery-art.js';
-import { buildSegment, makeHorizon, makeSky, palette } from './scenery.js';
+import { makeHorizon } from './skyline.js';
+import { buildSegment, makeSky, palette } from './scenery.js';
 import { buildVehicle, buildLimb, buildHealthPickup, sizes, doorPaint } from './models.js';
 import { LEVELS, roadFeatureAt, signalAt } from './levels.js';
 

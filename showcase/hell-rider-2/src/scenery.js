@@ -738,56 +738,6 @@ export function buildSegment(index, level, theme) {
   return geometry;
 }
 
-export function makeHorizon(theme) {
-  const b = new Batch(),
-    p = palette(theme),
-    isNight = isAfterDark(theme),
-    r = rngFrom(4848);
-  const distant = isNight
-    ? ['#423e62', '#4c4569', '#494669']
-    : theme === 'rain'
-      ? ['#718796', '#78909a']
-      : ['#9b9dac', '#aab0b2', '#9094a5'];
-  for (let band = 0; band < 2; band++) {
-    let x = -192;
-    while (x < 192) {
-      const w = 3 + r() * 8,
-        h = 5 + r() * (band ? 13 : 22),
-        z = band ? 144 + r() * 9 : 170 + r() * 8,
-        col = pick(distant, r);
-      b.box(x, h / 2, z, w, h, 5, col);
-      if (r() > 0.64) b.box(x, h + 0.45, z, w * 0.58, 0.9, 3.5, col);
-      if (isNight)
-        for (let i = 0; i < 12; i++)
-          if (r() > 0.27)
-            b.front(
-              x + (r() - 0.5) * w * 0.85,
-              r() * h * 0.87 + 0.8,
-              z - 2.51,
-              0.38,
-              0.25,
-              pick(['#ad8095', '#9c879c', '#68728a'], r),
-            );
-      x += w * 0.84;
-    }
-  }
-  // A tiered tower borrows the rhythm of Taipei's skyline.
-  const tx = theme === 'menu' ? 11 : 5,
-    z = 149,
-    col = isNight ? '#465574' : '#8d9ca9',
-    rim = isNight ? '#92b2b6' : '#abbcc2';
-  b.box(tx, 5, z, 3.7, 10, 4, col);
-  for (let i = 0; i < 7; i++) {
-    const w = 3.5 - i * 0.26,
-      y = 10 + i * 2.19;
-    b.box(tx, y + 0.9, z, w, 1.85, w, col);
-    b.box(tx, y + 1.82, z, w + 0.35, 0.24, w + 0.35, rim);
-  }
-  b.box(tx, 26.6, z, 0.76, 4, 0.78, col);
-  b.box(tx, 29.2, z, 0.15, 2, 0.15, rim);
-  return b.geometry();
-}
-
 export function makeSky(theme) {
   const p = palette(theme),
     night = isAfterDark(theme),
