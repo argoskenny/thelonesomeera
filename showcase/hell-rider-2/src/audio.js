@@ -24,6 +24,16 @@ const motorTypes = new Set([
 ]);
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const pitch = (note) => 440 * 2 ** ((note - 69) / 12);
+// Relative harmonic amplitudes for the score. Web Audio band-limits the tables per pitch.
+const harmonics = {
+  picked: [1, .59, .28, .17, .26, .12, .08, .04],
+  pulseKey: [1, .34, .57, .12, .26, .09, .13],
+  festivalReed: [.82, .46, 1, .52, .69, .27, .31, .11, .08],
+  glassKey: [1, .1, .21, .04, .42, .02, .18, .09],
+  driveBass: [1, .62, .38, .22, .11, .06],
+  overdrive: [.91, .36, .84, .24, .61, .19, .39, .12, .23, .08, .10],
+  brass: [.68, 1, .76, .52, .36, .2, .12, .07],
+};
 
 export function createAudio() {
   let ctx;
@@ -42,6 +52,7 @@ export function createAudio() {
     nextPass = 0;
   const priorDistances = new Map();
   const longSources = [];
+  const scoreWaves = new Map();
   const settings = { ...defaultMix };
 
   function gain(value, output) {
@@ -111,6 +122,10 @@ export function createAudio() {
         return Promise.resolve(false);
       }
       documentRef = globalThis.document;
+      for (const [name, partials] of Object.entries(harmonics)) {
+        const imag = Float32Array.of(0, ...partials);
+        scoreWaves.set(name, ctx.createPeriodicWave(new Float32Array(imag.length), imag));
+      }
       noiseBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.5), ctx.sampleRate);
       const channel = noiseBuffer.getChannelData(0);
       let state = 12453;
@@ -140,13 +155,18 @@ export function createAudio() {
 
   function note(destination, when, hz, duration, volume, options = {}) {
     const osc = ctx.createOscillator();
-    osc.type = options.wave || 'triangle';
+    const wave = scoreWaves.get(options.wave);
+    if (wave) osc.setPeriodicWave(wave);
+    else osc.type = options.wave || 'triangle';
     osc.frequency.setValueAtTime(hz, when);
     if (options.endHz) osc.frequency.exponentialRampToValueAtTime(options.endHz, when + duration);
     const amp = gain(0, destination);
     const attack = Math.min(options.attack ?? 0.009, duration * 0.35);
     amp.gain.setValueAtTime(0, when);
     amp.gain.linearRampToValueAtTime(volume, when + attack);
+    if (options.hold) {
+      amp.gain.linearRampToValueAtTime(volume * .76, when + Math.max(attack, duration * options.hold));
+    }
     amp.gain.exponentialRampToValueAtTime(0.0001, when + duration);
     osc.connect(amp);
     osc.onended = () => {
@@ -157,7 +177,7 @@ export function createAudio() {
     osc.stop(when + duration + 0.015);
   }
 
-  function hiss(destination, when, duration, volume, hz, type = 'bandpass', pan = 0) {
+  function hiss(destination, when, duration, volume, hz, type = 'bandpass', pan = 0, attack = .04) {
     const panner = pan && ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     if (panner) {
       panner.pan.value = clamp(pan, -1, 1);
@@ -168,7 +188,7 @@ export function createAudio() {
     const source = ctx.createBufferSource();
     source.buffer = noiseBuffer;
     amp.gain.setValueAtTime(0, when);
-    amp.gain.linearRampToValueAtTime(volume, when + Math.min(0.04, duration / 4));
+    amp.gain.linearRampToValueAtTime(volume, when + Math.min(attack, duration / 4));
     amp.gain.exponentialRampToValueAtTime(0.0001, when + duration);
     source.connect(eq);
     source.onended = () => {
@@ -179,6 +199,10 @@ export function createAudio() {
     };
     source.start(when, (when * 0.57) % 0.5);
     source.stop(when + duration + 0.015);
+  }
+
+  function percussionNoise(destination, when, duration, volume, hz, type) {
+    hiss(destination, when, duration, volume, hz, type, 0, .002);
   }
 
   function menuScore(when, step) {
@@ -342,7 +366,7 @@ export function createAudio() {
     const interval = 60 / (track ? track.bpm : 76) / 4;
     if (nextStep < now) nextStep = now + 0.008;
     while (nextStep <= now + 0.09) {
-      if (track) playRouteStep(track, beat, nextStep, musicBed, note, pitch);
+      if (track) playRouteStep(track, beat, nextStep, musicBed, note, pitch, percussionNoise);
       else menuScore(nextStep, beat);
       beat++;
       nextStep += interval;

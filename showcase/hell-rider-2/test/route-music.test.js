@@ -8,6 +8,7 @@ test('every playable route has a distinct complete score that loops on its downb
   for (const level of LEVELS) {
     const track = routeMusic[level.id], cells = track.bars[0].length;
     assert.equal(track.roots.length, track.bars.length);
+    assert.match(track.bass, /^[058.]{16}$/);
     for (const bar of track.bars) {
       assert.equal(bar.length, cells);
       assert.match(bar, /^[0-9.-]+$/);
@@ -17,7 +18,10 @@ test('every playable route has a distinct complete score that loops on its downb
       playRouteStep(track, step, 1, null, (_, time, hz, length, volume) => {
         assert(hz > 0 && length > 0 && volume > 0);
         notes.push([time, hz, length, volume]);
-      }, midi => 440 * 2 ** ((midi - 69) / 12));
+      }, midi => 440 * 2 ** ((midi - 69) / 12), (_, time, length, volume, hz, type) => {
+        assert(hz > 0 && length > 0 && volume > 0);
+        notes.push([time, hz, length, volume, type]);
+      });
       return notes;
     }
     const end = cells * 2 * track.bars.length;
