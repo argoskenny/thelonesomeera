@@ -26,6 +26,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             showcase/hell-rider-2/package-lock.json
+            showcase/hell-rider-taipei/package-lock.json
             showcase/rongan-after-rain/package-lock.json
             showcase/course-of-empire/package-lock.json
             showcase/androidtest/package-lock.json

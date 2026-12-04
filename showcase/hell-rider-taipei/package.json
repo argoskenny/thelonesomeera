@@ -1,0 +1,23 @@
+{
+  "name": "hell-rider-taipei",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4196 --strictPort",
+    "build": "vite build --base ./",
+    "preview": "vite preview --host 127.0.0.1 --port 4197 --strictPort",
+    "test": "node --test test/*.test.js",
+    "test:browser": "node scripts/playtest.mjs",
+    "test:keyboard": "node scripts/keyboard-ride.mjs",
+    "test:repeat": "node scripts/repeat-shift.mjs",
+    "test:traffic": "node scripts/traffic-audit.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "vite": "6.4.3",
+    "playwright": "1.61.1"
+  }
+}

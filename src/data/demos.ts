@@ -131,6 +131,13 @@ export const demos: Demo[] = [
     tags: ["iOS", "Camera", "Pet Tech"],
     imagePosition: "center top",
   },
+  {
+    title: "Hell Rider Taipei（測試版本）",
+    description: "騎進台北尖峰車陣，在永吉、永春與吳興接單送餐。市場口塞住時，自己決定等車流還是繞進巷子。",
+    image: "/showcase/hell-rider-taipei/art/xinyi-cover.webp",
+    href: "/showcase/hell-rider-taipei/index.html",
+    tags: ["Three.js", "開放世界", "外送模擬"],
+  },
 ];
 
 export const featuredDemos = demos.slice(0, 3);

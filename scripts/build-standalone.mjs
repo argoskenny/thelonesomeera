@@ -24,6 +24,11 @@ const tasks = [
     command: ["npm", "run", "build:hell-rider-2"],
   },
   {
+    name: "hell-rider-taipei",
+    checkPath: "showcase/hell-rider-taipei/package.json",
+    command: ["npm", "run", "build:hell-rider-taipei"],
+  },
+  {
     name: "rongan-after-rain",
     checkPath: "showcase/rongan-after-rain/package.json",
     command: ["npm", "run", "build:rongan-after-rain"],

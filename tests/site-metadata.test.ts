@@ -58,6 +58,7 @@ test("sitemap lists canonical pages, Hell Rider 2 and standalone articles", () =
     "/about",
     "/demo/ai-hub",
     "/showcase/hell-rider-2/index.html",
+    "/showcase/hell-rider-taipei/index.html",
   ];
 
   assert.equal(entries.length, canonicalRoutes.length + blogPosts.length);

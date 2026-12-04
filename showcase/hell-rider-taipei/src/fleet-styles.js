@@ -1,0 +1,181 @@
+// Styles share their family's turning circle and collision footprint. Rooflines, equipment,
+// windows, loads and clothing are modelled in vehicles.js; colours also identify these at distance.
+const styles = (entries) =>
+  Object.freeze(
+    entries.map(([name, color, body, equipment, detail]) =>
+      Object.freeze({ name, color, body, equipment, detail }),
+    ),
+  );
+
+const cityCars = {
+  car: [
+    ['國民四門房車', 0x91b7b8, 'sedan', 'standard'],
+    ['雙門斜背跑旅', 0xbb6259, 'coupe', 'spoiler'],
+    ['家庭長頂旅行車', 0xe5d4b8, 'wagon', 'rails'],
+    ['旅行車頂行李艙', 0x7487a2, 'wagon', 'roofbox'],
+    ['駕訓班教練車', 0xf6e5c0, 'sedan', 'learner'],
+    ['商務長軸房車', 0x475963, 'formal', 'chrome'],
+  ],
+  suv: [
+    ['都會跨界休旅', 0x749c88, 'crossover', 'standard'],
+    ['車頂露營帳休旅', 0xa0805a, 'tall', 'roofTent'],
+    ['自行車架休旅', 0xc5d0ce, 'tall', 'rearBike'],
+    ['越野備胎四驅', 0x557d73, 'boxy', 'spare'],
+    ['運動斜背休旅', 0xa86454, 'fastSUV', 'spoiler'],
+    ['親子七座休旅', 0x71819b, 'longSUV', 'rails'],
+  ],
+  hatch: [
+    ['雙門掀背小車', 0xe0c78b, 'short', 'standard'],
+    ['短軸運動掀背', 0xc45856, 'hot', 'spoiler'],
+    ['城市小型電動車', 0x93c6b9, 'compactEV', 'glassRoof'],
+    ['箱型迷你車', 0xb39baf, 'cube', 'visor'],
+    ['復古行李籃小車', 0xc8aa7c, 'short', 'roofBasket'],
+    ['車頂攜板掀背車', 0x7293ae, 'hot', 'surf'],
+  ],
+  taxi: [
+    ['招呼站四門小黃', 0xeeb239, 'sedan', 'standard'],
+    ['機場行李旅行小黃', 0xf4bf45, 'wagon', 'roofbox'],
+    ['無障礙高頂小黃', 0xe5aa26, 'tall', 'accessible'],
+    ['七人座多元計程車', 0x51685d, 'longSUV', 'hire'],
+    ['車頂看板計程車', 0xeebc3b, 'formal', 'adPanel'],
+    ['旅行式六人小黃', 0xeab24a, 'wagon', 'rails'],
+    ['全景玻璃電動小黃', 0xeeb33d, 'compactEV', 'glassRoof'],
+    ['銀髮接送小黃', 0xf2ca63, 'cube', 'step'],
+  ],
+};
+const workVehicles = {
+  bus: [
+    ['信義幹線低地板公車', 0x4fae9c, 'city', 'twinDoors', 3],
+    ['電動市區公車', 0x73b29a, 'evBus', 'batteries', 8],
+    ['機場行李客運', 0x547d9b, 'coach', 'luggage', 5],
+    ['藍線社區接駁', 0x799cc1, 'shuttle', 'compactAC', 2],
+    ['校園交通車', 0xe7b849, 'school', 'school', 7],
+    ['觀光大窗遊覽車', 0xad818d, 'coach', 'panorama', 6],
+    ['復康升降接駁巴士', 0xe4dac2, 'shuttle', 'accessible', 1],
+    ['紅線尖峰三門公車', 0xc46b61, 'city', 'threeDoors', 9],
+  ],
+  van: [
+    ['郵務包裹廂車', 0x478c6a, 'panelVan', 'postal'],
+    ['社區復康廂車', 0xc7d9be, 'highVan', 'accessible'],
+    ['冷鏈配送廂車', 0xa5bfcb, 'highVan', 'chiller'],
+    ['工程梯架廂車', 0x6c8ca0, 'panelVan', 'ladders'],
+    ['九人座接駁麵包車', 0xc9b89f, 'passengerVan', 'windows'],
+    ['轉播設備廂車', 0xad8973, 'panelVan', 'mast'],
+  ],
+  truck: [
+    ['市區藍色開放小貨車', 0x578faa, 'flatbed', 'plain'],
+    ['果菜市場載貨卡車', 0x548573, 'flatbed', 'produce'],
+    ['冷凍箱式貨車', 0x8db9be, 'boxTruck', 'chiller'],
+    ['帆布棚架貨車', 0x668ba0, 'canopy', 'tarp'],
+    ['汽修道路救援拖車', 0xd4ad55, 'recovery', 'boom'],
+    ['建材吊臂貨車', 0xc28152, 'flatbed', 'crane'],
+  ],
+  garbage: [
+    ['黃色壓縮垃圾車', 0xdd9f39, 'compactor', 'rearLift'],
+    ['網籠資源回收車', 0x72976a, 'cage', 'recycling'],
+    ['廚餘桶收運車', 0xa2a456, 'flatbed', 'barrels'],
+    ['分艙分類回收車', 0x66a5a3, 'bins', 'sorting'],
+    ['行道樹枝清運車', 0x6d8a59, 'flatbed', 'branches'],
+    ['路面清掃車', 0xd9a64c, 'sweeper', 'brushes'],
+  ],
+};
+
+const twoWheelers = {
+  scooter: [
+    ['125 通勤速克達', 0x6f9cab, 'commuter', 'standard'],
+    ['高風鏡通勤車', 0x67859d, 'commuter', 'screen'],
+    ['校園短軸小綿羊', 0xe2c7af, 'mini', 'shortSeat'],
+    ['前菜籃買菜車', 0xb1a588, 'step', 'basket'],
+    ['後座兒童椅機車', 0xa86a68, 'commuter', 'childSeat'],
+    ['雙箱防水通勤車', 0x647d76, 'wide', 'pannier'],
+    ['跑旅雙燈 150', 0x9d5e59, 'sport', 'twinLamp'],
+    ['釣具長筒速克達', 0x728c80, 'step', 'rods'],
+    ['後座橫架工具車', 0x8f9aab, 'wide', 'toolRoll'],
+    ['雨披通勤機車', 0xe7b34c, 'commuter', 'poncho'],
+    ['防摔護桿大輪車', 0x716f7d, 'sport', 'crashBars'],
+    ['後置行李箱速克達', 0x829cb7, 'step', 'topBox'],
+  ],
+  retro: [
+    ['圓燈經典偉士風', 0x78b3a1, 'classic', 'standard'],
+    ['鍍鉻前行李架', 0xc4a07a, 'classic', 'frontRack'],
+    ['藤籃復古買菜車', 0xd1b99a, 'step', 'basket'],
+    ['短鞍咖啡騎士車', 0xb06d56, 'cafe', 'cafeTail'],
+    ['白邊胎巡遊車', 0x81a4b8, 'classic', 'whitewall'],
+    ['皮革馬鞍包復古車', 0xa48776, 'cafe', 'leather'],
+    ['復古後備胎機車', 0x719383, 'classic', 'spareWheel'],
+    ['帶風擋旅行古董車', 0xbf9583, 'classic', 'screen'],
+  ],
+  electric: [
+    ['換電城市小車', 0x7cc2b1, 'ev', 'standard'],
+    ['共享換電機車', 0xb7d4b8, 'mini', 'share'],
+    ['小輪電動買菜車', 0xc9b294, 'step', 'basket'],
+    ['雙電池郵袋車', 0x568774, 'wide', 'batteryCases'],
+    ['輕量短鞍電動車', 0x82adbf, 'mini', 'shortSeat'],
+    ['雨衣罩電動車', 0x9ab7a4, 'ev', 'poncho'],
+    ['載物平台電動車', 0x91a4b8, 'wide', 'deck'],
+    ['電動旅行速克達', 0x88909f, 'sport', 'screen'],
+  ],
+  delivery: [
+    ['方箱便當外送車', 0xbd624e, 'courier', 'mealBox'],
+    ['雙層披薩保溫箱', 0xc17752, 'courier', 'pizza'],
+    ['飲料提袋外送車', 0x6f9d92, 'step', 'drinks'],
+    ['郵務雙側信差包', 0x49846a, 'wide', 'mailbags'],
+    ['花藝配送速克達', 0xa57d9d, 'courier', 'flowers'],
+    ['生鮮冷藏機車', 0x76a7b5, 'courier', 'coldBox'],
+    ['吐司麵包配送車', 0xc6a57b, 'step', 'bread'],
+    ['急件文件機車', 0x7c88a2, 'sport', 'dispatchTube'],
+  ],
+  moto: [
+    ['裸把街車', 0x506e79, 'street', 'standard'],
+    ['全整流罩跑車', 0xb96457, 'sport', 'fairing'],
+    ['三箱旅行重機', 0x648276, 'tourer', 'touring'],
+    ['高排氣越野車', 0xc7a85d, 'enduro', 'highMudguard'],
+    ['低座巡航車', 0x655e67, 'cruiser', 'sissybar'],
+    ['復古咖啡重機', 0x987258, 'cafe', 'cafeTail'],
+    ['長途風鏡重機', 0x819bad, 'tourer', 'screen'],
+    ['雙圓燈冒險車', 0x8c9671, 'enduro', 'twinLamp'],
+  ],
+  bike: [
+    ['公共租借單車', 0xe9a647, 'step', 'basket'],
+    ['城市公路彎把車', 0xa45e5d, 'road', 'drops'],
+    ['雙包通勤自行車', 0x728d9e, 'diamond', 'pannier'],
+    ['小輪摺疊車', 0x85a77c, 'fold', 'hinge'],
+    ['市場貨架單車', 0x9c8a72, 'step', 'rearCrate'],
+    ['寬胎登山單車', 0x648a8c, 'trail', 'suspension'],
+  ],
+};
+const people = [
+  ['襯衫辦公族', 0x8eaabd, 'shirt', 'tie'],
+  ['公事包商務客', 0x58677b, 'jacket', 'briefcase'],
+  ['揹書包學生', 0x7793a7, 'uniform', 'schoolbag'],
+  ['運動晨跑者', 0xcf745d, 'runner', 'headband'],
+  ['圍裙便當店員', 0xb78364, 'apron', 'orderPad'],
+  ['烘焙師', 0xe4d5b6, 'chef', 'toque'],
+  ['工地安全員', 0xea9148, 'vest', 'hardhat'],
+  ['道路指揮員', 0xb2c459, 'vest', 'baton'],
+  ['郵務投遞員', 0x638967, 'uniform', 'mailbag'],
+  ['宅配員', 0x4c918b, 'uniform', 'parcel'],
+  ['便利商店店員', 0x8caa88, 'smock', 'cap'],
+  ['花市店員', 0x9a8e9b, 'apron', 'bouquet'],
+  ['相機旅人', 0xb09b77, 'vest', 'camera'],
+  ['登山背包客', 0x789474, 'jacket', 'hikingPack'],
+  ['提購物袋居民', 0xb57d71, 'coat', 'tote'],
+  ['手杖散步客', 0x958ba2, 'cardigan', 'cane'],
+  ['手搖杯客人', 0x9dabb8, 'hoodie', 'boba'],
+  ['戴耳機通勤族', 0x777c99, 'hoodie', 'headphones'],
+  ['雨披行人', 0xe5b95e, 'poncho', 'hood'],
+  ['撐傘通勤客', 0x637d99, 'coat', 'umbrella'],
+  ['外帶餐袋顧客', 0xbb9c80, 'cardigan', 'takeout'],
+  ['提琴樂手', 0x738c8b, 'jacket', 'violin'],
+  ['瑜珈課學員', 0xae8ea1, 'runner', 'mat'],
+  ['蔬果攤主', 0x679179, 'smock', 'greens'],
+];
+export const STYLE_CATALOG = Object.freeze(
+  Object.fromEntries(
+    Object.entries({ ...cityCars, ...workVehicles, ...twoWheelers, pedestrian: people }).map(
+      ([kind, variants]) => [kind, styles(variants)],
+    ),
+  ),
+);
+export const pedestrianPoseStride = STYLE_CATALOG.pedestrian.length;
+export const fleetStyles = (kind) => STYLE_CATALOG[kind];
