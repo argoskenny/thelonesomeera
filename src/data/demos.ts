@@ -126,10 +126,10 @@ export const demos: Demo[] = [
     title: "Selfie Cat",
     description:
       "讓貓咪追著螢幕玩具、自己按下快門，把玩耍的瞬間變成照片。",
-    image: "/app_preview.png",
+    image: "/selfie-cat/paw-selfie.webp",
     href: "/selfiecat.html",
     tags: ["iOS", "Camera", "Pet Tech"],
-    imagePosition: "center top",
+    imagePosition: "center",
   },
   {
     title: "Hell Rider Taipei（測試版本）",
