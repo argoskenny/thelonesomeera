@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { landmarks, roads, stops } from './world.js';
 import { buildingKits, buildingSigns } from './building-kit.js';
+import { neighborhoodDesigns } from './neighborhood-architecture.js';
 
 export function random(seed) {
   let state = seed >>> 0;
@@ -68,14 +69,13 @@ const facadeGroups = {
   concrete: ['hall', 'gallery'],
   glass: ['office'],
 };
+for (const [kit, , , facade] of neighborhoodDesigns) facadeGroups[facade].push(kit);
 export const kitWall = Object.fromEntries(
   Object.entries(facadeGroups).flatMap(([group, kits]) => kits.map((kit) => [kit, 'facade-' + group])),
 );
 export function makeAtlas() {
   const canvas = document.createElement('canvas');
-  const cols = 8,
-    cw = 256,
-    ch = 128;
+  const cw = 256, ch = 128;
   const signNames = [
     ...new Set([
       ...shopNames,
@@ -106,6 +106,8 @@ export function makeAtlas() {
     signNames.length +
     restaurants.length +
     roadNames.length;
+  // Keep the enlarged atlas nearly square, within a 4096 px mobile texture.
+  const cols = Math.ceil(Math.sqrt(slotCount * ch / cw));
   canvas.width = cols * cw;
   canvas.height = Math.ceil(slotCount / cols) * ch;
   const c = canvas.getContext('2d'),

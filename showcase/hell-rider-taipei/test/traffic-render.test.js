@@ -2,7 +2,34 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createTraffic } from '../src/traffic.js';
+import { edges, roadPoint, signalNodes, signalState } from '../src/traffic-simulation.js';
 import { spawn } from '../src/world.js';
+
+test('nearby traffic lights share one batch and keep the simulated phase after the rider returns', () => {
+  const scene = new THREE.Scene();
+  const traffic = createTraffic(scene, 817);
+  const lamps = scene.getObjectByName('交通號誌燈');
+  const edge = edges.find((edge) => signalNodes.has(edge.to));
+  const center = roadPoint(edge, edge.length - 0.079, edge.road.width * 0.5 + 0.57 - 2.6);
+  const lit = [0xff6451, 0xffc650, 0x70f3a0];
+  const dim = [0x693c38, 0x655442, 0x325347];
+  function checkLocal() {
+    traffic.present(center);
+    assert.ok(lamps.count > 0 && lamps.count < lamps.instanceMatrix.count);
+    const phase = ['red', 'amber', 'green'].indexOf(signalState(edge, traffic.time));
+    for (let i = 0; i < 3; i++) {
+      const color = new THREE.Color();
+      lamps.getColorAt(i, color);
+      assert.equal(color.getHex(), i === phase ? lit[i] : dim[i]);
+    }
+  }
+  checkLocal();
+  traffic.present({ x: 3000, z: 3000 });
+  assert.equal(lamps.count, 0);
+  assert.equal(lamps.visible, false);
+  traffic.update(0.14, spawn);
+  checkLocal();
+});
 
 test('traffic changes detail with the street camera and fits every instance after a shift reset', () => {
   const scene = new THREE.Scene();

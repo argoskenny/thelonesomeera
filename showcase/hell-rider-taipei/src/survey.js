@@ -1,8 +1,12 @@
 import * as THREE from 'three';
-import { landmarks, nodes } from './world.js';
+import { bounds, landmarks, nodes } from './world.js';
 
+const mapRadius = Math.hypot(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) / 2;
 const shots = {
-  district: { x: 50, z: 95, height: 9, distance: 635, azimuth: -0.15, elevation: 0.77, min: 125, max: 820 },
+  district: {
+    x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2,
+    height: 9, distance: 635, azimuth: -0.15, elevation: 0.77, min: 125, max: 820,
+  },
   101: { height: 48, distance: 148, azimuth: -0.86, elevation: 0.36, min: 68, max: 275 },
   hall: { height: 7, distance: 94, azimuth: 0.38, elevation: 0.61, min: 52, max: 190 },
   village: { height: 3, distance: 75, azimuth: -0.55, elevation: 0.59, min: 34, max: 155 },
@@ -199,7 +203,7 @@ export function createSurvey(canvas, solids) {
     camera.position.set(x, Math.max(elevation, lastSafeHeight), z);
     camera.up.set(0, 1, 0);
     camera.lookAt(anchor);
-    const far = Math.max(previousFar, Math.ceil((distance + 550) / 250) * 250);
+    const far = Math.max(previousFar, Math.ceil((distance * 2 + mapRadius + 50) / 250) * 250);
     if (camera.fov !== fov || camera.far !== far) {
       camera.fov = fov;
       camera.far = far;
@@ -207,6 +211,9 @@ export function createSurvey(canvas, solids) {
     }
   }
   return {
+    get focus() {
+      return anchor;
+    },
     get active() {
       return active;
     },

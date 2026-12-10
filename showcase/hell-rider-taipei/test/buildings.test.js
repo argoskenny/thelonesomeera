@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import * as THREE from 'three';
 import { buildCity } from '../src/city.js';
 import { kitWall, makeAtlas } from '../src/city-atlas.js';
@@ -41,9 +42,9 @@ function recorder() {
 test('architecture recipes assemble distinct geometry on both small and large footprints', () => {
   const recipes = Object.entries(buildingKits);
   const moduleNames = new Set(recipes.flatMap(([, recipe]) => recipe.slice(3)));
-  assert.equal(recipes.length, 16);
-  assert.equal(moduleNames.size, 39);
-  assert.equal(Object.keys(buildingParts).length, 44);
+  assert.equal(recipes.length, 48);
+  assert.equal(moduleNames.size, 127);
+  assert.equal(Object.keys(buildingParts).length, 132);
   for (const name of moduleNames) assert.ok(buildingParts[name]);
   for (const [w, d, h] of [
     [7, 5.4, 5.1],
@@ -59,10 +60,12 @@ test('architecture recipes assemble distinct geometry on both small and large fo
       silhouettes.add(JSON.stringify(model.boxes));
     }
     assert.equal(silhouettes.size, recipes.length);
+    const partShapes = new Set();
     for (const [part, build] of Object.entries(buildingParts)) {
       const model = recorder();
       build({ q: model.q, w, d, h, f: d / 2 });
       assert.ok(model.boxes.length > 0, part);
+      partShapes.add(JSON.stringify(model.boxes));
       for (const box of model.boxes) {
         assert.ok(box.every(Number.isFinite), part);
         assert.ok(
@@ -73,12 +76,14 @@ test('architecture recipes assemble distinct geometry on both small and large fo
         assert.ok(box[2] + box[5] / 2 <= d / 2 + 1.9, part);
       }
     }
+    assert.equal(partShapes.size, Object.keys(buildingParts).length);
   }
 });
 
 test('the expanded atlas contains independent material and sign tiles at valid UVs', () => {
   const atlas = withCanvas(() => makeAtlas()),
     ids = new Set();
+  assert.ok(Math.max(atlas.texture.image.width, atlas.texture.image.height) <= 4096);
   for (const [kit, [, name]] of Object.entries(buildingKits)) {
     const model = recorder();
     assembleBuilding(kit, model.q, 14, 9.2, 8);
@@ -108,8 +113,9 @@ test('all new blocks, market halls and opening restaurant have their built stree
     return JSON.stringify(model.boxes);
   };
   const assembled = lots.filter((l) => l.modules.length);
-  assert.equal(assembled.length, 297);
-  assert.equal(new Set(assembled.map(geometryKey)).size, 162);
+  assert.ok(lots.length >= 3 * 308, 'at least triple the original number of street buildings');
+  assert.ok(assembled.length >= 3 * 297);
+  assert.ok(new Set(assembled.map(geometryKey)).size >= 3 * 162);
   assert.deepEqual(new Set(assembled.flatMap((l) => l.modules)), new Set(Object.keys(buildingParts)));
   for (const kit of Object.keys(buildingKits)) {
     assert.ok(built.has(kit), kit);
@@ -155,4 +161,55 @@ test('all new blocks, market halls and opening restaurant have their built stree
       stop.name + ' curb side',
     );
   }
+});
+
+test('outer street facades clear the driving lanes and their colliders cover the roof structures', () => {
+  const city = withCanvas(() => buildCity(new THREE.Scene()));
+  const outer = city.buildingLots.filter((lot) => lot.x > 350 || lot.z < -240 || lot.z > 291);
+  const point = new THREE.Vector3(), rotation = new THREE.Euler();
+  assert.ok(outer.length > 500);
+  for (const lot of outer) {
+    const { x, z, h, w, d, a } = lot, cs = Math.cos(a), sn = Math.sin(a);
+    const footprint = city.colliders.find((c) =>
+      Math.abs(c.x - x + 0.45 * sn) < 1e-6 && Math.abs(c.z - z + 0.45 * cs) < 1e-6);
+    assert.ok(footprint, lot.name);
+    const frontX = x + sn * d / 2, frontZ = z + cs * d / 2;
+    const curb = nearestRoad(frontX, frontZ);
+    assert.ok((curb.x - frontX) * sn + (curb.z - frontZ) * cs > 0, lot.name + ' faces its street');
+    const model = recorder();
+    assembleBuilding(lot.kit, model.q, w, d, h, lot.modules);
+    for (const [bx, by, bz, bw, bh, bd, pitch, roll] of model.boxes) {
+      rotation.set(pitch, a, roll, 'YXZ');
+      for (const i of [-0.5, 0.5]) for (const j of [-0.5, 0.5]) for (const k of [-0.5, 0.5]) {
+        point.set(i * bw, j * bh, k * bd).applyEuler(rotation);
+        assert.ok(by + point.y <= footprint.h + 1e-6, lot.name + ' roof height');
+        const road = nearestRoad(x + bx * cs + bz * sn + point.x, z - bx * sn + bz * cs + point.z);
+        assert.ok(road.distance >= road.road.width / 2, lot.name + ' projects into ' + road.road.name);
+      }
+    }
+  }
+});
+
+test('returning to a streamed neighbourhood restores the same geometry and facade UVs', () => {
+  const city = withCanvas(() => buildCity(new THREE.Scene()));
+  const lots = city.buildingLots.slice().sort((a, b) => (a.x + a.z) - (b.x + b.z));
+  const west = lots[0], east = lots.at(-1);
+  const details = () => city.group.children.filter((mesh) => mesh.name.startsWith('city-detail-'));
+  function fingerprints() {
+    return details().map((mesh) => {
+      const hash = createHash('sha256');
+      const arrays = mesh.isInstancedMesh ? [mesh.instanceMatrix, mesh.instanceColor] :
+        [mesh.geometry.index, ...Object.values(mesh.geometry.attributes)];
+      for (const attr of arrays) hash.update(Buffer.from(attr.array.buffer, attr.array.byteOffset, attr.array.byteLength));
+      return mesh.name + hash.digest('hex');
+    }).sort();
+  }
+  city.streaming.update(west, { immediate: true });
+  const before = fingerprints(), oldMeshes = details();
+  assert.ok(oldMeshes.some((mesh) => mesh.isInstancedMesh));
+  assert.ok(oldMeshes.some((mesh) => mesh.geometry.attributes.uv));
+  city.streaming.update(east, { immediate: true });
+  assert.ok(oldMeshes.some((mesh) => mesh.parent === null));
+  city.streaming.update(west, { immediate: true });
+  assert.deepEqual(fingerprints(), before);
 });

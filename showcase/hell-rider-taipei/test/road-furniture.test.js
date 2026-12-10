@@ -5,6 +5,7 @@ import { stops } from '../src/world.js';
 import { ridingDirections } from '../src/navigation.js';
 import { edges, makeSimulation, roadPoint } from '../src/traffic-simulation.js';
 import { addRoadFurniture } from '../src/road-furniture-art.js';
+import { createCityStreaming } from '../src/city-streaming.js';
 import {
   roadFurniture,
   furnitureTypes,
@@ -16,7 +17,10 @@ import {
 test('the ten physical street fixtures occupy actual road sections in both directions', () => {
   assert.equal(Object.keys(furnitureTypes).length, 10);
   assert.deepEqual(new Set(roadFurniture.map((s) => s.type)), new Set(Object.keys(furnitureTypes)));
-  const sections = addRoadFurniture(new THREE.Scene());
+  const sections = new THREE.Group();
+  const stream = createCityStreaming(sections, new THREE.BoxGeometry(), { texture: null }, () => {});
+  addRoadFurniture(stream);
+  assert.equal(sections.children.length, 0);
   for (const s of roadFurniture) {
     for (const e of edges.filter((edge) => edge.road.id === s.roadId)) {
       const [block] = furnitureOnEdge(e);
@@ -29,12 +33,22 @@ test('the ten physical street fixtures occupy actual road sections in both direc
       furnitureContacts(p.x, p.z).some((c) => c.id === s.id && Math.hypot(c.x - p.x, c.z - p.z) < c.r + 0.12),
       s.label,
     );
+    stream.update(s, { immediate: true });
     assert.ok(
       sections.children.some((mesh) =>
-        mesh.geometry.boundingSphere.containsPoint(new THREE.Vector3(p.x, 0.4, p.z)),
+        mesh.boundingSphere.containsPoint(new THREE.Vector3(p.x, 0.4, p.z)),
       ),
     );
   }
+  // Leaving all fixture cells releases their visuals while the lane reservations
+  // and collision checks above continue to address the original global locations.
+  const resident = [...sections.children];
+  assert.ok(resident.length > 0);
+  stream.update({ x: 4000, z: 4000 }, { immediate: true });
+  assert.equal(sections.children.length, 0);
+  assert.equal(stream.stats.residentDetailBoxes, 0);
+  stream.update(roadFurniture[0], { immediate: true });
+  assert.ok(sections.children.length > 0 && sections.children.every((mesh) => !resident.includes(mesh)));
 });
 
 test('furniture leaves a continuous scooter-width passage along every delivery route', () => {

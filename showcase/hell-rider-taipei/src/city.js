@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { bounds, expansionBlocks, grid, landmarks, marketAlleys, nearestRoad, nodes, roads, rows, stops } from './world.js';
 import { assembleBuilding, buildingAssembly, buildingKits, streetKit } from './building-kit.js';
-import { edges, scooterBox } from './traffic-simulation.js';
+import { addRoadFurniture } from './road-furniture-art.js';
+import { addTrafficFixtures } from './traffic-fixtures.js';
+import { createCityStreaming } from './city-streaming.js';
+import { approaches, scooterBox } from './traffic-simulation.js';
 import { kitWall, makeAtlas, random, shopNames } from './city-atlas.js';
 
 const PALETTE = ['#b7a695', '#c6ac99', '#bea997', '#acaea2', '#c4b39f', '#af9686', '#9a958e', '#c5bfac'];
@@ -11,46 +14,21 @@ const pick = (set, r) => set[Math.floor(r() * set.length)];
 const TAU = Math.PI * 2;
 export function buildCity(scene) {
   const atlas = makeAtlas(),
-    blocks = new Map(),
-    panels = new Map(),
     colliders = [],
-    buildingLots = [],
-    skyline = new Map();
+    buildingLots = [];
   const group = new THREE.Group();
   group.name = '信義街廓';
   scene.add(group);
   const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-  const boxMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-  const panelMat = new THREE.MeshLambertMaterial({ map: atlas.texture, side: THREE.DoubleSide });
-  const dummy = new THREE.Object3D(),
-    color = new THREE.Color();
-  const pos = (x, z) => Math.floor(x / 85) + ',' + Math.floor(z / 85);
+  const streaming = createCityStreaming(group, boxGeo, atlas, drawStorefront);
+  addRoadFurniture(streaming);
+  addTrafficFixtures(streaming);
+  const dummy = new THREE.Object3D();
   function box(x, y, z, w, h, d, c, angle = 0, pitch = 0, roll = 0) {
-    if (w <= 0 || h <= 0 || d <= 0) return;
-    const key = pos(x, z);
-    if (!blocks.has(key)) blocks.set(key, []);
-    blocks.get(key).push([x, y, z, w, h, d, c, angle, pitch, roll]);
+    if (w > 0 && h > 0 && d > 0) streaming.box([x, y, z, w, h, d, c, angle, pitch, roll]);
   }
-  function panel(x, y, z, w, h, a, id, batchKey) {
-    const uv = atlas.uv(id);
-    if (!uv) return;
-    const key = batchKey ?? pos(x, z);
-    if (!panels.has(key)) panels.set(key, { p: [], n: [], uv: [], idx: [] });
-    const b = panels.get(key),
-      cos = Math.cos(a),
-      sin = Math.sin(a),
-      i = b.p.length / 3;
-    for (const [u, v] of [
-      [-0.5, -0.5],
-      [0.5, -0.5],
-      [0.5, 0.5],
-      [-0.5, 0.5],
-    ]) {
-      b.p.push(x + u * w * cos, y + v * h, z - u * w * sin);
-      b.n.push(sin, 0, cos);
-    }
-    b.uv.push(uv[0], uv[1], uv[2], uv[1], uv[2], uv[3], uv[0], uv[3]);
-    b.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  function panel(x, y, z, w, h, a, id, backdrop = false) {
+    streaming.panel([x, y, z, w, h, a, id], backdrop);
   }
   function obstacle(x, z, w, d, label, height = 3) {
     colliders.push({ x, z, w, d, h: height, name: label });
@@ -59,25 +37,15 @@ export function buildCity(scene) {
   function local(x, z, a) {
     const cs = Math.cos(a),
       sn = Math.sin(a);
-    let top = 0;
     function pt(lx, lz) {
       return [x + lx * cs + lz * sn, z - lx * sn + lz * cs];
     }
     return {
-      get top() {
-        return top;
-      },
       b(lx, y, lz, w, h, d, c, ang = 0) {
-        top = Math.max(top, y + h / 2);
         const [px, pz] = pt(lx, lz);
         box(px, y, pz, w, h, d, c, a + ang);
       },
       r(lx, y, lz, w, h, d, c, pitch = 0, roll = 0) {
-        const extent =
-          Math.abs(Math.cos(pitch) * Math.sin(roll)) * w +
-          Math.abs(Math.cos(pitch) * Math.cos(roll)) * h +
-          Math.abs(Math.sin(pitch)) * d;
-        top = Math.max(top, y + extent / 2);
         const [px, pz] = pt(lx, lz);
         box(px, y, pz, w, h, d, c, a, pitch, roll);
       },
@@ -93,7 +61,13 @@ export function buildCity(scene) {
     };
   }
   // Paved ground is exposed between parcels; arterial asphalt and markings are generated from the graph.
-  box(-45, -0.29, -3, 1120, 0.5, 870, '#9d9984');
+  const ground = new THREE.Mesh(boxGeo, new THREE.MeshLambertMaterial({ color: '#9d9984' }));
+  ground.position.set((bounds.minX + bounds.maxX) / 2, -0.29, (bounds.minZ + bounds.maxZ) / 2);
+  // Carry the ground behind the hills when the overview backs away to fit the whole city.
+  const groundSpan = 6 * Math.hypot(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ);
+  ground.scale.set(groundSpan, 0.5, groundSpan);
+  ground.receiveShadow = true;
+  group.add(ground);
   const floorP = [],
     floorC = [],
     floorI = [],
@@ -117,6 +91,11 @@ export function buildCity(scene) {
     });
     for (let i = 1; i < points.length - 1; i++) floorI.push(base, base + i + 1, base + i);
   }
+  const junctionWidths = new Float32Array(nodes.length);
+  for (const road of roads) {
+    junctionWidths[road.a] = Math.max(junctionWidths[road.a], road.width);
+    junctionWidths[road.b] = Math.max(junctionWidths[road.b], road.width);
+  }
   for (const road of roads) {
     const A = nodes[road.a],
       B = nodes[road.b],
@@ -133,9 +112,8 @@ export function buildCity(scene) {
       const [x, z] = pt(s, v);
       box(x, y, z, w, h, l, c, rot);
     };
-    const maxWidthAt = (id) => Math.max(...roads.filter((r) => r.a === id || r.b === id).map((r) => r.width));
-    const clearA = maxWidthAt(road.a) / 2 + 0.8,
-      clearB = maxWidthAt(road.b) / 2 + 0.8;
+    const clearA = junctionWidths[road.a] / 2 + 0.8,
+      clearB = junctionWidths[road.b] / 2 + 0.8;
     const end = len - clearB,
       usable = end - clearA;
     strip(len / 2, 0, road.width + 0.1, len + 0.2, 0.005, 0.09, '#535c61');
@@ -166,7 +144,7 @@ export function buildCity(scene) {
       ]) {
         for (let v = -road.width / 2 + 1; v < road.width / 2 - 0.5; v += 1.15)
           strip(s + dir * 1.05, v, 0.5, 2, 0.072, 0.012, '#e0deda');
-        const incoming = edges.find((e) => e.road === road && e.to === (dir === 1 ? road.a : road.b));
+        const incoming = approaches[dir === 1 ? road.a : road.b].find((edge) => edge.road === road);
         if (incoming && !scooterBox(incoming))
           strip(
             s + dir * (margin - 0.6),
@@ -204,7 +182,7 @@ export function buildCity(scene) {
         strip(clearA + 10 + k * 1.05, road.width / 2 - 0.7, 1.31, 0.08, 0.074, 0.014, '#c5c4b6');
   }
   for (const n of nodes) {
-    const r = Math.max(...roads.filter((e) => e.a === n.id || e.b === n.id).map((e) => e.width)) / 2;
+    const r = junctionWidths[n.id] / 2;
     const points = Array.from({ length: 12 }, (_, i) => [
       n.x + Math.cos((i * TAU) / 12) * r,
       n.z + Math.sin((i * TAU) / 12) * r,
@@ -288,7 +266,7 @@ export function buildCity(scene) {
       name === '阿桂排骨飯' || landmarks.some((l) => l.name === name && l.x === x && l.z === z);
     const modules = recipe ? buildingAssembly(kit, fixedKit ? null : seed, district) : [];
     const sign = name || recipe?.[1] || shopNames[seed % shopNames.length];
-    buildingLots.push({
+    const lot = {
       x,
       z,
       w,
@@ -299,7 +277,33 @@ export function buildCity(scene) {
       kit: kit || (office ? 'legacy-office' : 'legacy-house'),
       district,
       name: sign,
-    });
+      seed,
+      eatery,
+      office,
+      originalName: name,
+    };
+    buildingLots.push(lot);
+    const wall = recipe?.[2] || pick(office ? GLASS : PALETTE, random(seed));
+    streaming.addLot(lot, wall);
+
+    // Physics and survey clearance are available before any facade meshes are resident.
+    let top = Math.max(h + 0.235, !office || seed % 3 === 0 ? 6.29 : 4.105);
+    if (recipe) {
+      assembleBuilding(kit, {
+        b(_x, y, _z, _w, bh) { top = Math.max(top, y + bh / 2); },
+        r(_x, y, _z, bw, bh, bd, _color, pitch = 0, roll = 0) {
+          const extent = Math.abs(Math.cos(pitch) * Math.sin(roll)) * bw +
+            Math.abs(Math.cos(pitch) * Math.cos(roll)) * bh + Math.abs(Math.sin(pitch)) * bd;
+          top = Math.max(top, y + extent / 2);
+        },
+        f() {},
+      }, w, d, h, modules);
+    } else top = Math.max(top, h + (office ? 2.095 : 1.435));
+    local(x, z, a).c(0, -0.45, w, d - 0.9, name || recipe?.[0] || '街屋', top);
+  }
+  function drawStorefront(lot, full) {
+    const { x, z, w, d, h, a, seed, eatery, office, kit, modules, originalName: name, name: sign } = lot;
+    const recipe = buildingKits[kit];
     const r = random(seed),
       q = local(x, z, a),
       front = d / 2,
@@ -307,6 +311,31 @@ export function buildCity(scene) {
     const wallKey = kitWall[kit] || 'wall' + (office ? 12 + Math.floor(r() * 6) : Math.floor(r() * 12));
     const ledge = office ? '#98a39a' : '#ccbeab';
     const glassHeight = h - 3.3;
+    if (!full) {
+      q.b(0, h / 2, 0, w, h, d, wall);
+      q.b(0, h + 0.12, 0, w + 0.32, 0.23, d + 0.22, ledge);
+      const y = 3.3 + glassHeight / 2;
+      for (const side of [-1, 1]) {
+        q.f(0, y, side * (front + 0.022), w, glassHeight, side > 0 ? 0 : Math.PI, wallKey);
+        q.f(side * (w / 2 + 0.022), y, 0, d, glassHeight, side * Math.PI / 2, wallKey);
+      }
+      q.b(0, 3.02, front + 0.55, w * 0.99, 0.2, 1.7, eatery ? '#b7503c' : ledge);
+      q.f(0, 3.61, front + 0.04, w * 0.8, 0.88, 0, 'sign' + sign);
+      // Keep each kit's changing roof profile without its small balcony rails or shutters.
+      if (recipe) {
+        const roof = {
+          b(xx, yy, zz, bw, bh, bd, ...rest) {
+            if (yy + bh / 2 >= h + 0.22 && bw * bd >= 1.5) q.b(xx, yy, zz, bw, bh, bd, ...rest);
+          },
+          r(xx, yy, zz, bw, bh, bd, ...rest) {
+            if (yy >= h && bw * bd >= 1.5) q.r(xx, yy, zz, bw, bh, bd, ...rest);
+          },
+          f() {},
+        };
+        assembleBuilding(kit, roof, w, d, h, modules);
+      } else q.b(0, h + 0.67, 0, w * 0.36, 1.35, d * 0.43, wall);
+      return;
+    }
     // Footprint shadow and recessed shopfront give a readable ground floor even with soft lighting.
     q.b(0.34, 0.157, 0.35, w + 0.68, 0.075, d + 0.82, '#918b7c');
     if (eatery) {
@@ -404,7 +433,6 @@ export function buildCity(scene) {
       const [px, pz] = q.pt(w * 0.34, front + 1.12);
       planter(px, pz, 0.62);
     }
-    q.c(0, -0.45, w, d - 0.9, name || recipe?.[0] || '街屋', q.top);
   }
   function grassPatch(x, z, w, d) {
     box(x, 0.15, z, w, 0.22, d, '#a3a184');
@@ -983,6 +1011,7 @@ export function buildCity(scene) {
   }
   // Frontages follow both cross streets of every new block. Setbacks sample
   // both ends of each building so the sloping Keelung Road remains unobstructed.
+  const midriseKits = new Set(['flats', 'office', 'terraceOffice', 'liftFlats', 'terraces', 'dorm']);
   for (const [i, block] of expansionBlocks.entries()) {
     const [nw, ne, se, sw] = block.corners;
     const leftAt = (z) => nw.x + ((sw.x - nw.x) * (z - nw.z)) / (sw.z - nw.z);
@@ -996,7 +1025,9 @@ export function buildCity(scene) {
         z = face + (dir * depth) / 2;
       const x0 = Math.max(leftAt(face), leftAt(face + dir * depth)) + 11.7,
         x1 = Math.min(rightAt(face), rightAt(face + dir * depth)) - 11.7;
-      const count = Math.max(1, Math.ceil((x1 - x0) / 20)),
+      // The outer neighbourhoods have narrower individual shophouse parcels.
+      const frontage = block.id.startsWith('outer-') ? 11 : 20;
+      const count = Math.max(1, Math.ceil((x1 - x0) / frontage)),
         span = (x1 - x0) / count;
       if (span < 6.4) continue;
       for (let k = 0; k < count; k++) {
@@ -1005,7 +1036,8 @@ export function buildCity(scene) {
         if (!clearSite(x, z, w, depth, 0.64)) continue;
         const seed = 2003 + i * 73 + side * 23 + k * 17,
           kit = streetKit(block.district, seed);
-        const h = kit === 'flats' ? 16.8 + (seed % 8) : 6.8 + (seed % 6);
+        const midrise = midriseKits.has(kit);
+        const h = midrise ? 16.8 + (seed % 8) : 6.8 + (seed % 6);
         storefront(
           x,
           z,
@@ -1015,7 +1047,7 @@ export function buildCity(scene) {
           side === 0 ? Math.PI : 0,
           seed,
           undefined,
-          kit === 'flats',
+          midrise,
           kit,
           block.district,
         );
@@ -1074,16 +1106,13 @@ export function buildCity(scene) {
   }
   const roofTones = ['#bab6a8', '#a9b0a1', '#b2aea0', '#b8b7a5'];
   const wallTones = ['#a5a397', '#ada89c', '#a19c90', '#889d9c'];
-  const skylineCell = (x, z) => 'basin-' + Math.floor(x / 220) + ',' + Math.floor(z / 220);
-  function distantBox(x, y, z, w, h, d, c) {
-    const key = skylineCell(x, z);
-    if (!skyline.has(key)) skyline.set(key, []);
-    skyline.get(key).push([x, y, z, w, h, d, c, 0]);
+  function distantBox(x, y, z, w, h, d, c, silhouette = false) {
+    streaming.box([x, y, z, w, h, d, c], true, silhouette);
   }
   function backgroundBuilding(x, z, w, d, h, office) {
     const material = office ? 3 : Math.floor(basinRng() * 3),
       skin = 'basin' + material;
-    distantBox(x, h * 0.5, z, w, h, d, wallTones[material]);
+    distantBox(x, h * 0.5, z, w, h, d, wallTones[material], true);
     for (const sg of [-1, 1]) {
       panel(
         x,
@@ -1093,7 +1122,7 @@ export function buildCity(scene) {
         h - 0.2,
         sg > 0 ? 0 : Math.PI,
         skin,
-        skylineCell(x, z),
+        true,
       );
       panel(
         x + sg * (w * 0.5 + 0.02),
@@ -1103,7 +1132,7 @@ export function buildCity(scene) {
         h - 0.2,
         (sg * Math.PI) / 2,
         skin,
-        skylineCell(x, z),
+        true,
       );
     }
     distantBox(x, h + 0.15, z, w + 0.32, 0.3, d + 0.25, pick(roofTones, basinRng));
@@ -1125,13 +1154,10 @@ export function buildCity(scene) {
     )
       obstacle(x, z, w, d, '街區外住宅', h);
   }
-  const xMin = -516,
-    zMin = bounds.minZ - 140;
-  for (let j = 0; j < 23; j++)
-    for (let i = 0; i < 26; i++) {
-      const cx = xMin + i * 39,
-        cz = zMin + j * 40,
-        nearSlope = cx > bounds.maxX + 60 || cz < bounds.minZ - 55 || cz > bounds.maxZ + 55;
+  const xMin = bounds.minX - 245, zMin = bounds.minZ - 140;
+  for (let cz = zMin; cz <= bounds.maxZ + 180; cz += 40)
+    for (let cx = xMin; cx <= bounds.maxX + 120; cx += 39) {
+      const nearSlope = cx > bounds.maxX + 60 || cz < bounds.minZ - 55 || cz > bounds.maxZ + 55;
       if (!beyondStreets(cx, cz, -18)) continue;
 
       const district = basinRng(),
@@ -1177,6 +1203,7 @@ export function buildCity(scene) {
       base = new THREE.Color(tone);
     const cos = Math.cos(angle),
       sin = Math.sin(angle);
+    const centerAlong = ((bounds.minX + bounds.maxX) * cos - (bounds.minZ + bounds.maxZ) * sin) / 2;
     const profile = [
       [0, 0],
       [37, 0.3],
@@ -1189,9 +1216,10 @@ export function buildCity(scene) {
     const phases = Array.from({ length: 3 }, () => r() * TAU);
     for (let i = 0; i <= 112; i++) {
       const t = (i * 48) / 112,
-        u = (i / 112 - 0.5) * span;
+        u = centerAlong + (i / 112 - 0.5) * span;
+      const taper = THREE.MathUtils.smoothstep(Math.min(i, 112 - i), 0, 14);
       const crest =
-        height *
+        height * taper *
         (0.81 +
           0.19 * Math.sin(t * 0.38 + phases[0]) +
           0.12 * Math.sin(t * 0.86 + phases[1]) +
@@ -1227,41 +1255,14 @@ export function buildCity(scene) {
     };
     group.add(new THREE.Mesh(g, hillMat));
   }
+  const ridgeSpan = Math.max(1130, bounds.maxX - bounds.minX + 540, bounds.maxZ - bounds.minZ + 540);
   for (const [angle, near, far, seed] of [
     [Math.PI / 2, bounds.maxX + 28, bounds.maxX + 139, 16],
     [Math.PI, -bounds.minZ + 29, -bounds.minZ + 143, 22],
     [0, bounds.maxZ + 33, bounds.maxZ + 144, 61],
   ]) {
-    ridgeline(angle, far, 84, 1120, seed, '#849a91');
-    ridgeline(angle, near, 44, 1130, seed + 85, '#66896f');
-  }
-  // Compact the static voxel mesh by spatial cell for frustum culling.
-  for (const [key, batch] of [...blocks, ...skyline]) {
-    const mesh = new THREE.InstancedMesh(boxGeo, boxMat, batch.length);
-    for (let i = 0; i < batch.length; i++) {
-      const [x, y, z, w, h, d, c, angle, pitch = 0, roll = 0] = batch[i];
-      dummy.position.set(x, y, z);
-      dummy.rotation.set(pitch, angle, roll, 'YXZ');
-      dummy.scale.set(w, h, d);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-      mesh.setColorAt(i, color.set(c));
-    }
-    mesh.computeBoundingSphere();
-    mesh.castShadow = !skyline.has(key);
-    mesh.receiveShadow = mesh.castShadow;
-    group.add(mesh);
-  }
-  for (const b of panels.values()) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
-    g.setIndex(b.idx);
-    g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, panelMat);
-    m.receiveShadow = true;
-    group.add(m);
+    ridgeline(angle, far, 84, ridgeSpan, seed, '#849a91');
+    ridgeline(angle, near, 44, ridgeSpan, seed + 85, '#66896f');
   }
   const pavement = new THREE.BufferGeometry();
   pavement.setAttribute('position', new THREE.Float32BufferAttribute(floorP, 3));
@@ -1305,7 +1306,10 @@ export function buildCity(scene) {
   steam.position.set(-111.9, 1.64, 82.39);
   steam.frustumCulled = false;
   group.add(steam);
-  function update(_dt, time) {
+  function update(_dt, time, focus, options) {
+    const changedClose = streaming.update(focus, options);
+    steam.visible = Math.hypot(focus.x - steam.position.x, focus.z - steam.position.z) < 85;
+    if (!steam.visible) return changedClose;
     for (let i = 0; i < steam.count; i++) {
       const t = (time * 0.45 + i / steam.count) % 1,
         size = 0.08 * (1 + Math.sin(t * Math.PI) * 1.12) * (1 - t * 0.4);
@@ -1320,7 +1324,7 @@ export function buildCity(scene) {
       steam.setMatrixAt(i, dummy.matrix);
     }
     steam.instanceMatrix.needsUpdate = true;
+    return changedClose;
   }
-  update(0, 0);
-  return { colliders, group, landmarks, buildingLots, update };
+  return { colliders, group, landmarks, buildingLots, streaming, update };
 }

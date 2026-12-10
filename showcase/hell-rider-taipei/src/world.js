@@ -133,6 +133,53 @@ export const marketAlleys = {
   wuxing: connect(divide(80, 25 / 75), divide(81, 25 / 75), '莊敬街坊巷', 6.6, true),
 };
 
+// Grow around the existing grid. Importantly, the market alleys and all earlier
+// streets retain their IDs for traffic, storefronts and fixed road furniture.
+const northRows = [-380, -309], southRows = [359, 430];
+const cityRows = [...northRows, ...districtRows, ...southRows];
+const lastDistrictRow = northRows.length + districtRows.length - 1;
+const lastDistrictColumn = districtGrid[0].length - 1;
+const cityGrid = cityRows.map((z, row) => {
+  const existing = districtGrid[row - northRows.length];
+  const west = row < northRows.length ? westernEdge[0] : westernEdge.at(-1);
+  const line = existing ?? [west, -63, 24, 106, 182, 264, 350].map((x) => node(x, z));
+  return [...line, ...[420, 491, 561].map((x) => node(x, z))];
+});
+const rimCrossStreets = [
+  ['市民大道', 17], ['永吉北街', 12],
+  ...outerCrossStreets.map(([, , name, width]) => [name, width]),
+  ['信安街', 13], ['吳興南街', 12],
+];
+const eastStreets = ['松山路', '大道路', '中坡南路'];
+const cityWidths = [...outerWidths, 14, 12, 14];
+export const outerRingFirstRoad = roads.length;
+for (const [row, line] of cityGrid.entries()) {
+  const next = cityGrid[row + 1];
+  const northern = row < northRows.length;
+  const southern = row >= lastDistrictRow;
+  for (const [col, current] of line.entries()) {
+    const right = line[col + 1];
+    if (right !== undefined && (northern || row > lastDistrictRow || col >= lastDistrictColumn)) {
+      const [name, width] = rimCrossStreets[row];
+      connect(current, right, name, width);
+    }
+    if (!next) continue;
+    if (northern || southern || col > lastDistrictColumn) {
+      const name = col > lastDistrictColumn
+        ? eastStreets[col - lastDistrictColumn - 1]
+        : (northern ? northernStreets : southernStreets)[col];
+      connect(current, next[col], name, cityWidths[col]);
+    }
+    if (right !== undefined && (northern || southern || col >= lastDistrictColumn)) {
+      expansionBlocks.push({
+        id: 'outer-' + row + '-' + col,
+        district: northern ? 'yongji' : southern ? 'wuxing' : 'yongchun',
+        corners: [current, right, next[col + 1], next[col]].map((id) => nodes[id]),
+      });
+    }
+  }
+}
+
 export const spawn = { x: -121, z: 75.8, heading: Math.PI / 2 };
 export const landmarks = [
   { id: '101', name: '台北 101', x: -15, z: 37 },
@@ -145,26 +192,51 @@ export const landmarks = [
   { id: 'yongchun', name: '永春市場', x: 306, z: -50 },
   { id: 'wuxing', name: '吳興街市', x: 59, z: 254 },
 ];
-export const bounds = { minX: -267, maxX: 364, minZ: -253, maxZ: 304 };
+export const bounds = { minX: -267, maxX: 575, minZ: cityRows[0] - 13, maxZ: cityRows.at(-1) + 13 };
 
 const segments = roads.map((road) => {
   const a = nodes[road.a],
     b = nodes[road.b];
   return { road, a, dx: b.x - a.x, dz: b.z - a.z, lengthSq: road.length ** 2 };
 });
+// Index centerlines once for the frequent street lookups during a ride. A
+// segment more than one cell diagonal farther than the closest at the center
+// cannot be closest anywhere inside that cell (triangle inequality).
+const cellSize = 40;
+const cellColumns = Math.ceil((bounds.maxX - bounds.minX) / cellSize);
+const cellRows = Math.ceil((bounds.maxZ - bounds.minZ) / cellSize);
+const cellDiagonal = Math.SQRT2 * cellSize;
+function projectedFraction(x, z, { a, dx, dz, lengthSq }) {
+  return Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / lengthSq));
+}
+const localSegments = Array.from({ length: cellRows * cellColumns }, (_, index) => {
+  const x = bounds.minX + ((index % cellColumns) + 0.5) * cellSize;
+  const z = bounds.minZ + (Math.floor(index / cellColumns) + 0.5) * cellSize;
+  const distances = segments.map((s) => {
+    const t = projectedFraction(x, z, s);
+    return (x - (s.a.x + t * s.dx)) ** 2 + (z - (s.a.z + t * s.dz)) ** 2;
+  });
+  const limit = (Math.sqrt(Math.min(...distances)) + cellDiagonal) ** 2;
+  return segments.filter((_, i) => distances[i] <= limit);
+});
 const junctionRadii = nodes.map(() => 0);
 for (const r of roads) {
   for (const id of [r.a, r.b]) junctionRadii[id] = Math.max(junctionRadii[id], r.width / 2 - 0.7);
 }
 export function nearestRoad(x, z) {
+  const col = Math.floor((x - bounds.minX) / cellSize);
+  const row = Math.floor((z - bounds.minZ) / cellSize);
+  const nearby = col >= 0 && row >= 0 && col < cellColumns && row < cellRows
+    ? localSegments[row * cellColumns + col]
+    : segments;
   let closest,
     bestT = 0,
     bestX = 0,
     bestZ = 0,
     bestSq = Infinity;
-  for (const segment of segments) {
-    const { a, dx, dz, lengthSq } = segment;
-    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / lengthSq));
+  for (const segment of nearby) {
+    const { a, dx, dz } = segment;
+    const t = projectedFraction(x, z, segment);
     const px = a.x + t * dx,
       pz = a.z + t * dz;
     const d = (x - px) ** 2 + (z - pz) ** 2;

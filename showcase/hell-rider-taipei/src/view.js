@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { buildCity } from './city.js';
 import { createTraffic } from './traffic.js';
-import { addRoadFurniture } from './road-furniture-art.js';
 import { trafficBoomLimits } from './chase-camera.js';
 import { makePlayer, animatePlayer } from './vehicles.js';
 import { Solids } from './shift.js';
@@ -169,7 +168,6 @@ export function makeView(canvas) {
   const sky = skyDome(scene);
   const city = buildCity(scene),
     solids = new Solids(city.colliders);
-  addRoadFurniture(scene);
   const survey = createSurvey(canvas, solids),
     traffic = createTraffic(scene, 417);
   const bike = makePlayer();
@@ -220,7 +218,7 @@ export function makeView(canvas) {
     sky.material.uniforms.rim.value.copy(horizonDay).lerp(horizonLate, ev);
     scene.fog.color.copy(daylight).lerp(twilight, ev);
     sun.intensity = lerp(2.25, 1.35, ev);
-    scene.fog.density = s.survey ? 0.00085 : 0.0029;
+    scene.fog.density = 0.0029;
     const high = s.settings.quality === 'high';
     if (high !== sun.castShadow) {
       sun.castShadow = high;
@@ -253,7 +251,6 @@ export function makeView(canvas) {
       sun.position.set(shadowX - 69 * scale, 94 * scale, shadowZ - 53 * scale);
       renderer.shadowMap.needsUpdate = true;
     }
-    city.update?.(dt, time, p);
     bike.position.set(p.x, 0.02, p.z);
     bike.rotation.y = -p.heading;
     animatePlayer(bike, { speed: p.speed, steer: p.steer, lean: p.lean, time });
@@ -280,6 +277,9 @@ export function makeView(canvas) {
         survey.enter(camera);
       }
       survey.draw(camera, dt);
+      const surveyDistance = camera.position.distanceTo(survey.focus);
+      scene.fog.density = Math.min(0.00085, 0.55 / Math.max(1, surveyDistance));
+      if (city.update(dt, time, survey.focus, { overview: true }) && high) renderer.shadowMap.needsUpdate = true;
       sky.position.copy(camera.position);
       traffic.present(null, camera);
       renderer.render(scene, camera);
@@ -289,6 +289,7 @@ export function makeView(canvas) {
       survey.leave();
       instant = true;
     }
+    if (city.update(dt, time, p) && high) renderer.shadowMap.needsUpdate = true;
     if (instant) {
       heading = p.heading;
       smoothSpeed = Math.abs(p.speed);
@@ -357,5 +358,5 @@ export function makeView(canvas) {
     traffic.present(p, camera);
     renderer.render(scene, camera);
   }
-  return { renderer, scene, camera, traffic, solids, survey, draw };
+  return { renderer, scene, camera, traffic, solids, survey, streaming: city.streaming, draw };
 }

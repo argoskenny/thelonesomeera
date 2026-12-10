@@ -1,5 +1,3 @@
-import * as THREE from 'three';
-import { VoxelMesh } from './vehicles.js';
 import { roadFurniture, pointOnFixture } from './road-furniture.js';
 import { roads } from './world.js';
 
@@ -13,12 +11,12 @@ const concrete = 0xb6b4a2,
   green = 0x52825b;
 
 // Each section uses the same oriented local frame as its collision and lane reservation.
-function draw(s, mesh) {
+function draw(s, streaming) {
   const yaw = Math.atan2(-s.dx, -s.dz),
     half = s.length / 2;
   const box = (a, y, t, w, h, d, color, rx = 0, rz = 0) => {
     const p = pointOnFixture(s, a, t);
-    mesh.box(p.x, y, p.z, w, h, d, color, rx, yaw, rz);
+    streaming.box([p.x, y, p.z, w, h, d, color, yaw, rx, rz]);
   };
   const delineator = (t, colour = yellow) => {
     box(0, 0.14, t, 0.34, 0.19, 0.33, black);
@@ -162,21 +160,11 @@ function draw(s, mesh) {
       break;
   }
 }
-export function addRoadFurniture(scene) {
-  const batches = new Map();
+export function addRoadFurniture(streaming) {
   for (const s of roadFurniture) {
-    const key = Math.floor(s.x / 100) + ',' + Math.floor(s.z / 100);
-    if (!batches.has(key)) batches.set(key, new VoxelMesh());
-    draw(s, batches.get(key));
+    // Refuge markings extend across both carriageways. Their entire footprint
+    // participates in the same near-cell test as the adjacent street geometry.
+    const width = s.type === 'refuge' ? roads[s.roadId].width : s.width;
+    streaming.addDetail(s.x, s.z, Math.hypot(s.length, width) / 2, () => draw(s, streaming));
   }
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-  const group = new THREE.Group();
-  group.name = '道路安全島與施工設施';
-  for (const rig of batches.values()) {
-    const mesh = new THREE.Mesh(rig.geometry(), material);
-    mesh.receiveShadow = true;
-    group.add(mesh);
-  }
-  scene.add(group);
-  return group;
 }

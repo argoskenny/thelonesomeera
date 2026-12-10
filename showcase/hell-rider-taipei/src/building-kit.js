@@ -1,5 +1,7 @@
 // These are structural kits. Each part emits world-scale geometry in the local
 // coordinate system of a street frontage; facade decoration shares the city atlas.
+import { neighborhoodDesigns, neighborhoodParts } from './neighborhood-architecture.js';
+
 const brick = '#af614e',
   pale = '#e3cea1',
   jade = '#538279',
@@ -16,6 +18,7 @@ const red = '#ae4d41',
   sides = [-1, 1];
 
 export const buildingParts = {
+  ...neighborhoodParts,
   steppedCrest({ q, w, h, f }) {
     for (let i = 0; i < 3; i++) {
       const span = w * (0.82 - i * 0.22),
@@ -406,6 +409,13 @@ export const buildingKits = {
   gallery: ['斜頂馬賽克藝廊', '青田書屋', '#a69a88', 'sailRoof', 'muralFrame', 'concreteFins'],
   flats: ['花台雙凸窗國宅', '安居國宅', '#9fafa2', 'doubleBay', 'plantedDeck', 'breezeScreen'],
 };
+const facadeColors = {
+  brick: '#b07963', timber: '#96775e', tile: '#a2b5a5', tin: '#929e99',
+  terrazzo: '#c8b79c', porcelain: '#a4bfb5', concrete: '#b1a28f', glass: '#7b9c99',
+};
+for (const [id, type, sign, facade, roof, bays, entry] of neighborhoodDesigns) {
+  buildingKits[id] = [type, sign, facadeColors[facade], roof, bays, entry];
+}
 export const buildingSigns = Object.values(buildingKits).map(([, name]) => name);
 const districtKits = {
   central: [
@@ -422,10 +432,22 @@ const districtKits = {
     'hall',
     'mill',
   ],
-  tower: ['office', 'flats', 'gallery', 'office', 'hall', 'clinic', 'cinema'],
-  yongji: ['brick', 'herb', 'cafe', 'mill', 'house', 'post', 'cinema', 'gallery', 'walkup'],
-  yongchun: ['walkup', 'laundry', 'works', 'clinic', 'market', 'flats', 'herb', 'cafe'],
-  wuxing: ['house', 'flats', 'gallery', 'walkup', 'works', 'mill', 'laundry', 'hall'],
+  tower: ['office', 'flats', 'gallery', 'office', 'hall', 'clinic', 'cinema', 'terraceOffice', 'broadcast'],
+  yongji: [
+    'brick', 'herb', 'cafe', 'mill', 'house', 'post', 'cinema', 'gallery', 'walkup', 'office',
+    'pickles', 'bakery', 'dryGoods', 'radio', 'printshop', 'tailor', 'incense', 'puppets', 'bindery',
+    'florist', 'photo', 'watch', 'library', 'sweets', 'feedmill', 'carpenter', 'terraceOffice',
+  ],
+  yongchun: [
+    'walkup', 'laundry', 'works', 'clinic', 'market', 'flats', 'herb', 'cafe', 'post',
+    'produce', 'noodleWorks', 'pharmacy', 'feedmill', 'dryGoods', 'cycle', 'sweets', 'pickles',
+    'water', 'broadcast', 'printshop', 'pottery', 'bakery', 'daycare', 'liftFlats', 'hostel',
+  ],
+  wuxing: [
+    'house', 'flats', 'gallery', 'walkup', 'works', 'mill', 'laundry', 'hall', 'office', 'market',
+    'terraces', 'hostel', 'dorm', 'dryingHouse', 'liftFlats', 'terraceOffice', 'dance', 'pottery',
+    'nursery', 'daycare', 'library', 'incense', 'cycle', 'carpenter', 'water', 'radio',
+  ],
 };
 export function streetKit(district, seed) {
   const kits = districtKits[district];
@@ -451,6 +473,15 @@ const kitSockets = {
   gallery: [2, ['splayedSupports', 'flowerRail', 'foldedEave'], 'civic'],
   flats: [2, ['tiledStair', 'laundryRail', 'rollerDoor'], 'flat'],
 };
+// Front bays and roof shapes define the new shells. Their entrance can change
+// independently of the equipment on the side wall.
+for (const [id, , , facade, , , entry] of neighborhoodDesigns) {
+  const span = entry.match(/^[a-z]+/)[0];
+  const alternatives = ['Arcade', 'Sail', 'Portal', 'Steps', 'Lightbox', 'Grille']
+    .map((style) => span + style).filter((part) => part !== entry);
+  const group = facade === 'tin' ? 'works' : facade === 'timber' ? 'home' : 'flat';
+  kitSockets[id] = [2, alternatives, group];
+}
 const attachments = {
   flat: [null, 'solarHeater', 'condenserRack', 'sideTrellis'],
   home: [null, 'sideTrellis', 'condenserRack', 'sideLouvres'],

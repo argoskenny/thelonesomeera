@@ -244,6 +244,7 @@ function init() {
         camera.lookAt(...target);
         camera.fov = fov;
         camera.updateProjectionMatrix();
+        view.streaming.update({ x: target[0], z: target[2] }, { immediate: true });
         view.traffic.present({ x: target[0], z: target[2] }, camera);
         view.renderer.render(view.scene, camera);
         const photo = canvas.toDataURL('image/jpeg', 0.93);
@@ -290,6 +291,7 @@ function init() {
         camera: view.camera.position.toArray(),
         trafficStats: { ...view.traffic.stats },
         trafficRender: { ...view.traffic.renderStats },
+        cityStreaming: { ...view.streaming.stats },
         street: state.street,
         near: state.near,
         mapOpen: state.mapOpen,

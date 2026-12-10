@@ -1,5 +1,5 @@
 // Distances follow the same road centreline convention as the traffic simulation.
-import { nodes, roads, stops } from './world.js';
+import { nodes, outerRingFirstRoad, roads, stops } from './world.js';
 
 export const furnitureTypes = {
   refuge: { label: '行人庇護島', length: 5.8, width: 1.7, median: true },
@@ -64,13 +64,16 @@ const core = [
   ['rail', 33, 0.53, 1],
 ];
 for (const [type, id, fraction, side] of core) if (roads[id]) place(type, roads[id], fraction, side);
-const outer = roads.filter((r) => r.id >= 49 && !r.oneWay && r.length >= 54);
 const keys = Object.keys(furnitureTypes);
-for (let pass = 0; pass < 2; pass++) {
-  for (const [index, type] of keys.entries()) {
-    for (let j = 0; j < outer.length; j++) {
-      const road = outer[(index * 13 + pass * 7 + j) % outer.length];
-      if (place(type, road, 0.46 + ((index + pass) % 3) * 0.035, (index + pass) % 2 ? -1 : 1)) break;
+// Keep existing fixtures at their established locations when adding streets.
+for (const streets of [roads.slice(49, outerRingFirstRoad), roads.slice(outerRingFirstRoad)]) {
+  const eligible = streets.filter((r) => !r.oneWay && r.length >= 54);
+  for (let pass = 0; pass < 2; pass++) {
+    for (const [index, type] of keys.entries()) {
+      for (let j = 0; j < eligible.length; j++) {
+        const road = eligible[(index * 13 + pass * 7 + j) % eligible.length];
+        if (place(type, road, 0.46 + ((index + pass) % 3) * 0.035, (index + pass) % 2 ? -1 : 1)) break;
+      }
     }
   }
 }

@@ -376,17 +376,25 @@ function admitSpawn(a, used) {
   )
     return false;
   const e = a.edge;
-  return used.every((b) => {
-    const dx = a.x - b.x,
-      dz = a.z - b.z;
-    if (Math.abs(dx) > 12 || Math.abs(dz) > 12) return true;
-    if (e.road === b.edge.road) {
-      const along = Math.abs(dx * e.dx + dz * e.dz),
-        side = Math.abs(dx * e.rx + dz * e.rz);
-      return along > (a.length + b.length) / 2 + 1.6 || side > (a.width + b.width) / 2 + 0.65;
+  const col = Math.floor(a.x / 12), row = Math.floor(a.z / 12);
+  for (let i = col - 1; i <= col + 1; i++) {
+    for (let j = row - 1; j <= row + 1; j++) {
+      const cell = used.get(i * 8192 + j);
+      if (!cell) continue;
+      for (const b of cell) {
+        const dx = a.x - b.x, dz = a.z - b.z;
+        if (e.road === b.edge.road) {
+          const along = Math.abs(dx * e.dx + dz * e.dz);
+          const side = Math.abs(dx * e.rx + dz * e.rz);
+          if (along <= (a.length + b.length) / 2 + 1.6 && side <= (a.width + b.width) / 2 + 0.65) return false;
+        } else if (dx * dx + dz * dz <= ((a.length + b.length) / 2 + 0.9) ** 2) return false;
+      }
     }
-    return dx * dx + dz * dz > ((a.length + b.length) / 2 + 0.9) ** 2;
-  });
+  }
+  const key = col * 8192 + row;
+  if (!used.has(key)) used.set(key, []);
+  used.get(key).push(a);
+  return true;
 }
 
 function walkers(rng, count, markets) {
@@ -526,7 +534,9 @@ export function makeSimulation(seed = 1) {
     'distracted',
     'distracted',
   ];
-  const population = Math.round(392 * networkScale);
+  // Keep the fixed-step simulation within its rush-hour budget as the road graph grows.
+  const population = Math.min(1000, Math.round(392 * networkScale));
+  const spawnCells = new Map();
   const roster = Array.from({length: population}, (_, i) => fleet[(i % 98) % fleet.length]);
   const firstCars = [];
   for (let i = 0; i < roster.length && firstCars.length < 4;) {
@@ -582,7 +592,7 @@ export function makeSimulation(seed = 1) {
       poseOnRoad(a);
       const ahead = openingDistance(a.x);
       const atFrontage = !localCommuter || (openingCommuters < 6 ? ahead > 13 && ahead < 46 : ahead < -13);
-      if (atFrontage && !markets.reserved(a) && admitSpawn(a, cars)) {
+      if (atFrontage && !markets.reserved(a) && admitSpawn(a, spawnCells)) {
         ok = true;
         break;
       }
@@ -596,7 +606,7 @@ export function makeSimulation(seed = 1) {
     cars.push(a);
   }
   markets.registerDrivers(cars, setSegment, poseOnRoad, randomGenerator(seed ^ 0x4d41524b));
-  const ambientPeople = walkers(rng, Math.round(120 * networkScale), markets);
+  const ambientPeople = walkers(rng, Math.min(310, Math.round(120 * networkScale)), markets);
   markets.trackWalkers(ambientPeople);
   markets.update(0, 0, roadTraffic, null);
   const people = [...ambientPeople, ...markets.people],
