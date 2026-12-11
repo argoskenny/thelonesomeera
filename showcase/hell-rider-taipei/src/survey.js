@@ -1,11 +1,16 @@
 import * as THREE from 'three';
-import { bounds, landmarks, nodes } from './world.js';
+import * as classicWorld from './world.js';
 
-const mapRadius = Math.hypot(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) / 2;
-const shots = {
+const baseShots = {
   district: {
-    x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2,
-    height: 9, distance: 635, azimuth: -0.15, elevation: 0.77, min: 125, max: 820,
+    x: 0,
+    z: 0,
+    height: 9,
+    distance: 635,
+    azimuth: -0.15,
+    elevation: 0.77,
+    min: 125,
+    max: 820,
   },
   101: { height: 48, distance: 148, azimuth: -0.86, elevation: 0.36, min: 68, max: 275 },
   hall: { height: 7, distance: 94, azimuth: 0.38, elevation: 0.61, min: 52, max: 190 },
@@ -17,14 +22,13 @@ const shots = {
   yongchun: { height: 4, distance: 86, azimuth: 0.69, elevation: 0.74, min: 30, max: 175 },
   wuxing: { height: 4, distance: 85, azimuth: -0.55, elevation: 0.75, min: 30, max: 165 },
 };
-const locations = new Map(landmarks.map((place) => [place.id, place]));
+
 const clamp = THREE.MathUtils.clamp;
 const angleDifference = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
 // Fit every junction inside the overview, including the near corners under perspective.
 // Computing the horizontal and vertical limits separately keeps portrait screens usable.
-function overviewDistance(aspect, fov) {
-  const shot = shots.district;
+function overviewDistance(aspect, fov, shot, nodes) {
   const sy = Math.sin(shot.azimuth),
     cy = Math.cos(shot.azimuth);
   const sp = Math.sin(shot.elevation),
@@ -48,7 +52,40 @@ function overviewDistance(aspect, fov) {
   return distance;
 }
 
-export function createSurvey(canvas, solids) {
+export function createSurvey(canvas, solids, world = classicWorld) {
+  const { bounds, landmarks } = world;
+  const mapRadius = Math.hypot(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) / 2;
+  const locations = new Map(landmarks.map((place) => [place.id, place]));
+  const shots = {
+    ...baseShots,
+    district: {
+      ...baseShots.district,
+      x: (bounds.minX + bounds.maxX) / 2,
+      z: (bounds.minZ + bounds.maxZ) / 2,
+    },
+  };
+  if (world !== classicWorld)
+    for (const place of landmarks) {
+      let height = solids.heightAt?.(place.x, place.z) || 12;
+      // The OSM 101 landmark also spans the attached shopping podium. Frame the
+      // highest mapped part of the complex when the visitor selects the tower.
+      if (place.id === 'tower') {
+        const parts = [...solids.around(place.x, place.z, 70)].filter(
+          (box) => box.building?.parent === 'w' + place.osmId,
+        );
+        const highest = parts.sort((a, b) => b.h - a.h)[0];
+        if (highest) {
+          height = highest.h;
+          locations.set(place.id, { x: highest.x, z: highest.z });
+        }
+      }
+      shots[place.id] = {
+        ...baseShots.hall,
+        height: height * 0.43,
+        distance: Math.max(150, height * 1.55),
+        max: Math.max(500, height * 3),
+      };
+    }
   const anchor = new THREE.Vector3(),
     destination = new THREE.Vector3();
   const pointers = new Map();
@@ -68,6 +105,7 @@ export function createSurvey(canvas, solids) {
     quaternion = new THREE.Quaternion();
   let previousFov = 60,
     previousFar = 780,
+    previousNear = 0.13,
     fittedAspect = 0,
     districtDistance = 0;
 
@@ -177,7 +215,7 @@ export function createSurvey(canvas, solids) {
     const fov = aspect < 0.8 ? 56 : 48;
     if (aspect !== fittedAspect) {
       fittedAspect = aspect;
-      districtDistance = overviewDistance(aspect, fov);
+      districtDistance = overviewDistance(aspect, fov, shots.district, world.nodes);
     }
     const fit =
       selected === 'district'
@@ -193,7 +231,8 @@ export function createSurvey(canvas, solids) {
       z = anchor.z + Math.cos(yaw) * horizontal;
     const elevation = anchor.y + Math.sin(pitch) * distance;
     let safeHeight = 0;
-    if (solids) {
+    if (solids?.heightAt) safeHeight = solids.heightAt(x, z, 1.4) + 3;
+    else if (solids) {
       for (const box of solids.around(x, z, 2)) {
         if (Math.abs(box.x - x) < box.w / 2 + 1.4 && Math.abs(box.z - z) < box.d / 2 + 1.4)
           safeHeight = Math.max(safeHeight, (box.h ?? 10) + 3);
@@ -204,7 +243,9 @@ export function createSurvey(canvas, solids) {
     camera.up.set(0, 1, 0);
     camera.lookAt(anchor);
     const far = Math.max(previousFar, Math.ceil((distance * 2 + mapRadius + 50) / 250) * 250);
-    if (camera.fov !== fov || camera.far !== far) {
+    const near = world === classicWorld ? previousNear : Math.max(0.5, Math.min(12, distance / 160));
+    if (camera.fov !== fov || camera.far !== far || camera.near !== near) {
+      camera.near = near;
       camera.fov = fov;
       camera.far = far;
       camera.updateProjectionMatrix();
@@ -225,6 +266,7 @@ export function createSurvey(canvas, solids) {
       quaternion.copy(camera.quaternion);
       previousFov = camera.fov;
       previousFar = camera.far;
+      previousNear = camera.near;
       oldTouchAction = canvas.style.touchAction;
       oldCursor = canvas.style.cursor;
       canvas.style.touchAction = 'none';
@@ -251,6 +293,7 @@ export function createSurvey(canvas, solids) {
         previousCamera.quaternion.copy(quaternion);
         previousCamera.fov = previousFov;
         previousCamera.far = previousFar;
+        previousCamera.near = previousNear;
         previousCamera.updateProjectionMatrix();
         previousCamera = null;
       }

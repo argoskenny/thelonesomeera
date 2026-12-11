@@ -4,10 +4,10 @@ const length = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
 const between = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
 
 // Keep the directed street sequence from Dijkstra, then move the paint to the right-hand lane.
-export function ridingDirections(x, z, destination, raw = routeBetween(x, z, destination.x, destination.z)) {
+export function ridingDirections(x, z, destination, raw = routeBetween(x, z, destination.x, destination.z), findRoad = nearestRoad) {
   if (raw.length < 2) return raw;
-  const start = nearestRoad(x, z),
-    end = nearestRoad(destination.x, destination.z);
+  const start = findRoad(x, z),
+    end = findRoad(destination.x, destination.z);
   if (
     start.road.id === end.road.id &&
     (!start.road.oneWay || start.t <= end.t) &&
@@ -24,7 +24,7 @@ export function ridingDirections(x, z, destination, raw = routeBetween(x, z, des
     start.distance > 0.1 &&
     raw.length > 2 &&
     length({ x, z }, raw[1]) < 11 &&
-    nearestRoad(raw[1].x, raw[1].z).distance < 0.05
+    findRoad(raw[1].x, raw[1].z).distance < 0.05
       ? raw[1]
       : start;
   const center = [{ x: first.x, z: first.z }, ...raw.slice(1, -1), { x: end.x, z: end.z }].filter(
@@ -39,8 +39,8 @@ export function ridingDirections(x, z, destination, raw = routeBetween(x, z, des
     if (d < 0.01) continue;
     const unit = { x: (b.x - a.x) / d, z: (b.z - a.z) / d },
       mid = between(a, b, 0.5);
-    const road = nearestRoad(mid.x, mid.z).road,
-      offset = road.oneWay ? 0 : road.width * 0.28;
+    const road = findRoad(mid.x, mid.z).road,
+      offset = road.oneWay ? 0 : road.laneOffsets?.[unit.x * road.dx + unit.z * road.dz >= 0 ? 0 : 1] ?? road.width * 0.28;
     const laneA = { x: a.x - unit.z * offset, z: a.z + unit.x * offset };
     const laneB = { x: b.x - unit.z * offset, z: b.z + unit.x * offset };
     const cut = Math.min(4.8, d * 0.2);
@@ -60,7 +60,7 @@ export function ridingDirections(x, z, destination, raw = routeBetween(x, z, des
 
 // Use the unsmoothed centreline to name the upcoming junction. Painted curves contain
 // several vertices per turn, which would split one instruction into several small bends.
-export function nextManeuver(player, stop, raw) {
+export function nextManeuver(player, stop, raw, findRoad = nearestRoad) {
   const curb = Math.hypot(player.x - stop.x, player.z - stop.z);
   if (curb < 15) {
     const lateral =
@@ -73,7 +73,7 @@ export function nextManeuver(player, stop, raw) {
           ? '目的地在左側'
           : '目的地就在前方';
   }
-  const onStreet = raw.filter((p) => nearestRoad(p.x, p.z).distance < 0.1);
+  const onStreet = raw.filter((p) => findRoad(p.x, p.z).distance < 0.1);
   let meters = 0;
   for (let i = 1; i < onStreet.length; i++) {
     const a = onStreet[i - 1],
@@ -86,7 +86,7 @@ export function nextManeuver(player, stop, raw) {
     const delta = Math.atan2(Math.sin(after - before), Math.cos(after - before));
     if (Math.abs(delta) < 0.55) continue;
     const mid = between(b, c, 0.5),
-      name = nearestRoad(mid.x, mid.z).road.name;
+      name = findRoad(mid.x, mid.z).road.name;
     return (
       Math.round(meters) +
       ' m 後' +
@@ -95,5 +95,5 @@ export function nextManeuver(player, stop, raw) {
       name
     );
   }
-  return '沿' + nearestRoad(stop.x, stop.z).road.name + '前往目的地';
+  return '沿' + findRoad(stop.x, stop.z).road.name + '前往目的地';
 }

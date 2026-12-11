@@ -1,20 +1,54 @@
-import { bounds, landmarks, nodes, roads, stops } from './world.js';
+import * as classicWorld from './world.js';
 import { furnitureTypes, roadFurniture } from './road-furniture.js';
 
-const places = new Map(nodes.map((node) => [node.id, node]));
-const streets = roads
-  .map((road) => ({ ...road, from: places.get(road.a), to: places.get(road.b) }))
-  .filter((road) => road.from && road.to);
-const fullWidth = bounds.maxX - bounds.minX;
-const fullDepth = bounds.maxZ - bounds.minZ;
-const names = new Map();
-for (const road of streets) {
-  const length = Math.hypot(road.from.x - road.to.x, road.from.z - road.to.z);
-  if (!names.has(road.name) || names.get(road.name).length < length) {
-    names.set(road.name, { road, length });
+const cache = new WeakMap();
+const cellSize = 128;
+function indexBounds(index, value, x1, z1, x2, z2) {
+  for (let x = Math.floor(x1 / cellSize); x <= Math.floor(x2 / cellSize); x++) {
+    for (let z = Math.floor(z1 / cellSize); z <= Math.floor(z2 / cellSize); z++) {
+      const key = x + ',' + z;
+      if (!index.has(key)) index.set(key, []);
+      index.get(key).push(value);
+    }
   }
 }
-const streetLabels = [...names.values()].sort((a, b) => b.length - a.length);
+function visible(index, x1, z1, x2, z2) {
+  const result = new Set();
+  for (let x = Math.floor(x1 / cellSize); x <= Math.floor(x2 / cellSize); x++)
+    for (let z = Math.floor(z1 / cellSize); z <= Math.floor(z2 / cellSize); z++)
+      for (const item of index.get(x + ',' + z) ?? []) result.add(item);
+  return result;
+}
+function mapData(world) {
+  if (cache.has(world)) return cache.get(world);
+  const { nodes, roads } = world;
+  const places = new Map(nodes.map((node) => [node.id, node]));
+  const streets = roads
+    .map((road) => ({ ...road, from: places.get(road.a), to: places.get(road.b) }))
+    .filter((road) => road.from && road.to);
+
+  const names = new Map();
+  for (const road of streets) {
+    const length = Math.hypot(road.from.x - road.to.x, road.from.z - road.to.z);
+    if (!names.has(road.name) || names.get(road.name).length < length) {
+      names.set(road.name, { road, length });
+    }
+  }
+  const streetLabels = [...names.values()].sort((a, b) => b.length - a.length);
+  const index = new Map();
+  for (const r of streets)
+    indexBounds(
+      index,
+      r,
+      Math.min(r.from.x, r.to.x),
+      Math.min(r.from.z, r.to.z),
+      Math.max(r.from.x, r.to.x),
+      Math.max(r.from.z, r.to.z),
+    );
+  const data = { streets, index, streetLabels };
+  cache.set(world, data);
+  return data;
+}
 
 const mapFootprints = new WeakMap();
 function buildingFootprints(solids) {
@@ -44,9 +78,17 @@ export function paintMap(canvas, state, expanded) {
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.fillStyle = '#20292a';
   c.fillRect(0, 0, w, h);
+  const world = state.world ?? classicWorld;
+  const { bounds, landmarks, stops } = world;
+  const { streetLabels, index, streets: allStreets } = mapData(world);
+  const fullWidth = bounds.maxX - bounds.minX,
+    fullDepth = bounds.maxZ - bounds.minZ;
   const scale = expanded ? Math.min((w - 48) / fullWidth, (h - 45) / fullDepth) : Math.min(w / 210, h / 110);
   const cx = expanded ? (bounds.minX + bounds.maxX) / 2 : state.player.x;
   const cz = expanded ? (bounds.minZ + bounds.maxZ) / 2 : state.player.z;
+  const viewW = w / (2 * scale) + 18,
+    viewH = h / (2 * scale) + 18;
+  const streets = expanded ? allStreets : visible(index, cx - viewW, cz - viewH, cx + viewW, cz + viewH);
   const px = (x) => w / 2 + (x - cx) * scale;
   const pz = (z) => h / 2 + (z - cz) * scale;
   c.lineCap = 'round';
@@ -65,7 +107,22 @@ export function paintMap(canvas, state, expanded) {
   c.stroke();
 
   c.fillStyle = '#33403c';
-  for (const box of buildingFootprints(state.solids)) {
+  if (world !== classicWorld) {
+    const boxes = expanded
+      ? buildingFootprints(state.solids)
+      : state.solids.around(cx, cz, Math.max(viewW, viewH));
+    c.beginPath();
+    for (const { building } of boxes) {
+      if (!building || building.part) continue;
+      for (const ring of building.rings) {
+        c.moveTo(px(ring[0]), pz(ring[1]));
+        for (let i = 2; i < ring.length; i += 2) c.lineTo(px(ring[i]), pz(ring[i + 1]));
+        c.closePath();
+      }
+    }
+    c.fill('evenodd');
+  }
+  for (const box of world === classicWorld ? buildingFootprints(state.solids) : []) {
     const x = px(box.x - box.w / 2),
       z = pz(box.z - box.d / 2),
       bw = box.w * scale,
@@ -95,7 +152,7 @@ export function paintMap(canvas, state, expanded) {
   }
   if (expanded) {
     // Fixtures sit on their actual lane edge or median and below any active route.
-    if (scale >= 0.47) {
+    if (world === classicWorld && scale >= 0.47) {
       for (const site of roadFurniture) {
         const median = furnitureTypes[site.type].median || site.type === 'platform';
         const x = px(site.x),
@@ -156,7 +213,7 @@ export function paintMap(canvas, state, expanded) {
       c.fillText(place.name, x, labelY);
     }
     for (const road of streets) {
-      if (!road.oneWay) continue;
+      if (!road.oneWay || road.length * scale < 22) continue;
       const dx = road.to.x - road.from.x,
         dz = road.to.z - road.from.z;
       const x = px(road.from.x + dx * 0.7),

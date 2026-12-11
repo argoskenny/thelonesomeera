@@ -61,9 +61,9 @@ export function createCityStreaming(group, geometry, atlas, drawLot) {
     cell.top = Math.min(cell.top, z - rz);
     cell.bottom = Math.max(cell.bottom, z + rz);
   }
-  function box(record, backdrop = false, silhouette = false) {
+  function box(record, backdrop = false, silhouette = false, keepAtMidrange = false) {
     if (collecting) {
-      if (!collecting.reduceProps || visibleAtMidrange(record)) collecting.boxes.push(record);
+      if (!collecting.reduceProps || keepAtMidrange || visibleAtMidrange(record)) collecting.boxes.push(record);
       return;
     }
     const [x, y, z, w, h, d, , angle = 0] = record;
@@ -72,7 +72,7 @@ export function createCityStreaming(group, geometry, atlas, drawLot) {
       sn = Math.abs(Math.sin(angle));
     extend(cell, x, z, (w * cs + d * sn) / 2, (w * sn + d * cs) / 2);
     cell.boxes.push(record);
-    if (backdrop ? silhouette : visibleAtMidrange(record)) cell.midBoxes.push(record);
+    if (backdrop ? silhouette : keepAtMidrange || visibleAtMidrange(record)) cell.midBoxes.push(record);
     cell.shadows ||= !backdrop;
     // Keep the major fixed landmark masses, including the 101 spire, in the skyline.
     if (silhouette || (!backdrop && ((w >= 4 && d >= 4 && h >= 0.3) || (y > 85 && h >= 2))))

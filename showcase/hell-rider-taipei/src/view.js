@@ -5,7 +5,7 @@ import { trafficBoomLimits } from './chase-camera.js';
 import { makePlayer, animatePlayer } from './vehicles.js';
 import { Solids } from './shift.js';
 import { createSurvey } from './survey.js';
-import { bounds } from './world.js';
+import * as classicWorld from './world.js';
 
 const daylight = new THREE.Color(0xe5cfb9),
   twilight = new THREE.Color(0xb3b6c7);
@@ -140,13 +140,14 @@ function routeArrows(scene) {
     marks.instanceMatrix.needsUpdate = true;
   };
 }
-export function makeView(canvas) {
+export function makeView(canvas, { world = classicWorld, buildScene = buildCity, makeSimulation } = {}) {
+  const { bounds } = world;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0xffdbb3);
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0xe5cfb9, 0.0029);
-  const camera = new THREE.PerspectiveCamera(58, 1, 0.13, 780);
+  const camera = new THREE.PerspectiveCamera(58, 1, 0.13, world === classicWorld ? 780 : 3600);
   const hemi = new THREE.HemisphereLight(0xe2eef1, 0xa7b4a7, 1.57);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffdfbd, 2.25);
@@ -166,10 +167,10 @@ export function makeView(canvas) {
     shadowZ = Infinity,
     shadowOverview = false;
   const sky = skyDome(scene);
-  const city = buildCity(scene),
-    solids = new Solids(city.colliders);
-  const survey = createSurvey(canvas, solids),
-    traffic = createTraffic(scene, 417);
+  const city = buildScene(scene),
+    solids = city.solids ?? new Solids(city.colliders);
+  const survey = createSurvey(canvas, solids, world),
+    traffic = createTraffic(scene, 417, makeSimulation?.(world, solids));
   const bike = makePlayer();
   bike.traverse((o) => {
     o.castShadow = false;
@@ -199,6 +200,7 @@ export function makeView(canvas) {
     lastQ = '',
     lastPortrait = false;
   function draw(s, dt, instant = false) {
+    city.updateSignals?.(traffic.time);
     const p = s.player,
       w = canvas.clientWidth,
       h = canvas.clientHeight,
@@ -218,7 +220,7 @@ export function makeView(canvas) {
     sky.material.uniforms.rim.value.copy(horizonDay).lerp(horizonLate, ev);
     scene.fog.color.copy(daylight).lerp(twilight, ev);
     sun.intensity = lerp(2.25, 1.35, ev);
-    scene.fog.density = 0.0029;
+    scene.fog.density = world === classicWorld ? 0.0029 : 0.00115;
     const high = s.settings.quality === 'high';
     if (high !== sun.castShadow) {
       sun.castShadow = high;
@@ -302,12 +304,12 @@ export function makeView(canvas) {
       boom = (portrait ? 7.4 : 5.75) + smoothSpeed * 0.073;
     let clear = boom;
     const eye = portrait ? 3.75 : 3.25;
-    const nearby = solids.around(p.x, p.z, boom + 1);
+    const nearby = solids.heightAt ? [] : solids.around(p.x, p.z, boom + 1);
     for (let d = 0.55; d <= boom; d += 0.32) {
       const x = p.x - fx * d,
         z = p.z - fz * d,
         y = 1.15 + ((eye - 1.15) * d) / boom;
-      let blocked = false;
+      let blocked = solids.heightAt ? solids.heightAt(x, z, 0.22) > y - 0.2 : false;
       for (const b of nearby) {
         if (
           (b.h ?? (b.w * b.d > 8 ? 12 : 1.5)) > y - 0.2 &&

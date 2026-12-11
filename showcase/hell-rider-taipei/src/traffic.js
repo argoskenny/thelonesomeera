@@ -132,15 +132,15 @@ function populationByStyle(actors) {
   return counts;
 }
 
-export function createTraffic(scene, seed = 1) {
-  let sim = makeSimulation(seed);
+export function createTraffic(scene, seed = 1, simulate = makeSimulation) {
+  let sim = simulate(seed);
   let population = populationByStyle(sim.actors);
   let lastWarningHeading;
   const root = new THREE.Group();
   root.name = '信義區車流';
   scene.add(root);
-  const updateMarkets = createMarketArt(root, sim.marketPlots);
-  const updateSignals = trafficLights(root),
+  const updateMarkets = sim.marketPlots ? createMarketArt(root, sim.marketPlots) : null;
+  const updateSignals = simulate === makeSimulation ? trafficLights(root) : null,
     batches = new Map();
   const doorMat = new THREE.MeshLambertMaterial({ color: 0x888e8b });
   const shadeMat = new THREE.MeshBasicMaterial({
@@ -217,7 +217,7 @@ export function createTraffic(scene, seed = 1) {
       frustum.setFromProjectionMatrix(clip);
       lastClip.copy(clip);
     }
-    updateMarkets(sim.marketPlots);
+    updateMarkets?.(sim.marketPlots);
     for (const b of batches.values()) b.count = 0;
     for (const key in renderStats) renderStats[key] = 0;
     doors.count = lights.count = shadows.count = 0;
@@ -238,16 +238,17 @@ export function createTraffic(scene, seed = 1) {
       if ((player && range2 > 320 * 320) || (!player && camera && range2 > CITY_DETAIL_RADIUS ** 2)) continue;
       const detailRange = pedestrian ? 47 : w < 1 ? 59 : 78;
       const distant = range2 > detailRange * detailRange || (!player && !camera);
-      const moving = pedestrian && a.speed > 0.3;
-      const phase = a.age * 8 + Number(a.id.slice(1));
-      const gait = moving ? Math.sin(phase) : 0;
-      const poseVariant = !distant && gait < 0 ? a.variant + pedestrianPoseStride : a.variant;
+      let poseVariant = a.variant;
+      if (pedestrian) {
+        const phase = Math.floor((a.walkDistance ?? 0) * 8 / 0.95) % 8;
+        const slot = a.stepping && !distant ? [0, 2, 3, 4, 1, 5, 6, 7][phase] : 8;
+        poseVariant += slot * pedestrianPoseStride;
+      }
       const b = instanceBatch(a, poseVariant, distant);
-      const bob = Math.abs(gait) * 0.037;
-      const lean = moving ? gait * 0.047 : a.kind === 'scooter' || a.kind === 'moto' ? -a.yaw * 0.31 : 0;
+      const lean = a.kind === 'scooter' || a.kind === 'moto' ? -a.yaw * 0.31 : 0;
       b.setMatrixAt(
         b.count++,
-        transform(a.x, (pedestrian && !a.crossing ? 0.15 : 0.05) + bob, a.z, -a.heading, 1, 1, 1, lean),
+        transform(a.x, pedestrian && !a.crossing ? 0.15 : 0.05, a.z, -a.heading, 1, 1, 1, lean),
       );
       renderStats.submitted++;
       if (distant) renderStats.distant++;
@@ -307,10 +308,10 @@ export function createTraffic(scene, seed = 1) {
       if (mesh.visible) uploadInstances(mesh.instanceMatrix, mesh.count);
     }
     if (lights.count && lights.instanceColor) uploadInstances(lights.instanceColor, lights.count);
-    updateSignals(sim.time, player ?? camera?.position);
+    updateSignals?.(sim.time, player ?? camera?.position);
   }
   function reset(newSeed = seed) {
-    sim = makeSimulation(newSeed);
+    sim = simulate(newSeed);
     population = populationByStyle(sim.actors);
     reserveEffects();
     lastTime = -Infinity;

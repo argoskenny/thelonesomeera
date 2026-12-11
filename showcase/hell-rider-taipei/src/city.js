@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { bounds, expansionBlocks, grid, landmarks, marketAlleys, nearestRoad, nodes, roads, rows, stops } from './world.js';
 import { assembleBuilding, buildingAssembly, buildingKits, streetKit } from './building-kit.js';
+import { addStreetPlanting } from './vegetation.js';
+import { roadFurniture, pointOnFixture, medianShrubCount } from './road-furniture.js';
 import { addRoadFurniture } from './road-furniture-art.js';
 import { addTrafficFixtures } from './traffic-fixtures.js';
 import { createCityStreaming } from './city-streaming.js';
@@ -23,6 +25,11 @@ export function buildCity(scene) {
   const streaming = createCityStreaming(group, boxGeo, atlas, drawStorefront);
   addRoadFurniture(streaming);
   addTrafficFixtures(streaming);
+  const originalTrees = [], originalShrubs = [];
+  for (const site of roadFurniture.filter(s => s.type === 'planting')) {
+    for (let i=0;i<medianShrubCount;i++)
+      originalShrubs.push({...pointOnFixture(site,0,(i-3)*1.22), radius:.7});
+  }
   const dummy = new THREE.Object3D();
   function box(x, y, z, w, h, d, c, angle = 0, pitch = 0, roll = 0) {
     if (w > 0 && h > 0 && d > 0) streaming.box([x, y, z, w, h, d, c, angle, pitch, roll]);
@@ -191,6 +198,7 @@ export function buildCity(scene) {
     asphalt(points, 0.059);
   }
   function tree(x, z, scale = 1, seed = 1, solid = true) {
+    originalTrees.push({x,z,radius:1.65*scale});
     const r = random(seed + 6601),
       s = scale,
       h = (3.4 + r() * 1.6) * s,
@@ -246,6 +254,9 @@ export function buildCity(scene) {
     q.b(0, 0.99, 0.35, 0.68, 0.08, 0.08, '#454940');
     q.c(0, 0, 0.56, 1.46, '路邊機車', 1);
   }
+  function hasPlanter(lot) {
+    return !lot.office && lot.w > 9 && lot.seed % 2 === 0;
+  }
   function planter(x, z, s = 1) {
     box(x, 0.37 * s, z, 1.08 * s, 0.74 * s, 1.06 * s, '#a37458');
     box(x, 0.81 * s, z, 1.31 * s, 0.43 * s, 1.11 * s, '#5a8155');
@@ -282,6 +293,10 @@ export function buildCity(scene) {
       office,
       originalName: name,
     };
+    if (hasPlanter(lot)) {
+      const [px,pz] = local(x,z,a).pt(w*.34,d/2+1.12);
+      originalShrubs.push({x:px,z:pz,radius:.52});
+    }
     buildingLots.push(lot);
     const wall = recipe?.[2] || pick(office ? GLASS : PALETTE, random(seed));
     streaming.addLot(lot, wall);
@@ -429,7 +444,7 @@ export function buildCity(scene) {
       q.b(w * 0.35, 0.83, front + 0.65, 1.13, 1.48, 0.15, '#785c40');
       q.f(w * 0.35, 0.88, front + 0.74, 1.01, 1.22, 0, 'menu');
     }
-    if (!office && w > 9 && seed % 2 === 0) {
+    if (hasPlanter(lot)) {
       const [px, pz] = q.pt(w * 0.34, front + 1.12);
       planter(px, pz, 0.62);
     }
@@ -1080,6 +1095,7 @@ export function buildCity(scene) {
       );
     }
   }
+  const streetPlanting = addStreetPlanting(streaming, colliders, originalTrees, originalShrubs);
   // Low-contrast urban fabric continues beyond the shift boundary. This backdrop has
   // its own batches, no graph edges, and no dynamically simulated traffic.
   const basinRng = random(7684);
@@ -1326,5 +1342,5 @@ export function buildCity(scene) {
     steam.instanceMatrix.needsUpdate = true;
     return changedClose;
   }
-  return { colliders, group, landmarks, buildingLots, streaming, update };
+  return { colliders, group, landmarks, buildingLots, streetPlanting, streaming, update };
 }

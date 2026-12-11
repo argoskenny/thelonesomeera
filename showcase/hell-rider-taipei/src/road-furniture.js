@@ -1,6 +1,7 @@
 // Distances follow the same road centreline convention as the traffic simulation.
 import { nodes, outerRingFirstRoad, roads, stops } from './world.js';
 
+export const medianShrubCount = 7;
 export const furnitureTypes = {
   refuge: { label: '行人庇護島', length: 5.8, width: 1.7, median: true },
   planting: { label: '中央植栽分隔島', length: 10, width: 1.45, median: true },

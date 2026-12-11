@@ -4,6 +4,17 @@ import { landmarks, roads, stops } from './world.js';
 import { buildingKits, buildingSigns } from './building-kit.js';
 import { neighborhoodDesigns } from './neighborhood-architecture.js';
 
+let signSheet;
+export function getSignSheet() {
+  return signSheet;
+}
+export async function loadSignSheet() {
+  const image = new Image();
+  image.src = new URL('./art/taiwan-voxel-signs.webp', document.baseURI).href;
+  await image.decode();
+  signSheet = image;
+}
+
 export function random(seed) {
   let state = seed >>> 0;
   return () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -269,7 +280,28 @@ export function makeAtlas() {
       }
       rect('#a3a18b', 0, 118, 256, 8);
     });
-  function lettering(name, bg, ink, vertical, sub) {
+  function lettering(name, bg, ink, vertical, sub, roadSign = false) {
+    if (signSheet && !roadSign) {
+      let hash = 0;
+      for (const char of name) hash = (Math.imul(hash, 31) + char.codePointAt(0)) >>> 0;
+      const style = hash % 16;
+      c.drawImage(signSheet, (style % 4) * 256, Math.floor(style / 4) * 128, 256, 128, 0, 0, 256, 128);
+      c.fillStyle = '#fff1c5';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      if (vertical) {
+        const chars = [...name].slice(-4);
+        c.save();
+        c.scale(3, 1);
+        c.font = '900 24px "PingFang TC",sans-serif';
+        chars.forEach((char, i) => c.fillText(char, 128 / 3, 26 + (i + 0.5) * 92 / chars.length));
+        c.restore();
+      } else {
+        c.font = '900 45px "PingFang TC",sans-serif';
+        c.fillText(name, 128, 74, 185);
+      }
+      return;
+    }
     rect(bg, 0, 0, 256, 128);
     rect(ink, 3, 4, 250, 2);
     rect(ink, 3, 122, 250, 2);
@@ -408,7 +440,8 @@ export function makeAtlas() {
       }
   });
   tile('menu', () => {
-    rect('#354e48', 0, 0, 256, 128);
+    if (signSheet) c.drawImage(signSheet, 0, 128, 256, 128, 0, 0, 256, 128);
+    else rect('#354e48', 0, 0, 256, 128);
     rect('#f9c779', 6, 5, 244, 3);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
@@ -438,7 +471,7 @@ export function makeAtlas() {
     'Xinyi Lane',
   ];
   roadNames.forEach((s, i) =>
-    tile('road' + s, () => lettering(s, '#176956', '#f3eddb', false, english[i] || 'XINYI DIST.')),
+    tile('road' + s, () => lettering(s, '#176956', '#f3eddb', false, english[i] || 'XINYI DIST.', true)),
   );
   for (let i = 0; i < 4; i++)
     tile('basin' + i, () => {

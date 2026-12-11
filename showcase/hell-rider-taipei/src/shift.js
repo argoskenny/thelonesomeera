@@ -1,7 +1,7 @@
 import { ridingDirections, nextManeuver } from './navigation.js';
 import { marketRoute, marketRouteOptions, relevantMarket } from './market-routes.js';
 import { Dispatch, cargoBonus } from './dispatch.js';
-import { bounds, nodes, nearestRoad, routeBetween, spawn } from './world.js';
+import * as classicWorld from './world.js';
 
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
@@ -52,6 +52,7 @@ function pushFromRect(x, z, box, r) {
 
 export class Shift {
   constructor({
+    world = classicWorld,
     solids = new Solids([]),
     traffic,
     seed = 1,
@@ -59,6 +60,7 @@ export class Shift {
     settings = {},
     onEvent = () => {},
   } = {}) {
+    this.world = world;
     this.solids = solids;
     this.traffic = traffic;
     this.onEvent = onEvent;
@@ -69,7 +71,8 @@ export class Shift {
   }
   start(seed) {
     this.random = makeRandom(seed >>> 0);
-    this.dispatch = new Dispatch(this.random);
+    const { spawn, nearestRoad } = this.world;
+    this.dispatch = new Dispatch(this.random, this.world === classicWorld ? undefined : this.world);
     this.player = { ...spawn, speed: 0, steer: 0, lean: 0 };
     Object.assign(this, {
       mode: 'ride',
@@ -143,6 +146,7 @@ export class Shift {
   refreshRoute() {
     const p = this.player,
       target = this.target();
+    const { nearestRoad, routeBetween } = this.world;
     const raw = routeBetween(p.x, p.z, target.x, target.z);
     const markets = this.traffic?.marketState ?? [];
     let preference = null;
@@ -190,8 +194,10 @@ export class Shift {
           this.guidance = choice;
       }
     }
-    this.route = preference?.route ?? ridingDirections(p.x, p.z, target, raw);
-    this.maneuver = preference?.maneuver ?? nextManeuver(p, target, raw);
+    this.route = preference?.route ?? ridingDirections(p.x, p.z, target, raw, nearestRoad);
+    this.maneuver = raw.length
+      ? (preference?.maneuver ?? nextManeuver(p, target, raw, nearestRoad))
+      : '請返回可通行的街道以接回導航';
     this.navOrigin = { x: p.x, z: p.z };
     this.marketRevision = markets.map((m) => m.phase).join('/');
     this.routeDelay = 0.32;
@@ -336,6 +342,7 @@ export class Shift {
     this.resolveContacts(dt);
     this.meters += Math.min(Math.hypot(dx, dz), distance(p, previous));
     if (this.mode === 'over') return;
+    const { nearestRoad, bounds, nodes } = this.world;
     const road = nearestRoad(p.x, p.z);
     this.street = road.road.name;
     if (
@@ -355,7 +362,11 @@ export class Shift {
     this.routeDelay -= dt;
     if (this.routeDelay <= 0) {
       const revision = (this.traffic?.marketState ?? []).map((m) => m.phase).join('/');
-      if (distance(p, this.navOrigin) > 2.5 || revision !== this.marketRevision) this.refreshRoute();
+      if (
+        distance(p, this.navOrigin) > (this.world === classicWorld ? 2.5 : 4) ||
+        revision !== this.marketRevision
+      )
+        this.refreshRoute();
       else this.routeDelay = 0.18;
     }
     this.warning = this.traffic?.getWarning?.(p.x, p.z) || '';
@@ -392,14 +403,24 @@ export class Shift {
       p.x += dist > 0.001 ? (dx / dist) * move : move;
       p.z += dist > 0.001 ? (dz / dist) * move : 0;
     }
-    for (const box of this.solids.around(p.x, p.z, radius)) {
-      const push = pushFromRect(p.x, p.z, box, radius);
-      if (!push) continue;
-      ids.add(box.id);
-      if (!impact && !this.contactMemory.has(box.id)) impact = { id: box.id, kind: box.name || '路側' };
-      p.x += push.x;
-      p.z += push.z;
-    }
+    if (this.solids.pushOut) {
+      const push = this.solids.pushOut(p.x, p.z, radius);
+      if (push) {
+        const id = push.id ?? 'building';
+        ids.add(id);
+        if (!impact && !this.contactMemory.has(id)) impact = { id, kind: '建築' };
+        p.x += push.x;
+        p.z += push.z;
+      }
+    } else
+      for (const box of this.solids.around(p.x, p.z, radius)) {
+        const push = pushFromRect(p.x, p.z, box, radius);
+        if (!push) continue;
+        ids.add(box.id);
+        if (!impact && !this.contactMemory.has(box.id)) impact = { id: box.id, kind: box.name || '路側' };
+        p.x += push.x;
+        p.z += push.z;
+      }
     for (const [id, ttl] of this.contactMemory) {
       if (!ids.has(id)) {
         if (ttl <= dt) this.contactMemory.delete(id);

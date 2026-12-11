@@ -1,3 +1,4 @@
+import { loadSignSheet } from './city-atlas.js';
 import { Shift } from './shift.js';
 import { makeView } from './view.js';
 import { StreetAudio } from './audio.js';
@@ -31,7 +32,9 @@ function init() {
     frameSamples = [];
   const view = makeView(canvas);
   function seed() {
-    return query.has('seed') ? Number(query.get('seed')) >>> 0 : crypto.getRandomValues(new Uint32Array(1))[0];
+    return query.has('seed')
+      ? Number(query.get('seed')) >>> 0
+      : crypto.getRandomValues(new Uint32Array(1))[0];
   }
   const state = new Shift({
     ...load(),
@@ -160,7 +163,7 @@ function init() {
     if (
       (e.code === 'Enter' || e.code === 'Space') &&
       e.target instanceof HTMLElement &&
-      e.target.closest('button')
+      e.target.closest('button, a[href]')
     )
       return;
     e.preventDefault();
@@ -252,10 +255,10 @@ function init() {
         return photo;
       },
       approach: (edgeId) => {
-        const actors = view.traffic.actors.filter((a) => a.edge.id === edgeId && a.kind !== 'pedestrian');
+        const actors = view.traffic.actors.filter((a) => a.kind !== 'pedestrian' && a.edge?.id === edgeId);
         return {
           time: state.shiftTime,
-          phase: signalState(edges[edgeId], view.traffic.time),
+          phase: edges[edgeId] ? signalState(edges[edgeId], view.traffic.time) : null,
           actors: actors.map((a) => ({
             id: a.id,
             kind: a.kind,
@@ -271,6 +274,7 @@ function init() {
         };
       },
       snapshot: () => ({
+        mapType: 'arcade',
         mode: state.mode,
         survey: state.survey,
         offline: state.offline,
@@ -333,9 +337,10 @@ function init() {
   render(0);
   requestAnimationFrame(frame);
 }
-try {
-  init();
-} catch (error) {
-  console.error(error);
-  boot.textContent = '無法啟動 3D 街景。請使用支援 WebGL 2 的瀏覽器，並開啟硬體加速後重新整理。';
-}
+loadSignSheet()
+  .catch((error) => console.warn('Shop artwork unavailable', error))
+  .then(init)
+  .catch((error) => {
+    console.error(error);
+    boot.textContent = '街景載入失敗，請重新整理並確認瀏覽器已啟用 WebGL 2。';
+  });

@@ -1,4 +1,4 @@
-import { roadFurniture, pointOnFixture } from './road-furniture.js';
+import { roadFurniture, pointOnFixture, medianShrubCount } from './road-furniture.js';
 import { roads } from './world.js';
 
 const concrete = 0xb6b4a2,
@@ -66,7 +66,7 @@ function draw(s, streaming) {
     case 'planting':
       bandedCurb(0, 0, s.width, s.length);
       box(0, 0.32, 0, 1.19, 0.05, s.length - 0.28, 0x735c48);
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < medianShrubCount; i++) {
         const t = (i - 3) * 1.22,
           a = i % 2 === 0 ? -0.09 : 0.12;
         box(a, 0.56, t, 0.83, 0.48, 1.18, i % 2 ? green : 0x6a8857);

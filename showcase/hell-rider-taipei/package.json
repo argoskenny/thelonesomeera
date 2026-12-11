@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 4197 --strictPort",
     "test": "node --test test/*.test.js",
     "test:browser": "node scripts/playtest.mjs",
+    "test:taipei": "node scripts/taipei-ride.mjs",
     "test:keyboard": "node scripts/keyboard-ride.mjs",
     "test:repeat": "node scripts/repeat-shift.mjs",
     "test:traffic": "node scripts/traffic-audit.mjs"

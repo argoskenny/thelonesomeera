@@ -139,7 +139,7 @@ for (let i = 0; i < 7; i++) {
   const p = roadPoint(worksEdge, along, offset);
   workZone.cones.push({ ...p, id: 'workzone', r: 0.25, kind: '施工錐筒' });
 }
-const roadsideObstacles = [...workZone.cones];
+export const roadsideObstacles = [...workZone.cones];
 const stationEdges = edges.filter((e) => e.station);
 for (const e of edges) {
   const side = e.road.width * 0.5 + 0.57;
@@ -1293,6 +1293,7 @@ export function makeSimulation(seed = 1) {
       roadTraffic[a.edge.road.id].push(a);
       if (a.turn && a.next.road !== a.edge.road) roadTraffic[a.next.road.id].push(a);
     }
+    for (const p of people) { p.previousX = p.x; p.previousZ = p.z; }
     markets.update(dt, time, roadTraffic, player);
     for (const bin of pavementCells.values()) bin.length = 0;
     for (const bin of roadsidePeople.values()) bin.length = 0;
@@ -1319,6 +1320,11 @@ export function makeSimulation(seed = 1) {
       bin.push(a);
     }
     for (const p of ambientPeople) walk(p, dt, player);
+    for (const p of people) {
+      const travel = Math.hypot(p.x - p.previousX, p.z - p.previousZ);
+      p.walkDistance = (p.walkDistance ?? 0) + travel;
+      p.stepping = travel > 0.00001;
+    }
   }
   function contacts(x, z) {
     const found = roadsideObstacles.filter((p) => Math.abs(p.x - x) < 4 && Math.abs(p.z - z) < 4);

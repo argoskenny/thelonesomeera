@@ -126,7 +126,7 @@ export function createUI(root, actions) {
           <button class="hr-guide" data-action="help">${icon('help')}<span>操作指南</span></button>
         </div>
       </main>
-      <footer class="hr-footer"><div>${icon('pin')}<b>台北市 · 信義區</b><span class="hr-coords">25°02′ N &nbsp; 121°34′ E</span></div>
+      <footer class="hr-footer"><div>${icon('pin')}<b>台北市 · 信義區</b></div>
         <div class="hr-best"><i></i>最佳分數 <b data-id="titleBest">000000</b></div></footer>
     </section>
     <section data-id="ride" class="hr-screen hr-ride" hidden aria-label="騎乘儀表">
@@ -173,7 +173,7 @@ export function createUI(root, actions) {
       <div class="hr-survey-head"><div class="hr-view-title"><small>${icon('survey')} 街區鳥瞰</small><h2 data-id="viewTitle">信義全景</h2></div>
         <button class="hr-view-back" data-action="survey">${icon('left')}<span data-id="viewBack">回到騎乘</span></button></div>
       <nav class="hr-shotmenu" aria-label="選擇鳥瞰地標"><div class="hr-shothelp"><span>地標取景</span><small class="hr-orbit-mouse">拖曳環繞 · 滾輪縮放</small><small class="hr-orbit-touch">拖曳環繞 · 雙指縮放</small></div>
-        <div class="hr-shots">${[{ id: 'district', name: '信義全景' }, ...landmarks].map((place) => '<button data-action="focusLandmark" data-landmark="' + place.id + '" aria-pressed="' + (place.id === 'district') + '">' + place.name + '</button>').join('')}</div></nav>
+        <div class="hr-shots"></div></nav>
     </section>
     <section data-id="sheet" class="hr-screen hr-shade hr-sheet" hidden>
       <div class="hr-dialog" role="dialog" aria-modal="true" aria-labelledby="hr-sheet-title"><div class="hr-modalhead"><div><small class="hr-eyebrow" data-id="sheetEyebrow"></small><h2 id="hr-sheet-title" data-id="sheetTitle"></h2></div><button data-action="closeSheet" class="hr-ico" aria-label="關閉">${icon('close')}</button></div>
@@ -204,6 +204,15 @@ export function createUI(root, actions) {
     lastFlash,
     lastTach,
     previousSurvey = false;
+  const shotList = ui.querySelector('.hr-shots');
+  for (const place of [{ id: 'district', name: '信義全景' }, ...landmarks]) {
+    const button = document.createElement('button');
+    button.dataset.action = 'focusLandmark';
+    button.dataset.landmark = place.id;
+    button.setAttribute('aria-pressed', String(place.id === 'district'));
+    button.textContent = place.name;
+    shotList.append(button);
+  }
   const landmarkButtons = [...ui.querySelectorAll('[data-landmark]')];
   function selectedLandmark(id) {
     for (const button of landmarkButtons) {
@@ -503,7 +512,7 @@ export function createUI(root, actions) {
       (lastAtlasRoute !== state.route ||
         el.big.clientWidth !== lastAtlasWidth ||
         el.big.clientHeight !== lastAtlasHeight);
-    if (now - lastMapTime >= (expanded ? 160 : 100) || expanded !== previousMapOpen || atlasChanged) {
+    if ((!expanded && now - lastMapTime >= 100) || expanded !== previousMapOpen || atlasChanged) {
       if (expanded) {
         lastAtlasRoute = state.route;
         lastAtlasWidth = el.big.clientWidth;

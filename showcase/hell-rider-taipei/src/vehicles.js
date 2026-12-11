@@ -409,14 +409,15 @@ function commercial(b, kind, i) {
     workBody(b, style, w, l);
   }
 }
-function walker(b, i, step = 1) {
+function walker(b, i, step, swing) {
   const style = fleetStyles('pedestrian')[i],
     j = style.color;
   const h = (i % 5) * 0.027;
   for (const s of [-1, 1]) {
-    b.box(s * 0.088, 0.387 + h / 2, s * 0.066 * step, 0.125, 0.6 + h, 0.166, C.pants, s * 0.2 * step);
-    b.box(s * 0.088, 0.083, s * 0.123 * step - 0.025, 0.145, 0.103, 0.23, C.dark);
-    b.box(s * 0.217, 0.983 + h, -s * 0.04 * step, 0.11, 0.37, 0.131, j, -s * 0.19 * step);
+    const lift = Math.max(0, s * swing) * 0.085;
+    b.box(s * 0.088, lift / 2 + 0.387 + h / 2, s * 0.11 * step, 0.125, 0.6 + h, 0.166, C.pants, -s * 0.32 * step);
+    b.box(s * 0.088, 0.055 + lift, s * 0.20 * step - 0.025, 0.145, 0.103, 0.23, C.dark);
+    b.box(s * 0.217, 0.983 + h, -s * 0.04 * step, 0.11, 0.37, 0.131, j, s * 0.19 * step);
     b.box(s * 0.214, 0.752 + h, -s * 0.084 * step, 0.097, 0.15, 0.11, skin[i % 4]);
   }
   b.box(0, 0.991 + h, 0, 0.366, 0.526, 0.24, j);
@@ -427,11 +428,15 @@ export function modelGeometry(kind, variant = 0) {
   const person = kind === 'pedestrian',
     count = fleetStyles(kind).length;
   const styleIndex = ((variant % count) + count) % count;
-  const reverse = person && Math.floor(variant / pedestrianPoseStride) % 2 === 1;
-  const key = kind + ':' + styleIndex + (reverse ? ':stride' : '');
+  // Slots 0 and 1 retain the two original opposite strides; 8 is standing.
+  const slot = person ? Math.floor(variant / pedestrianPoseStride) : 0;
+  const key = kind + ':' + styleIndex + ':' + slot;
   if (cache.has(key)) return cache.get(key);
   const b = new VoxelMesh();
-  if (person) walker(b, styleIndex, reverse ? -1 : 1);
+  if (person) {
+    const phase = [0, 4, 1, 2, 3, 5, 6, 7][slot] * Math.PI / 4;
+    walker(b, styleIndex, slot === 8 ? 0 : Math.cos(phase), slot === 8 ? 0 : Math.sin(phase));
+  }
   else if (kind === 'bike') bike(b, styleIndex);
   else if (['bus', 'van', 'truck', 'garbage'].includes(kind)) commercial(b, kind, styleIndex);
   else if (['car', 'taxi', 'suv', 'hatch'].includes(kind)) passenger(b, kind, styleIndex);

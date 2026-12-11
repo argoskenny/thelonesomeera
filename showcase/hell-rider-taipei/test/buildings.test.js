@@ -213,3 +213,19 @@ test('returning to a streamed neighbourhood restores the same geometry and facad
   city.streaming.update(west, { immediate: true });
   assert.deepEqual(fingerprints(), before);
 });
+
+test('arcade planting triples both inventories and leaves room at curbs and delivery stops', () => {
+  const city = withCanvas(() => buildCity(new THREE.Scene()));
+  const added = city.streetPlanting;
+  for (const [kind, baseline] of [['tree',117],['shrub',193]]) {
+    const plants = added.filter(plant => plant.kind === kind);
+    assert.equal(baseline + plants.length, baseline * 3);
+    assert.equal(new Set(plants.map(plant => plant.name)).size,5);
+  }
+  for (const plant of added) {
+    const {x,z,radius} = plant;
+    const curb = nearestRoad(x,z);
+    assert.ok(curb.distance >= curb.road.width/2 + radius + 1.5);
+    assert.ok([spawn,...stops].every(p => Math.hypot(x-p.x,z-p.z) >= radius+4));
+  }
+});

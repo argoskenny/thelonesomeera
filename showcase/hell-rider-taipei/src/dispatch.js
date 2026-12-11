@@ -25,8 +25,9 @@ const meals = {
   'wuxing-rice': '虱目魚鹹粥',
   'zhuangjing-dumpling': '酸辣湯餃',
 };
-function roadDistance(a, b) {
-  const path = routeBetween(a.x, a.z, b.x, b.z);
+function roadDistance(a, b, route = routeBetween) {
+  const path = route(a.x, a.z, b.x, b.z);
+  if (!path.length) return Infinity;
   return path.reduce(
     (sum, p, i) => (i ? sum + Math.hypot(p.x - path[i - 1].x, p.z - path[i - 1].z) : sum),
     0,
@@ -75,18 +76,61 @@ function cargoFor(pair, random) {
 }
 
 export class Dispatch {
-  constructor(random) {
+  constructor(random, world) {
+    this.world = world;
     this.random = random;
     this.directionsLeft = new Set();
     this.recent = [];
   }
 
+  geographicPair(player, offerIndex) {
+    const { stops, routeBetween } = this.world;
+    const ranked = (pool, from) =>
+      pool
+        .map((stop) => ({
+          stop,
+          meters: roadDistance(from, stop, routeBetween),
+        }))
+        .filter((entry) => Number.isFinite(entry.meters))
+        .sort((a, b) => a.meters - b.meters);
+    const restaurants = stops.filter((s) => s.kind === 'restaurant');
+    const pickups = ranked(restaurants, player);
+    // A rider can leave the connected road network while exploring.
+    if (!pickups.length) {
+      const stop = restaurants.reduce((near, s) =>
+        Math.hypot(s.x - player.x, s.z - player.z) < Math.hypot(near.x - player.x, near.z - player.z)
+          ? s
+          : near,
+      );
+      pickups.push({ stop });
+    }
+    const pick = (list) => list[Math.floor(this.random() * Math.min(3, list.length))];
+    const restaurant = (offerIndex ? pick(pickups) : pickups[0]).stop;
+    const drops = ranked(
+      stops.filter((s) => s.kind === 'drop'),
+      restaurant,
+    );
+    const recent = this.recent.at(-1)?.customer;
+    const options = drops.filter((row) => row.stop !== recent && row.meters > 80);
+    const selection = offerIndex && options.length ? pick(options) : drops[0];
+    return {
+      restaurant,
+      customer: selection.stop,
+      distance: Math.round(selection.meters),
+      origin: restaurant.street ?? '信義區',
+      destination: selection.stop.street ?? '信義區',
+    };
+  }
+
   next(player, offerIndex, completed) {
     // Between short local jobs, rotate through all six directions connecting the markets.
     const slot = (offerIndex - 1) % 5;
-    const longHaul = offerIndex > 0 && [0, 2, 4].includes(slot);
+    let longHaul = offerIndex > 0 && [0, 2, 4].includes(slot);
     let pair = tutorial;
-    if (offerIndex) {
+    if (this.world) {
+      pair = this.geographicPair(player, offerIndex);
+      longHaul = pair.distance >= 900;
+    } else if (offerIndex) {
       if (longHaul && !this.directionsLeft.size) this.directionsLeft = new Set(directions);
       const pool = longHaul
         ? longPairs.filter((p) => this.directionsLeft.has(p.origin + p.destination))
