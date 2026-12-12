@@ -1,10 +1,11 @@
 import * as T from 'three'
 import { street } from './street.js'
+import {districts,wrecks,furniture,firesites} from './districts.js'
 import { fires } from './fires.js'
 
 const {PI,abs,sin,cos,max,min}=Math
 const V=(...a)=>new T.Vector3(...a)
-const cars=[
+const cars=[...wrecks,
   {x:-4.35,z:14.9,yaw:2.47}, {x:4.7,z:3.3,yaw:1.25},
   {x:-4.9,z:-8.8,yaw:.57},{x:7.4,z:-18,yaw:-.54},
   {x:-10.8,z:-30,yaw:1.19},{x:12.6,z:-32,yaw:2.27}
@@ -12,9 +13,9 @@ const cars=[
 const posts=[
   [-6.1,24,.09],[-6.7,9,.25],[-6.25,-7,-.11],[8,-13,.23],[13,-28,-.16],
   [6.35,24],[6.4,11],[-6.4,3],[6.25,-4],[-6.85,-13],[-13.9,-23],[13.9,-22],[-7.7,-36],[8.6,-35]
-].map(([x,z,lean])=>({x,z,kind:lean?'pole':'lamp',lean:lean||0}))
-export const blazes=[
-  {x:-5.08,z:15.92,y:.73,size:1.02},{x:7.83,z:9,y:.27,size:.65},
+].map(([x,z,lean])=>({x,z,kind:lean?'pole':'lamp',lean:lean||0})).concat(furniture)
+export const blazes=[...firesites,
+  {x:-5.08,z:15.92,y:.73,size:1.02},{x:7.83,z:3.45,y:.13,size:.58},
   {x:3.58,z:2.92,y:.8,size:.54},{x:-6.6,z:-7,y:.096,size:.63},
   {x:7.95,z:-18.94,y:.77,size:1.38},{x:-10.7,z:-30,y:.81,size:1.08},
   {x:-12,z:-12.22,y:6.35,size:1.25},{x:14,z:-35,y:.07,size:1.2},
@@ -55,9 +56,10 @@ class Batch {
 
 async function textures(){
   const loader=new T.TextureLoader()
+  const artBase=(import.meta.env?.BASE_URL??'/')+'art/'
   const assets={}
-  await Promise.all(['stones','brick','sky','residence','church','facade'].map(async k=>{
-    const tex=await loader.loadAsync(import.meta.env.BASE_URL+'art/'+k+'.webp')
+  await Promise.all(['stones','brick','sky','residence','church','facade','shops','station','mill'].map(async k=>{
+    const tex=await loader.loadAsync(artBase+k+'.webp')
     tex.colorSpace=T.SRGBColorSpace
     tex.anisotropy=8;tex.wrapS=tex.wrapT=T.RepeatWrapping
     assets[k]=tex
@@ -83,10 +85,10 @@ function backdrop(scene,map){
   return dome
 }
 function pavement(scene,tex,occlusion){
-  const floor=new T.PlaneGeometry(110,110)
+  const floor=new T.PlaneGeometry(165,110)
   floor.rotateX(-PI/2)
   const paving=tex.stones
-  paving.repeat.set(24,24)
+  paving.repeat.set(36,24)
   const mat=new T.MeshStandardMaterial({map:paving,bumpMap:paving,bumpScale:.075,roughness:.42})
   // Local ambient occlusion and rain streaks live in a separate world UV set.
   // Wet variations modulate both stone reflectance and reflected skylight.
@@ -95,7 +97,7 @@ function pavement(scene,tex,occlusion){
     shader.vertexShader='varying vec3 pos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npos=position;')
     shader.fragmentShader='uniform sampler2D occ; varying vec3 pos;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
-      vec2 worldUV=pos.xz*vec2(1./64.,-1./96.)+vec2(.5,.45);
+      vec2 worldUV=pos.xz*vec2(1./144.,-1./96.)+vec2(.5,.5);
       vec3 ao=texture2D(occ,worldUV).rgb;
       float n=texture2D(map,vMapUv*.222+vec2(.04)).r;
       float worn=texture2D(map,vMapUv*.51).g;
@@ -125,11 +127,11 @@ export async function town(scene){
   const solids=[]
   const solid=(x,z,w,d,h,yaw=0)=>solids.push({x,z,w,d,h,yaw})
   const oc=document.createElement('canvas')
-  oc.width=1536;oc.height=2304
+  oc.width=2880;oc.height=1920
   const ctx=oc.getContext('2d')
   ctx.fillStyle='#fefefe';ctx.fillRect(0,0,oc.width,oc.height)
   function shade(x,z,w,d,a=.7,yaw=0){
-    ctx.save();ctx.translate((x+32)*24,(z+52.8)*24);ctx.rotate(-yaw);ctx.scale(w*12,d*12)
+    ctx.save();ctx.translate((x+72)*20,(z+48)*20);ctx.rotate(-yaw);ctx.scale(w*10,d*10)
     const gr=ctx.createRadialGradient(0,0,0,0,0,1)
     gr.addColorStop(0,'rgba(8,6,4,'+a+')');gr.addColorStop(.5,'rgba(9,8,6,'+a*.69+')');gr.addColorStop(1,'rgba(21,17,12,0)')
     ctx.fillStyle=gr;ctx.fillRect(-1,-1,2,2);ctx.restore()
@@ -138,11 +140,11 @@ export async function town(scene){
   const dome=backdrop(scene,tex.sky)
   const hemi=new T.HemisphereLight(0xd0e1f6,0x9c9488,1.91)
   const sun=new T.DirectionalLight(0xffe1ba,3.72)
-  sun.position.set(17,32,-30);sun.target.position.set(0,0,-2)
+  sun.position.set(42.5,80,-70);sun.target.position.set(0,0,0)
   sun.castShadow=true
-  Object.assign(sun.shadow.camera,{left:-36,right:36,top:39,bottom:-39,near:.2,far:99})
+  Object.assign(sun.shadow.camera,{left:-73,right:73,top:72,bottom:-60,near:.2,far:194})
   sun.shadow.camera.updateProjectionMatrix()
-  sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00022;sun.shadow.normalBias=.038
+  sun.shadow.mapSize.set(3072,3072);sun.shadow.bias=-.00022;sun.shadow.normalBias=.038
   sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true
   scene.add(hemi,sun,sun.target)
   const stoneMat=(map,scale=.065)=>new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:scale,roughness:.83})
@@ -249,16 +251,13 @@ export async function town(scene){
     }
   }
   building(-8.2,23,PI/2,15,13.9,0)
-  building(-8.2,8.55,PI/2,13.9,12.3,1)
   building(-8.2,-5.15,PI/2,13.5,15.2,2)
   building(8.2,22.95,-PI/2,15.1,13.4,3)
-  building(8.2,9.1,-PI/2,12.6,14.8,4)
   building(8.2,-4.65,-PI/2,14.9,13.2,5)
   building(0,30.5,PI,16.5,12.5,6)
   for(const side of [-1,1]){
     building(side*12.45,-12.15,PI,8.5,11.4,side<0?7:9)
-    building(side*16.7,-18.9,-side*PI/2,13.5,14.5,side<0?8:2)
-    building(side*16.7,-32,-side*PI/2,12.7,12.6,side<0?5:4)
+    building(side*16.7,-16.78,-side*PI/2,9.38,12.35,side<0?8:2)
     building(side*14,-38.5,0,14,15.1,side<0?9:6)
   }
   // Gothic church marking the far side of the square.
@@ -402,6 +401,8 @@ export async function town(scene){
     stone.box(x,.034,z,.23,.117,1.315,0xb4aea7)
     stone.box(x+(i?.85:-.85),.01,z,1.46,.101,1.32,0x908e8c)
   }
+  const mill=facade(tex.mill),station=facade(tex.station),arcade=facade(tex.shops)
+  districts({stone,plain,curb,shops,homes,mill,station,arcade,building,solid,wall,debris,shade,R})
   for(const car of cars){
     const {x,z,yaw}=car
     shade(x,z,3.7,6.8,.99,yaw);shade(x,z,2.7,5.45,.96,yaw)
@@ -425,7 +426,7 @@ export async function town(scene){
     stone.box(x,.59,z,.68,.08,.65,0xbcb5a5,a)
     if(i%3===0)stone.box(x,.31,z,.21,.47,.82,0xb6ac9b,a)
   }
-  for(const b of [plain,stone,gothic,shops,homes])b.flush(scene)
+  for(const b of [plain,stone,gothic,shops,homes,mill,station,arcade])b.flush(scene)
   curb.flush(scene,false)
   const ao=new T.CanvasTexture(oc)
   pavement(scene,tex,ao)

@@ -1,3 +1,4 @@
+import {objectives,DEFENSE} from './mission.js'
 import {paintMenu, sparks} from './menu.js'
 import {Soundscape} from './sound.js'
 
@@ -10,7 +11,7 @@ sparks()
 const settings={quality:'normal',sensitivity:50,volumeLevel:72,shake:true,difficulty:'regular',muted:false}
 try{Object.assign(settings,JSON.parse(localStorage.getItem('ashfall.options')))}catch{}
 let game, state='menu', panel='',locked=false, busy=false, lastFrame=0
-const keys=touch?[['移動／衝刺','左側搖桿／推到底'],['轉動視角','滑動右側'],['射擊','按住大準星'],['瞄準','點小準星'],['換彈／蹲下','點相應按鈕'],['暫停','右上角 Ⅱ']]:[['移動','W A S D'],['轉動視角','滑鼠'],['射擊／瞄準','滑鼠左鍵　／　右鍵'],['換彈','R'],['衝刺／蹲下','Shift　／　C'],['暫停','Esc']]
+const keys=touch?[['移動／衝刺','左側搖桿／推到底'],['轉動視角','滑動右側'],['射擊','按住大準星'],['瞄準','點小準星'],['換彈／蹲下','點相應按鈕'],['暫停／地圖','右上角 Ⅱ']]:[['移動','W A S D'],['轉動視角','滑鼠'],['射擊／瞄準','滑鼠左鍵　／　右鍵'],['換彈','R'],['衝刺／蹲下','Shift　／　C'],['暫停／地圖','Esc　／　M']]
 $('bindings').innerHTML=keys.map(([n,k])=>'<div>'+n+'<span>'+k.split(' ').map(s=>'<kbd>'+s+'</kbd>').join(' ')+'</span></div>').join('')
 function icon(id,name,title){
   $(id).querySelector('use').setAttribute('href','#'+name)
@@ -71,7 +72,7 @@ function finish(won,{kills,time,shots,hits},checkpoint){
   screen(won?'won':'lost')
   audio.fx(won?'win':'lose')
   $('outcome').textContent=won?'任務完成':'任務失敗'
-  $('summary').textContent=won?'你守住了聖莫爾教堂，已與小隊一同撤離。':checkpoint?'撤離中斷。從教堂檢查點繼續，守住廣場前的撤離區。':'小隊失去聯繫。利用斷牆和車骸掩護，等待生命值恢復。'
+  $('summary').textContent=won?'你守住了聖莫爾教堂，已與小隊一同撤離。':checkpoint===DEFENSE?'撤離中斷。從教堂檢查點繼續，守住廣場前的撤離區。':checkpoint?'已保留進度。從檢查點繼續，下一個目標為「'+objectives[checkpoint].objective+'」。':'小隊失去聯繫。利用斷牆和車骸掩護，等待生命值恢復。'
   const pad=v=>String(Math.floor(v)).padStart(2,'0')
   $('stats').innerHTML=[['擊倒',kills],['命中率',Math.round(100*hits/Math.max(1,shots))+'%'],['任務時間',pad(time/60)+':'+pad(time%60)]].map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')
   show('result')
@@ -80,6 +81,7 @@ function pause(){
   if(state!=='play')return
   screen('pause')
   show('paused')
+  game.chart()
 }
 function capture(){
   if(!touch&&!document.pointerLockElement){
@@ -129,7 +131,7 @@ function gesture(){audio.unlock();if(state!=='play')audio.fx('click',0,.56)}
 addEventListener('pointerdown',gesture,{capture:true})
 addEventListener('keydown',e=>{
   if(busy||e.repeat)return
-  if(e.code==='Escape'||e.code==='KeyP'){
+  if(e.code==='Escape'||e.code==='KeyP'||e.code==='KeyM'){
     if(state==='play')pause()
     else if(panel==='paused') play()
     else if(panel==='settings'||panel==='controls')back()

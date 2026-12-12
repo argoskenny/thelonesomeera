@@ -1,3 +1,5 @@
+import {drawChart} from './chart.js'
+import {squads,reinforcements,APPROACH,DEFENSE} from './mission.js'
 import {signal} from './extraction.js'
 import {navigation} from './navigation.js'
 import {input} from './input.js'
@@ -12,12 +14,7 @@ const V=(...a)=>new T.Vector3(...a)
 
 const {clamp,damp,lerp}=T.MathUtils
 const {sin,cos,hypot,max,min,abs,PI}=Math
-const reinforcements=[[-3.2,-7,0],[6.2,-9,0],[-14.5,-18,6],[12.6,-14,6],[-5.5,-10.5,12],[4.2,-7.65,12]]
-const squads=[
- [-.64,11],[-2.55,5.3],[4.35,1.41],
- [-1.7,-6.45],[5.12,-8.54],[-5.4,-13.18],
- [3.4,-20.63],[-7.85,-24.7],[9.92,-30.15],[-2.95,-33.6]
-]
+const radii=[.19,.347,.316,.272]
 
 export async function createGame(canvas,audio,settings,touch,finish,isPlaying,pause){
   const renderer=new T.WebGLRenderer({canvas,antialias:!touch,powerPreference:'high-performance',alpha:false})
@@ -30,8 +27,8 @@ export async function createGame(canvas,audio,settings,touch,finish,isPlaying,pa
   const fx=effects(scene)
   const overlay=createViewmodel()
   const spawns=[...squads,...reinforcements]
-  const actors=spawns.map(([x,z])=>{
-    const a=createActor()
+  const actors=spawns.map(({x,z},i)=>{
+    const a=createActor(i)
     scene.add(a.root)
     a.root.traverse(mesh=>mesh.castShadow=false)
     a.root.position.set(x,0,z)
@@ -56,7 +53,8 @@ export async function createGame(canvas,audio,settings,touch,finish,isPlaying,pa
   const nav=navigation(map.solids),ui=hud(touch)
   const exit=V(1,0,-34.65)
   const flare=signal(scene,V(-.65,0,-35.05))
-  const enemies=actors.map((a,i)=>({actor:a,at:a.root.position,group:i<3?0:i<6?1:i<squads.length?2:4,i}))
+  nav.prepare(.36);nav.prepare(.365)
+  const enemies=actors.map((actor,i)=>({actor,at:actor.root.position,group:spawns[i].group,i}))
   const p={at:new T.Vector3()}
   const config={
     easy:{damage:8,accuracy:.22,cadence:1.9,delay:4.4},
@@ -66,30 +64,37 @@ export async function createGame(canvas,audio,settings,touch,finish,isPlaying,pa
   const rand=(lo,hi)=>lo+(hi-lo)*Math.random()
   const dist=a=>hypot(a.x-p.at.x,a.z-p.at.z)
   let stage=0,stageTime=0,step=0,checkpoint=null
+  function saveCheckpoint(){
+    // Preserve off-route progress as well, including districts visited early.
+    const {time,kills,shots,hits,reserve}=p
+    checkpoint={stage,stats:{time,kills,shots,hits,reserve},at:p.at.clone(),yaw:p.yaw,
+      cleared:enemies.map(e=>e.dead)}
+  }
   function reset(resume=false){
     Object.assign(p,{yaw:0,pitch:.002,swayX:0,swayY:0,ammo:30,reserve:120,aim:0,run:0,crouch:0,
       phase:0,move:0,time:0,shots:0,hits:0,kills:0,reload:0,kick:0,cooldown:0,hp:100,
-      pain:0,bearing:0,injured:-10,rattle:0,vx:0,vz:0})
+      pain:0,bearing:0,injured:-10,rattle:0,vx:0,vz:0,countdown:21,outside:false,turnAround:false})
     p.at.set(0,1.63,24)
     step=stageTime=0
-    if(resume&&checkpoint){
-      Object.assign(p,checkpoint)
-      p.at.copy(exit);p.at.y=1.63
-      p.yaw=PI;stage=4;p.countdown=21;p.outside=p.turnAround=false
-    }else{
-      checkpoint=null;stage=0
+    if(!resume)checkpoint=null
+    stage=checkpoint?.stage??0
+    if(checkpoint){
+      Object.assign(p,checkpoint.stats)
+      p.at.copy(stage===DEFENSE?exit:checkpoint.at);p.at.y=1.63
+      p.yaw=stage===DEFENSE?PI:checkpoint.yaw
     }
     for(const e of enemies){
-      const [x,z]=spawns[e.i]
+      const {x,z,patrol}=spawns[e.i]
       e.at.set(x,0,z)
-      Object.assign(e,{hp:100,dead:false,hit:0,firing:0,active:false,cooldown:0,strafe:rand(1.4,3.2),
-        sign:e.i%2?-1:1,burst:0,blind:0,speed:0,age:0})
-      e.deployed=e.group!==4&&!checkpoint
+      Object.assign(e,{hp:100,dead:checkpoint?.cleared[e.i]??false,hit:0,firing:0,active:false,cooldown:0,strafe:rand(1.4,3.2),
+        sign:e.i%2?-1:1,burst:0,blind:0,speed:0,age:0,vx:0,vz:0,crouch:0,aimPitch:0,aiming:false,
+        pause:rand(.1,2.8),outbound:true,duck:0})
+      e.deployed=e.group!==DEFENSE&&!e.dead
       e.actor.root.visible=e.deployed
-      e.actor.root.rotation.y=0
+      e.actor.root.rotation.y=e.group===0?0:patrol?Math.atan2(patrol.x-x,patrol.z-z):PI
       e.actor.update(0,e)
     }
-    flare(p.time,stage>=3)
+    flare(p.time,stage>=APPROACH)
     fx.reset();ui.reset();controls.clear()
     camera.position.copy(p.at);camera.rotation.set(0,p.yaw,0,'YXZ')
     camera.fov=64;camera.updateProjectionMatrix()
@@ -152,8 +157,7 @@ export async function createGame(canvas,audio,settings,touch,finish,isPlaying,pa
     if(fire&&p.cooldown<=0&&!p.reload)shoot()
     c.pressed=false
   }
-  // Test the cast against three overlapping body volumes. Shortening the ray
-  // at the first solid keeps both high and low cover effective.
+  // Sample animated world-space volumes from the last displayed pose.
   const ray=new T.Ray(),sphere=new T.Sphere(),contact=V()
   function shoot(){
     if(p.ammo<=0){audio.fx('empty');p.cooldown=.23;reload();return}
@@ -167,12 +171,12 @@ export async function createGame(canvas,audio,settings,touch,finish,isPlaying,pa
     let distance=wall?.distance??91,target=null,head=false
     for(const e of enemies){
       if(!e.deployed||e.dead)continue
-      for(const [y,r] of [[1.61,.214],[1.18,.39],[.79,.333],[.4,.29]]){
-        sphere.center.copy(e.at);sphere.center.y=y
-        sphere.radius=r*(touch?1.29:1)
+      for(const [index,zone] of e.actor.zones.entries()){
+        sphere.center.copy(zone)
+        sphere.radius=radii[index]*(touch?1.29:1)
         if(!ray.intersectSphere(sphere,contact))continue
         const d=contact.distanceTo(origin)
-        if(d<distance){distance=d;target=e;head=y>1.5}
+        if(d<distance){distance=d;target=e;head=index===0}
       }
     }
     p.ammo--;p.shots++;p.kick=1;p.cooldown+=.108
@@ -182,7 +186,7 @@ export async function createGame(canvas,audio,settings,touch,finish,isPlaying,pa
       p.hits++
       target.hp-=head?105:39
       target.dead=target.hp<=0;target.hit=1
-      target.cooldown=max(target.cooldown,.24)
+      target.cooldown=max(target.cooldown,.32);target.duck=rand(.65,1.5)
       ui.hit(target.dead)
       if(target.dead){
         p.kills++
@@ -228,23 +232,26 @@ export async function createGame(canvas,audio,settings,touch,finish,isPlaying,pa
   }
   function brain(e,dt){
     const level=config[settings.difficulty],d=max(.01,dist(e.at))
-    e.firing=max(0,e.firing-dt/.145);e.hit=max(0,e.hit-dt/.17);e.speed=0
+    const root=e.actor.root,post=spawns[e.i],guard=e.group===DEFENSE
+    e.firing=max(0,e.firing-dt/.145);e.hit=max(0,e.hit-dt/.17)
     if(e.dead){e.actor.update(dt,e);return}
-    if(!e.active&&(e.group===4||(stage>=e.group&&d<25)||d<11||e.hp<100)){
+    const eyes=e.actor.zones[0].clone(),dir=p.at.clone().sub(eyes)
+    const length=dir.length();dir.normalize()
+    const visible=d<34&&!nav.ray(eyes,dir,length)
+    if(!e.active&&(guard||e.hp<100||(e.group===stage&&d<(visible?21:12))||(d<10&&visible))){
       e.active=true
-      e.cooldown=(e.group===4?2.6:e.group===0&&p.time<1?level.delay:1.1)+rand(.08,.95)
+      e.cooldown=(guard?2.6:e.group===0&&p.time<1?level.delay:1.1)+rand(.08,.95)
     }
+    let dx=0,dz=0,yaw=root.rotation.y
+    e.duck=max(0,e.duck-dt)
     if(e.active){
-      const eyes=V(e.at.x,1.42,e.at.z),dir=p.at.clone().sub(eyes)
-      const length=dir.length();dir.normalize()
-      const visible=!nav.ray(eyes,dir,length)
       e.blind=visible?0:e.blind+dt
-      e.aimPitch=Math.asin(dir.y)
-      e.actor.root.rotation.y=Math.atan2(dir.x,dir.z)
       e.cooldown-=dt;e.strafe-=dt;e.age+=dt
-      if(e.strafe<0){e.sign*=-1;e.strafe=rand(1.4,3.4)}
-      let dx=0,dz=0
-      if(!visible||d>(e.group===4?10.2:17.9)){
+      if(e.strafe<0){
+        e.sign*=-1;e.strafe=rand(1.6,3.8)
+        if(visible&&d>6&&Math.random()<.47)e.duck=rand(1.2,2.3)
+      }
+      if(!visible||d>(guard?10.2:17.9)){
         const path=nav.chase(e.at,p.at)
         dx=path.x*2.55;dz=path.z*2.55
       }else if(e.age>1.18&&e.burst===0&&e.strafe>1.3){
@@ -252,58 +259,94 @@ export async function createGame(canvas,audio,settings,touch,finish,isPlaying,pa
         dx=e.sign*dir.z*.98+dir.x*advance
         dz=-e.sign*dir.x*.98+dir.z*advance
       }
-      // Keep neighbouring soldiers and the player's capsule separated.
-      const separate=(v,range)=>{
-        const x=e.at.x-v.x,z=e.at.z-v.z,k=max(.01,hypot(x,z))
-        if(k<range){dx+=x/k*(range-k)*5;dz+=z/k*(range-k)*5}
+      yaw=e.blind>.32&&hypot(dx,dz)>.1?Math.atan2(dx,dz):Math.atan2(dir.x,dir.z)
+    }else if((e.pause-=dt)<=0){
+      const goal=e.outbound?post.patrol:post
+      const x=goal.x-e.at.x,z=goal.z-e.at.z,r=hypot(x,z)
+      if(r<.2){
+        e.outbound=!e.outbound
+        e.pause=rand(1.6,4.6)
+      }else{
+        const path=nav.chase(e.at,goal)
+        dx=path.x*.89;dz=path.z*.89
+        yaw=Math.atan2(dx,dz)
       }
-      separate(p.at,1.53)
-      for(const other of enemies)if(other!==e&&other.deployed&&!other.dead)separate(other.at,1.18)
-      const x=e.at.x,z=e.at.z
-      nav.move(e.at,dx*dt,dz*dt)
-      e.speed=hypot(e.at.x-x,e.at.z-z)/dt
-      if(!visible)e.cooldown=max(.44,e.cooldown)
-      if(visible&&e.cooldown<=0&&d<31&&e.hit<.55){
+    }
+    // Turn in place before accelerating, keeping sideways steps when alert.
+    const angle=yaw-root.rotation.y,delta=Math.atan2(sin(angle),cos(angle))
+    const limit=e.active?4.8:2.6
+    root.rotation.y+=clamp(delta*(1-Math.exp(-11*dt)),-limit*dt,limit*dt)
+    const duck=e.duck>0&&e.blind<.25&&d>3.2
+    e.crouch=damp(e.crouch,+duck,7,dt)
+    const scale=(1-e.crouch*.61)*(1-e.hit*.79)*clamp(1.75-abs(delta),0,1)
+    dx*=scale;dz*=scale
+    const separate=(v,range)=>{
+      const x=e.at.x-v.x,z=e.at.z-v.z,k=max(.01,hypot(x,z))
+      if(k<range){dx+=x/k*(range-k)*5;dz+=z/k*(range-k)*5}
+    }
+    separate(p.at,1.53)
+    for(const other of enemies)if(other!==e&&other.deployed&&!other.dead)separate(other.at,1.18)
+    const x=e.at.x,z=e.at.z
+    nav.move(e.at,damp(e.vx,dx,10,dt)*dt,damp(e.vz,dz,10,dt)*dt)
+    e.vx=(e.at.x-x)/dt;e.vz=(e.at.z-z)/dt;e.speed=hypot(e.vx,e.vz)
+    e.aiming=e.active&&visible&&abs(delta)<.6
+    e.aimPitch=damp(e.aimPitch,e.aiming?Math.asin(dir.y):0,12,dt)
+    if(e.active){
+      if(!e.aiming)e.cooldown=max(.44,e.cooldown)
+      if(e.aiming&&abs(delta)<.15&&e.cooldown<=0&&d<31&&e.hit<.55){
         attack(e,level,d,eyes,dir)
         e.burst=(e.burst+1)%2
         e.cooldown=e.burst?.168:level.cadence*rand(.85,1.42)
       }
     }
-    e.actor.update(dt,e)
+    const landed=e.actor.update(dt,e)
+    if(landed&&d<13&&e.speed>.28){
+      const pan=clamp(-dir.x*cos(p.yaw)+dir.z*sin(p.yaw),-1,1)
+      audio.fx(e.speed>2?'sprint':'step',pan,.55*(1-d/13)*(visible?1:.3)*(1-e.crouch*.62))
+    }
+  }
+  const remaining=()=>enemies.filter(e=>e.deployed&&e.group===stage&&!e.dead)
+  const closest=list=>list.reduce((a,b)=>!a||dist(b.at)<dist(a.at)?b:a,null)
+  function chart(){
+    const destination=stage>=APPROACH?exit:closest(remaining())?.at??exit
+    drawChart(map.solids,nav,p,stage,destination)
   }
   function tick(dt,locked){
     p.time+=dt;stageTime+=dt
     player(dt,controls.read(dt))
     for(const e of enemies){
-      if(!e.deployed&&e.group===4&&stage===4&&stageTime>=spawns[e.i][2]){
-        e.actor.root.visible=e.deployed=true
+      if(!e.deployed&&e.group===DEFENSE&&stage===DEFENSE&&stageTime>=spawns[e.i].delay){
+        e.deployed=true
+        e.actor.update(0,e)
       }
       if(e.deployed)brain(e,dt)
     }
-    let left=enemies.filter(e=>e.deployed&&e.group===stage&&!e.dead)
-    while(!left.length&&stage<3){
+    let left=remaining()
+    while(!left.length&&stage<APPROACH){
       stage++;stageTime=0
       audio.fx('objective')
-      if(stage!==3){
+      if(stage!==APPROACH){
         p.reserve+=30
-        ui.feedback('區域已清空　／　彈藥 +30',2.4)
-        const at=stage===1?V(3.61,.87,2.81):V(8.05,.89,-18.71)
-        fx.blast(at);audio.fx('blast',.35,.84)
-        p.rattle=.84
+        ui.feedback('街區已清空　／　已儲存進度　／　彈藥 +30',2.4)
+        if(stage===1){
+          fx.blast(V(3.61,.87,2.81));audio.fx('blast',.35,.84)
+          p.rattle=.84
+        }
       }else ui.feedback('街區安全　／　前往撤離點',3.1)
-      left=enemies.filter(e=>e.deployed&&e.group===stage&&!e.dead)
+      saveCheckpoint()
+      left=remaining()
     }
     const range=dist(exit)
-    if(stage===3&&range<2.65&&p.hp>0){
-      stage=4;stageTime=0
+    if(stage===APPROACH&&range<2.65&&p.hp>0){
+      stage=DEFENSE;stageTime=0
       p.hp=100;p.pain=0;p.reserve+=60
-      checkpoint={time:p.time,kills:p.kills,shots:p.shots,hits:p.hits,reserve:p.reserve}
+      saveCheckpoint()
       audio.fx('objective')
       ui.feedback('撤離訊號已發出　／　檢查點已儲存',3.1)
     }
     let target=null
-    const nearest=left.sort((a,b)=>dist(a.at)-dist(b.at))[0]
-    if(stage===4){
+    const nearest=closest(left)
+    if(stage===DEFENSE){
       p.outside=range>9
       if(p.outside)stageTime-=dt
       p.countdown=Math.max(0,Math.ceil(21-stageTime))
@@ -314,12 +357,17 @@ export async function createGame(canvas,audio,settings,touch,finish,isPlaying,pa
       if(stageTime>=5&&stageTime-dt<5&&!p.outside){
         fx.blast(V(-10.7,1,-30));audio.fx('blast',.72);p.rattle=.76
       }
-    }else if(stage===3)target=exit
-    else if(nearest&&(left.length===1||!nearest.active||stageTime>22))target=nearest.at
-    flare(p.time,stage>=3)
+    }else if(stage===APPROACH)target=exit
+    else if(nearest&&(left.length===1||!nearest.active||nearest.blind>.7||stageTime>22))target=nearest.at
+    if(target&&stage!==DEFENSE&&dist(target)>4){
+      const goal=nav.move({x:target.x,z:target.z},0,0,.365)
+      const point=nav.guide(p.at,goal)
+      if(point&&dist(point)>.35&&hypot(point.x-goal.x,point.z-goal.z)>.5)target={...point,bend:true}
+    }
+    flare(p.time,stage>=APPROACH)
     ui.update(dt,p,camera,stage,p.kills,squads.length,target,locked)
     draw(dt,{...p,move:settings.shake?p.move:0})
-    if(p.hp<=0||stage===4&&!p.outside&&p.countdown===0)finish(p.hp>0,p,!!checkpoint)
+    if(p.hp<=0||stage===DEFENSE&&!p.outside&&p.countdown===0)finish(p.hp>0,p,checkpoint?.stage)
   }
-  return {resize,clearInput:controls.clear,reset,tick}
+  return {chart,resize,clearInput:controls.clear,reset,tick}
 }

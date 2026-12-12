@@ -7,8 +7,8 @@
 <title>ASHFALL ｜ 灰燼行動</title>
 <link rel="icon" href="/showcase/ashfall/badge.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="/showcase/ashfall/art/cover.webp">
-  <script type="module" crossorigin src="/showcase/ashfall/assets/index-BauUjd2T.js"></script>
-  <link rel="stylesheet" crossorigin href="/showcase/ashfall/assets/index-gq8NUida.css">
+  <script type="module" crossorigin src="/showcase/ashfall/assets/index-DBCQ7vWE.js"></script>
+  <link rel="stylesheet" crossorigin href="/showcase/ashfall/assets/index-S3FGDaXy.css">
 </head>
 <body data-state="menu">
 <svg class="library" xmlns="http://www.w3.org/2000/svg">
@@ -50,7 +50,7 @@
 <div id="panels" hidden>
   <section id="loading" hidden><b class="tag">SAINT-MAURE &nbsp; // &nbsp; 01</b><h2>進入戰區</h2><p id="progress">正在載入舊城區…</p><div class="loadline"></div><button id="retry" class="action" hidden>重新載入</button></section>
   <section id="controls" hidden><b class="tag">CONTROLS</b><h2>操作說明</h2><div class="rows" id="bindings"></div>
-    <p>清除街區守軍，在教堂門前守住撤離區 21 秒。脫離火線後，生命值會逐漸恢復。</p>
+    <p>循菱形標記穿越六個街區，最後在教堂守住撤離區 21 秒。每清空一區就會儲存檢查點。</p>
     <button class="action primary" data-back><svg><use href="#back"/></svg>返回</button>
   </section>
   <section id="settings" hidden><b class="tag">SETTINGS</b><h2>遊戲設定</h2>
@@ -62,11 +62,13 @@
       <label>動態晃動<input type="checkbox" id="shake"></label>
     </div><button class="action primary" data-back><svg><use href="#back"/></svg>返回</button>
   </section>
-  <section id="paused" hidden><b class="tag">ASHFALL &nbsp; // &nbsp; PAUSED</b><h2>任務暫停</h2>
+  <section id="paused" hidden><div><b class="tag">ASHFALL &nbsp; // &nbsp; PAUSED</b><h2>任務暫停</h2>
     <nav><button id="resume" class="action primary"><svg><use href="#play"/></svg>繼續任務</button>
     <button class="action" data-show="controls"><svg><use href="#keys"/></svg>操作說明</button>
     <button class="action" data-show="settings"><svg><use href="#gear"/></svg>遊戲設定</button>
-    <button class="action" data-menu><svg><use href="#back"/></svg>回主選單</button></nav>
+    <button class="action" data-menu><svg><use href="#back"/></svg>回主選單</button></nav></div>
+    <figure><canvas id="chart" width="1160" height="810" aria-label="聖莫爾街區與目前路線"></canvas>
+    <figcaption><span>▲ 你的位置</span><strong id="chartGoal"></strong></figcaption></figure>
   </section>
   <section id="result" hidden><b class="tag">AFTER ACTION &nbsp; // &nbsp; SAINT-MAURE</b><h2 id="outcome"></h2><p id="summary"></p>
     <div id="stats"></div>

@@ -110,3 +110,64 @@ test('a smaller target touching cover stays in place as a larger agent approache
   near(from.x,.86)
   assert.deepEqual(nav.chase(from,target,.36),{x:0,z:0})
 })
+
+const boundary = [
+  box(0,-50,130,1), box(0,50,130,1), box(-65,0,1,100), box(65,0,1,100)
+]
+
+test('guide returns the exact unobstructed target, or null for blocked and disconnected goals', () => {
+  const nav = navigation([...boundary, box(0,0,1,100)])
+  const from = Object.freeze({x:61,z:43})
+  const to = Object.freeze({x:60.31,z:-44.62})
+  assert.deepEqual(nav.guide(from,to),to)
+  assert.equal(nav.guide(from,{x:0,z:44}),null)
+  assert.equal(nav.guide(from,{x:-61,z:-44}),null)
+})
+
+test('waypoints lead around obstacles in all four extended corners', () => {
+  const corners = [[-1,-1],[1,1],[-1,1],[1,-1]]
+  const buildings = corners.map(([a,b]) => box(a*47,b*42,2,6,5,.38))
+  const nav = navigation([...boundary,...buildings])
+  nav.prepare(.365)
+  for (const [a,b] of corners) {
+    const p = { x:a*33, z:b*42 }, goal = { x:a*61, z:b*42 }
+    for (let i=0; i<8; i++) {
+      const next = nav.guide(p,goal)
+      assert.ok(next)
+      if (i===0) {
+        assert.notDeepEqual(next,goal)
+        assert.ok(Math.abs(next.x-p.x)>7, 'report the bend, not the adjacent cell')
+      }
+      nav.move(p,next.x-p.x,next.z-p.z,.365)
+      near(p.x,next.x)
+      near(p.z,next.z)
+      if (next.x===goal.x && next.z===goal.z) break
+    }
+    near(p.x,goal.x)
+    near(p.z,goal.z)
+  }
+})
+
+test('alternating destinations remain reachable across many agents and rotated obstacles', t => {
+  const obstacles = Array.from({length:400},(_,i) =>
+    box(((i%20)-9.5)*6.5,(Math.floor(i/20)-9.5)*5,2,1.75,1.8,i))
+  const nav = navigation([...boundary,...obstacles])
+  const agents = Array.from({length:32},(_,i)=>({
+    from:{ x:-58.5, z:(i%16-8)*5 },
+    to:{ x:58.5, z:((i*7)%16-8)*5 }
+  }))
+  const t0 = performance.now()
+  nav.prepare()
+  const t1 = performance.now()
+  for (let frame=0;frame<900;frame++) {
+    for (const {from,to} of agents) {
+      if (Math.hypot(from.x-to.x,from.z-to.z)<.2) continue
+      const d = nav.chase(from,to)
+      nav.move(from,d.x*.19,d.z*.19)
+    }
+  }
+  for (const {from,to} of agents) assert.ok(Math.hypot(from.x-to.x,from.z-to.z)<.2)
+  const t2 = performance.now()
+  // Report timings without coupling the test to machine load or a GPU.
+  t.diagnostic('Grid prep '+(t1-t0).toFixed(1)+' ms, 900 frames × 32 agents '+(t2-t1).toFixed(1)+' ms')
+})

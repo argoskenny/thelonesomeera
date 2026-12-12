@@ -1,10 +1,10 @@
+import {objectives,APPROACH,DEFENSE} from './mission.js'
 import {Vector3} from 'three'
 const $=id=>document.getElementById(id)
 const text=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s}
 const {min,max,round}=Math
 const directions=['N','NE','E','SE','S','SW','W','NW']
 const clip=(v,lo,hi)=>max(lo,min(hi,v))
-const names=['清除舊城街道的守軍','奪回廣場入口','肅清教堂廣場','抵達教堂撤離點','守住教堂撤離區']
 export function hud(touch) {
   const compass=$('compass').firstElementChild
   compass.replaceChildren()
@@ -27,9 +27,9 @@ export function hud(touch) {
       const content=angle%9===0?directions[angle/9]:angle%3===0?String(angle*5):''
       if(content!==mark.textContent)mark.textContent=content
     }
-    text('chapter','0'+(stage+1)+'  /  '+['舊城區','聖莫爾大道','鐘樓廣場','撤離訊號','最後防線'][stage])
-    text('objective',stage===4&&p.outside?'返回教堂撤離區':names[stage])
-    text('remaining',stage===4?(p.outside?'倒數暫停　':'撤離倒數　')+p.countdown+' 秒':stage===3?'已清空街區':'擊倒  '+kills+' / '+total)
+    text('chapter','0'+(stage+1)+'  /  '+objectives[stage].name)
+    text('objective',stage===DEFENSE&&p.outside?'返回教堂撤離區':objectives[stage].objective)
+    text('remaining',stage===DEFENSE?(p.outside?'倒數暫停　':'撤離倒數　')+p.countdown+' 秒':stage===APPROACH?'已清空街區':'擊倒  '+kills+' / '+total)
     text('clip',String(p.ammo).padStart(2,'0'))
     text('reserve',String(p.reserve))
     $('mag').style.clipPath='inset(0 '+(100-p.ammo/30*100)+'% 0 0)'
@@ -46,17 +46,17 @@ export function hud(touch) {
     $('hit').style.opacity=clip(hitLife*12,0,1)
     $('hit').style.color=kill?'#ff6735':'white'
     $('feed').style.opacity=clip(feedLife*3,0,1)
-    text('tip',stage===4&&p.turnAround?'後方有敵軍，轉身面向廣場':p.reload?'換彈中':p.ammo<=6&&p.reserve?(touch?'點按換彈':'[ R ]　換彈'):!locked&&!touch&&p.time>2?'點擊畫面鎖定視角　／　方向鍵轉向':p.time<5?(touch?'左側移動　右側滑動瞄準':'W A S D　移動　　 滑鼠左鍵　射擊　　 右鍵　瞄準'):'')
+    text('tip',stage===DEFENSE&&p.turnAround?'後方有敵軍，轉身面向廣場':p.reload?'換彈中':p.ammo<=6&&p.reserve?(touch?'點按換彈':'[ R ]　換彈'):!locked&&!touch&&p.time>2?'點擊畫面鎖定視角　／　方向鍵轉向':p.time<5?(touch?'左側移動　右側滑動瞄準':'W A S D　移動　　 滑鼠左鍵　射擊　　 右鍵　瞄準'):'')
     const m=$('marker')
     m.hidden=!target
     if(target){
-      const spot=new Vector3(target.x,stage===3?1.1:2.42,target.z)
-      const distance=spot.distanceTo(camera.position)
+      const spot=new Vector3(target.x,target.bend?1.05:stage===APPROACH?1.1:2.42,target.z)
+      const distance=Math.hypot(target.x-camera.position.x,target.z-camera.position.z)
       const ndc=spot.project(camera)
       const behind=ndc.z>1
       m.style.left=(behind?(ndc.x>0?6:94):clip(ndc.x*50+50,6,94))+'%'
       m.style.top=(behind?48:clip(50-ndc.y*50,14,79))+'%'
-      m.lastElementChild.textContent=round(distance)+' M'
+      m.lastElementChild.textContent=(target.bend?'途經  ':'')+max(1,round(distance))+' M'
     }
   }
   return {update,hit,feedback,reset(){feedLife=hitLife=0}}
