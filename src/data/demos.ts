@@ -10,7 +10,7 @@ export type Demo = {
 
 export const demos: Demo[] = [
   {
-    title: "Hell Rider 3｜台灣交通地獄",
+    title: "Hell Rider 3",
     description:
       "三代由 Astra 6.3 製作。從早餐店騎到雨後夜市，盯緊霓虹倒影裡的煞車燈。只有三顆心，你能躲過突然開啟的車門和巷口衝出的機車嗎？",
     image: "/showcase/hell-rider-3/art/cover.webp",
