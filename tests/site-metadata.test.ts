@@ -48,7 +48,7 @@ test("every app page declares its own canonical path", () => {
   }
 });
 
-test("sitemap lists canonical pages, Hell Rider 2 and standalone articles", () => {
+test("sitemap lists canonical pages, the Hell Rider series and standalone articles", () => {
   const entries = sitemap();
   const urls = entries.map((entry) => entry.url);
   const canonicalRoutes = [
@@ -57,6 +57,7 @@ test("sitemap lists canonical pages, Hell Rider 2 and standalone articles", () =
     "/blog",
     "/about",
     "/demo/ai-hub",
+    "/showcase/hell-rider-3/index.html",
     "/showcase/hell-rider-2/index.html",
     "/showcase/hell-rider-taipei/index.html",
   ];

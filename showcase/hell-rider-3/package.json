@@ -1,0 +1,21 @@
+{
+  "name": "hell-rider-3",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4184 --strictPort",
+    "build": "vite build --base ./",
+    "preview": "vite preview --host 127.0.0.1 --port 4185 --strictPort",
+    "test": "node --test test/*.test.js",
+    "test:browser": "node scripts/playtest.mjs",
+    "offline": "node scripts/offline.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "1.61.1",
+    "vite": "6.4.3"
+  }
+}

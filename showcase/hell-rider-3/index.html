@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d0e">
+  <title>Hell Rider 3｜台灣交通地獄</title>
+  <meta name="description" content="騎著機車穿過台灣街頭，閃過突開的車門、衝出巷口的來車與夜市人潮。三顆心，活著抵達終點。">
+  <link rel="canonical" href="https://thelonesomeera.com/showcase/hell-rider-3/index.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:site_name" content="The Lonesome Era" />
+  <meta property="og:title" content="Hell Rider 3｜台灣交通地獄" />
+  <meta property="og:description" content="三代由 Astra 6.3 製作。騎車穿過台灣街頭、夜市與尖峰車陣，用三顆心挑戰六條生存路線。" />
+  <meta property="og:url" content="https://thelonesomeera.com/showcase/hell-rider-3/index.html" />
+  <meta property="og:image" content="https://thelonesomeera.com/showcase/hell-rider-3/art/hell-rider-3-share.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="穿橘色外套的機車騎士穿梭在台灣的雨夜車陣中" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Hell Rider 3｜台灣交通地獄" />
+  <meta name="twitter:description" content="三代由 Astra 6.3 製作。三顆心、六條路線，活著騎到終點。" />
+  <meta name="twitter:image" content="https://thelonesomeera.com/showcase/hell-rider-3/art/hell-rider-3-share.jpg" />
+  <link rel="icon" href="./helmet.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body data-screen="home">
+  <div id="cabinet">
+    <header class="topbar">
+      <button class="brand" data-action="home" aria-label="Hell Rider 3 主選單"><i class="stripes"></i>HELL RIDER <b>3</b></button>
+      <div class="system-tools">
+        <button class="tool" data-action="sound" title="切換聲音" aria-label="切換聲音"><span data-icon="sound"></span></button>
+        <button class="tool" data-action="settings" title="遊戲設定" aria-label="遊戲設定"><span data-icon="settings"></span></button>
+        <button class="tool full" data-action="fullscreen" title="全螢幕" aria-label="全螢幕"><span data-icon="expand"></span></button>
+      </div>
+    </header>
+    <main>
+      <section id="stage">
+        <div id="cover"></div>
+        <canvas id="world" aria-label="第三人稱台灣街道騎乘畫面" hidden></canvas>
+        <div class="lens"></div>
+        <div id="loadStatus" role="status" hidden><i class="stripes"></i> 載入街景中…</div>
+        <section id="home" aria-labelledby="gameTitle">
+          <div class="hero-copy">
+            <div class="kicker"><i class="stripes"></i> 台灣交通地獄</div>
+            <h1 id="gameTitle" aria-label="Hell Rider 3">
+              <svg id="wordmark" viewBox="0 0 608 224" aria-hidden="true">
+                <defs>
+                  <mask id="wear"><rect width="100%" height="100%" fill="white"/><image id="grit" width="608" height="224" preserveAspectRatio="none"/></mask>
+                </defs>
+                <g mask="url(#wear)">
+                  <g transform="translate(54 6) skewX(-13)" fill="#f6f2e9" fill-rule="evenodd">
+                    <path d="M0 0h34v37h40V0h34v98H74V61H34v37H0z M117 0h100v23h-66v15h57v21h-57v16h66v23H117z M226 0h34v73h59v25h-93z M328 0h34v73h60v25h-94z" />
+                    <path transform="translate(0 106)" d="M0 0h83l14 14v40L80 66l21 35H65L46 69H32v32H0z M32 23v23h29l4-4V27l-4-4z M106 0h32v101h-32z M147 0h80l19 18v65l-19 18h-80zM179 23v55h28l7-6V29l-7-6z M255 0h82v23h-50v16h43v22h-43v17h50v23h-82z M346 0h79l15 14v40l-17 12 21 35h-36l-19-32h-11v32h-32z M378 23v23h26l4-4V27l-4-4z" />
+                    <path fill="#ff5617" d="M432 0h121l-1 67-28 32 21 22-1 57-26 29h-67v-45h37l6-7v-27l-5-6h-39V83h37l12-14V45h-67z"/>
+                  </g>
+                </g>
+              </svg>
+            </h1>
+            <nav class="hero-actions" aria-label="主選單">
+              <button class="primary" data-action="routes"><span data-icon="play"></span>開始遊戲<span class="chevrons"></span></button>
+              <button class="plain" data-action="help"><span data-icon="gamepad"></span>操作說明</button>
+            </nav>
+          </div>
+          <footer>
+            <div class="keys"><kbd>A</kbd><kbd>D</kbd> 轉向 <i></i><kbd>W</kbd><kbd>S</kbd> 加減速 <i></i><kbd>SPACE</kbd> 喇叭 <i></i><kbd>ESC</kbd> 暫停</div>
+            <div class="location"><span data-icon="pin"></span> 台灣交通地獄・三代 ｜ Astra 6.3 製作</div>
+          </footer>
+        </section>
+        <section id="hud" hidden aria-label="騎乘儀表">
+            <div class="hudtop">
+              <div class="hud-place"><small id="hudRoute"></small><strong id="hudName"></strong></div>
+              <div class="hud-hearts" aria-label="剩餘生命" id="hearts"></div>
+              <button class="hud-button" data-action="pause" title="暫停（Esc）" aria-label="暫停">
+                <span data-icon="pause"></span>
+              </button>
+            </div>
+            <div class="hud-bottom">
+              <div class="speed"><strong id="kmh">0</strong><small>KM/H</small></div>
+              <div class="odometer">
+                <div><span id="meters"></span><small id="remaining"></small></div>
+                <div id="routeTimer" role="timer" aria-label="剩餘時間" hidden><small>剩餘時間</small><strong id="remainingTime"></strong></div>
+                <div class="progress"><i id="distanceBar"></i></div>
+              </div>
+            </div>
+            <aside id="ticketHud" aria-label="逆向罰單">
+              <span>罰單 <b id="ticketCount">0 / 5</b></span>
+              <div id="wrongWayMeter" hidden><label for="wrongWayBar">逆向計時</label>
+                <progress id="wrongWayBar" max="2.5" value="0"></progress>
+              </div>
+              <div id="ticketStack" aria-hidden="true"></div>
+              <strong id="ticketAlert" role="status"></strong>
+            </aside>
+            <div id="countdown"></div>
+            <div id="touch" aria-label="觸控駕駛">
+              <div>
+                <button data-drive="left" aria-label="向左"><span data-icon="left"></span></button
+                ><button data-drive="right" aria-label="向右"><span data-icon="right"></span></button>
+              </div>
+              <div><button data-drive="brake">減速</button><button data-drive="gas">加速</button></div>
+            </div>
+          </section>
+          <div id="flash"></div>
+        </section>
+        <section id="routes" class="routes" aria-labelledby="routeTitle" hidden>
+          <div class="section-heading">
+            <div>
+              <button class="route-back tool" data-action="home"><span data-icon="left"></span>首頁</button>
+              <h2 id="routeTitle">關卡選擇</h2>
+              <small>STAGE SELECT</small>
+            </div>
+            <div class="unlock"><span id="unlockDots"></span><span id="unlockText"></span></div>
+          </div>
+          <nav id="routeGrid" aria-label="各關路線"></nav>
+        </section>
+
+    </main>
+    <dialog id="dialog"><div id="dialogInner"></div></dialog>
+    <div id="toast" role="status" hidden></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

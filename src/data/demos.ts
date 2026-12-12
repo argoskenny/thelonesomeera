@@ -10,6 +10,15 @@ export type Demo = {
 
 export const demos: Demo[] = [
   {
+    title: "Hell Rider 3｜台灣交通地獄",
+    description:
+      "三代由 Astra 6.3 製作。從早餐店騎到雨後夜市，盯緊霓虹倒影裡的煞車燈。只有三顆心，你能躲過突然開啟的車門和巷口衝出的機車嗎？",
+    image: "/showcase/hell-rider-3/art/cover.webp",
+    href: "/showcase/hell-rider-3/index.html",
+    tags: ["Three.js", "寫實街景", "機車生存"],
+    imagePosition: "center 55%",
+  },
+  {
     title: "Hell Rider 2",
     description:
       "騎著速克達從巷口早餐店出發，穿過台灣街頭的尖峰車陣。閃避突發路況、撿取急救包，闖過五關就能挑戰限時的「交通地獄」。",

@@ -147,6 +147,7 @@ async function waitUntilReady() {
 }
 
 const checks = [
+  ["/showcase/hell-rider-3/index.html", "Hell Rider 3"],
   ["/showcase/hell-rider-2/index.html", "Hell Rider 2"],
   ["/showcase/hell-rider-taipei/index.html", "Hell Rider Taipei"],
   ["/showcase/hellrider/index.html", "Hell Rider"],
@@ -159,6 +160,8 @@ const checks = [
   ["/showcase/suprise-demo/raohe/index.html", "GPT 6.2 Astra"],
   ["/", "The Lonesome Era"],
   ["/demo", "把想法做成"],
+  ["/demo", "三代由 Astra 6.3 製作"],
+  ["/demo", "/showcase/hell-rider-3/index.html"],
   ["/blog", "寫給未來的自己"],
   ["/about", "做能被使用的東西"],
   ["/demo/ai-hub", "AI Hub"],
