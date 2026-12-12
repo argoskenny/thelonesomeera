@@ -65,14 +65,20 @@ async function textures(){
   return assets
 }
 function backdrop(scene,map){
-  map.wrapS=T.MirroredRepeatWrapping
-  const g=new T.SphereGeometry(99,64,32)
-  const uv=g.attributes.uv
-  for(let i=0;i<uv.count;i++){
-    uv.setXY(i,uv.getX(i)*2+.47,Math.max(.001,Math.min(.998,(uv.getY(i)-.5)*1.62+.074)))
+  // Project one continuous disk onto the upper hemisphere. The duplicated
+  // meridian and all vertices at the zenith now sample identical texels.
+  map.wrapS=map.wrapT=T.ClampToEdgeWrapping
+  const g=new T.SphereGeometry(99,128,64)
+  const {position,uv}=g.attributes
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i)
+    const horizontal=Math.hypot(x,z)
+    const radius=Math.atan2(horizontal,Math.max(0,y))*2/PI
+    const scale=horizontal>1e-6?radius/horizontal:0
+    const north=-z*scale
+    uv.setXY(i,.472+.46*x*scale,.604-.456*north-.074*north*north)
   }
   const dome=new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.BackSide,fog:false,toneMapped:false}))
-  dome.rotation.y=-PI/2
   scene.add(dome)
   return dome
 }
