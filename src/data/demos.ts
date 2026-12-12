@@ -43,8 +43,8 @@ export const demos: Demo[] = [
   },
   {
     title: "ELSEWHERE 場景選集",
-    description: "自由漫遊 19 個 3D 場景。飛越暮鐘之城的藍金圓頂，沿高架石橋走進雲影，也能到夜渡光橋看河岸燈火。",
-    image: "/showcase/suprise-demo/assets/vesper/preview.webp",
+    description: "自由漫遊 20 個 3D 場景。沿著碧潮浮城的懸崖步道看飛艇靠港，飛越暮鐘之城的藍金圓頂，再到夜渡光橋看河岸燈火。",
+    image: "/showcase/suprise-demo/assets/azure/preview.webp",
     href: "/showcase/suprise-demo/index.html",
     tags: ["Three.js", "3D 漫遊", "Suprise Demo"],
   },

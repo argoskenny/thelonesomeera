@@ -14,7 +14,7 @@ const nextConfig = {
   async rewrites() {
     return [
       { source: "/showcase/suprise-demo", destination: "/showcase/suprise-demo/index.html" },
-      { source: "/showcase/suprise-demo/:scene(afterlight|night-market|vertigo|ignition|aerie|summertide|aurelia|neo-taipei|kowloon|raohe|kurobe|shirasagi|tsukikage|hanami|hallstatt|ginzan|riverbend|moonbridge|vesper)", destination: "/showcase/suprise-demo/:scene/index.html" },
+      { source: "/showcase/suprise-demo/:scene(afterlight|night-market|vertigo|ignition|aerie|summertide|aurelia|neo-taipei|kowloon|raohe|kurobe|shirasagi|tsukikage|hanami|hallstatt|ginzan|riverbend|moonbridge|vesper|windport)", destination: "/showcase/suprise-demo/:scene/index.html" },
       { source: "/showcase/easylog", destination: "/showcase/easylog/index.html" },
       { source: "/showcase/easylog/", destination: "/showcase/easylog/index.html" },
       {

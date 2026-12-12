@@ -12,6 +12,7 @@ npm run dev
 ## Pages
 
 - `/` — ELSEWHERE, the scene-selection homepage.
+- `/windport/` — 碧潮浮城 AZURE. Eight viewpoints over the river valley, a floating ship, a cliffside citadel and a walkable garden terrace. Use F to land or resume flight.
 - `/vesper/` — 暮鐘之城 VESPER, a walled city of ribbed cupolas, cut-stone arcades and cathedral spires. Start in flight or choose a landing on the viaduct or the church square. Six viewpoints include a reverse view of the valley and the northern clock tower.
 - `/afterlight/` — 餘光美術館 AFTERLIGHT, the coastal pavilion.
 - `/night-market/` — 夜市未眠 NIGHTFALL, the Taiwan-inspired night market without people.
