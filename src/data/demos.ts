@@ -10,6 +10,14 @@ export type Demo = {
 
 export const demos: Demo[] = [
   {
+    title: "ASHFALL｜灰燼行動",
+    description:
+      "穿過戰火摧毀的法國小鎮，借助車骸和斷牆掩護，推進至鐘樓廣場。撤離訊號升起後，轉身守住教堂前的最後 21 秒。",
+    image: "/showcase/ashfall/art/cover.webp",
+    href: "/showcase/ashfall/index.html",
+    tags: ["Three.js", "第一人稱射擊", "單人戰役"],
+  },
+  {
     title: "Hell Rider 3",
     description:
       "三代由 Astra 6.3 製作。從早餐店騎到雨後夜市，盯緊霓虹倒影裡的煞車燈。只有三顆心，你能躲過突然開啟的車門和巷口衝出的機車嗎？",

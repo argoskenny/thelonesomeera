@@ -25,6 +25,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
+            showcase/ashfall/package-lock.json
             showcase/hell-rider-3/package-lock.json
             showcase/hell-rider-2/package-lock.json
             showcase/hell-rider-taipei/package-lock.json

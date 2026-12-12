@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const projects = [
+  "ashfall",
   "hell-rider-3",
   "hell-rider-2",
   "hell-rider-taipei",

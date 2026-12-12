@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#101112">
+<title>ASHFALL ｜ 灰燼行動</title>
+<link rel="icon" href="/showcase/ashfall/badge.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="/showcase/ashfall/art/cover.webp">
+  <script type="module" crossorigin src="/showcase/ashfall/assets/index-DG7gPyey.js"></script>
+  <link rel="stylesheet" crossorigin href="/showcase/ashfall/assets/index-gq8NUida.css">
+</head>
+<body data-state="menu">
+<svg class="library" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="play" viewBox="0 0 24 24"><path d="M3 3l8 9-8 9h5l8-9-8-9zm9 0 8 9-8 9h4l8-9-8-9z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="keys" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="1"/><path d="M4 9h1m2.5 0h1m2.5 0h1m2.5 0h1m2.5 0h1M4 12h1m2.5 0h1m2.5 0h1m2.5 0h1m2.5 0h1M7 15.5h10"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="m10 2-.6 2.3-2.2.97-2.26-.96L2.8 8l1.96 1.65v4.7L2.8 16l2.14 3.69 2.26-.96 2.2.97L10 22h4l.6-2.3 2.2-.97 2.26.96L21.2 16l-1.96-1.65v-4.7L21.2 8l-2.14-3.69-2.26.96-2.2-.97L14 2Z"/><circle cx="12" cy="12" r="3.7"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z" fill="currentColor" stroke="none"/><path d="M15 8.3a5 5 0 0 1 0 7.4M18 5a9 9 0 0 1 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z" fill="currentColor" stroke="none"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="collapse" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/></symbol>
+<symbol id="enter" viewBox="0 0 24 24"><path d="M21 5v10H3m6-6-6 6 6 6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M22 12H3m8-8-8 8 8 8"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 4v16m8-16v16" stroke-width="4"/></symbol>
+<symbol id="scope" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 0v7m0 10v7M0 12h7m10 0h7"/></symbol>
+</defs></svg>
+<canvas id="world" tabindex="-1"></canvas>
+<div id="cover"></div>
+<div id="shade"></div>
+<canvas id="dust"></canvas>
+<div id="tools">
+  <button id="audio" title="靜音" aria-label="靜音"><svg><use href="#volume"/></svg></button>
+  <button id="fullscreen" title="全螢幕" aria-label="全螢幕"><svg><use href="#expand"/></svg></button>
+</div>
+<main id="home">
+  <div class="logo">
+    <div class="eyebrow"><img src="/showcase/ashfall/badge.svg" alt="">灰燼行動<span></span></div>
+    <h1 aria-label="ASHFALL"><canvas id="wordmark" width="1650" height="436">ASHFALL</canvas></h1>
+  </div>
+  <nav>
+    <button class="action primary" id="begin"><svg><use href="#play"/></svg>開始任務<span class="enter"><svg><use href="#enter"/></svg></span></button>
+    <button class="action" data-show="controls"><svg><use href="#keys"/></svg>操作說明<svg class="next"><use href="#next"/></svg></button>
+    <button class="action" data-show="settings"><svg><use href="#gear"/></svg>遊戲設定<svg class="next"><use href="#next"/></svg></button>
+  </nav>
+</main>
+<footer><svg><use href="#pin"/></svg>聖莫爾，法國<i></i><span>SAINT-MAURE</span><i></i><time>06:40</time></footer>
+<div id="panels" hidden>
+  <section id="loading" hidden><b class="tag">SAINT-MAURE &nbsp; // &nbsp; 01</b><h2>進入戰區</h2><p id="progress">正在載入舊城區…</p><div class="loadline"></div><button id="retry" class="action" hidden>重新載入</button></section>
+  <section id="controls" hidden><b class="tag">CONTROLS</b><h2>操作說明</h2><div class="rows" id="bindings"></div>
+    <p>清除街區守軍，在教堂門前守住撤離區 21 秒。脫離火線後，生命值會逐漸恢復。</p>
+    <button class="action primary" data-back><svg><use href="#back"/></svg>返回</button>
+  </section>
+  <section id="settings" hidden><b class="tag">SETTINGS</b><h2>遊戲設定</h2>
+    <div class="rows">
+      <label>任務難度<select id="difficulty"><option value="easy">新兵</option><option value="regular">正規</option><option value="hard">老兵</option></select></label>
+      <label>畫面品質<select id="quality"><option value="low">效能優先</option><option value="normal">標準</option><option value="high">高畫質</option></select></label>
+      <label>視角靈敏度<input type="range" id="sensitivity" min="10" max="100" step="1"><output></output></label>
+      <label>音量<input type="range" id="volumeLevel" min="0" max="100"><output></output></label>
+      <label>動態晃動<input type="checkbox" id="shake"></label>
+    </div><button class="action primary" data-back><svg><use href="#back"/></svg>返回</button>
+  </section>
+  <section id="paused" hidden><b class="tag">ASHFALL &nbsp; // &nbsp; PAUSED</b><h2>任務暫停</h2>
+    <nav><button id="resume" class="action primary"><svg><use href="#play"/></svg>繼續任務</button>
+    <button class="action" data-show="controls"><svg><use href="#keys"/></svg>操作說明</button>
+    <button class="action" data-show="settings"><svg><use href="#gear"/></svg>遊戲設定</button>
+    <button class="action" data-menu><svg><use href="#back"/></svg>回主選單</button></nav>
+  </section>
+  <section id="result" hidden><b class="tag">AFTER ACTION &nbsp; // &nbsp; SAINT-MAURE</b><h2 id="outcome"></h2><p id="summary"></p>
+    <div id="stats"></div>
+    <nav><button class="action primary" id="checkpoint" hidden><svg><use href="#play"/></svg>從檢查點繼續</button><button class="action primary" id="again"><svg><use href="#play"/></svg>重新挑戰</button>
+    <button class="action" data-menu><svg><use href="#back"/></svg>回主選單</button></nav>
+  </section>
+</div>
+<div id="hud" hidden>
+  <div id="vignette"></div><div id="injury"></div><div id="damage"></div>
+  <div id="mission"><b class="tag" id="chapter"></b><strong id="objective"></strong><span id="remaining"></span></div>
+  <div id="compass"><div></div></div>
+  <div id="marker"><div></div><b></b></div>
+  <div id="crosshair"><i></i><i></i><i></i><i></i></div><div id="hit"></div>
+  <div id="feed"></div><div id="tip"></div>
+  <div id="vitals"><strong>✚</strong><b id="health">100</b><div><i></i></div></div>
+  <div id="ammo"><span id="clip"></span><span id="reserve"></span><div id="mag"></div></div>
+  <div id="touch">
+    <button id="hold"><svg><use href="#pause"/></svg></button>
+    <div id="stick"><i></i></div><button id="reload">換彈</button><button id="focus"><svg><use href="#scope"/></svg></button>
+    <button id="shoot"><svg><use href="#scope"/></svg></button>
+    <button id="duck">蹲下</button>
+  </div>
+</div>
+</body>
+</html>

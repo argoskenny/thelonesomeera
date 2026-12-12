@@ -1,0 +1,22 @@
+{
+  "name": "ashfall",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --base=/showcase/ashfall/ --outDir ../../public/showcase/ashfall --emptyOutDir",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/barlow-condensed": "5.3.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1",
+    "sharp": "0.34.5",
+    "vite": "8.3.5"
+  }
+}
