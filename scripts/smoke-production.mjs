@@ -154,6 +154,7 @@ const checks = [
   ["/showcase/rongan-after-rain/", "雨後榕安"],
   ["/showcase/course-of-empire/", "The Course of Empire"],
   ["/showcase/suprise-demo/index.html", "ELSEWHERE"],
+  ["/showcase/suprise-demo/vesper/", "暮鐘之城"],
   ["/showcase/suprise-demo/moonbridge/", "夜渡光橋"],
   ["/showcase/suprise-demo/riverbend/", "橋下河灣"],
   ["/showcase/suprise-demo/ginzan/", "銀山雪湯"],

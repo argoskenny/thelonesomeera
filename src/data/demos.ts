@@ -43,8 +43,8 @@ export const demos: Demo[] = [
   },
   {
     title: "ELSEWHERE 場景選集",
-    description: "自由漫遊 18 個 3D 場景。沿著夜渡光橋看河岸燈火，也能走進白天的橋下河灣，沿自行車道望向山脊。",
-    image: "/showcase/suprise-demo/assets/moonbridge/preview.webp",
+    description: "自由漫遊 19 個 3D 場景。飛越暮鐘之城的藍金圓頂，沿高架石橋走進雲影，也能到夜渡光橋看河岸燈火。",
+    image: "/showcase/suprise-demo/assets/vesper/preview.webp",
     href: "/showcase/suprise-demo/index.html",
     tags: ["Three.js", "3D 漫遊", "Suprise Demo"],
   },

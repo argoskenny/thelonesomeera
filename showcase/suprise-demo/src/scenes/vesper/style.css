@@ -1,0 +1,44 @@
+@import '../hanami/style.css';
+
+:root { --glass:#101b2bb8; --paper:#fff7e6; --border:#ffe6b663; background:#172538 }
+.shade {
+  background:linear-gradient(180deg,#06132547,transparent 17% 72%,#080f1bb3),
+    radial-gradient(ellipse at center,transparent 53%,#0b16342b);
+}
+#intro { filter:drop-shadow(0 2px 6px #070e1e); color:var(--paper) }
+#intro p { display:flex; align-items:center; gap:15px; color:#ffe2a1; font:500 13px/1.5 Georgia,serif; letter-spacing:.52em }
+#intro p:before { content:""; height:1px; width:32px; background:currentColor }
+#intro h1 { font-weight:500; letter-spacing:.16em }
+#intro small { color:#e0dccf; opacity:.85 }
+.tools #locations, #toast { background:#142131ee }
+.tools #locations { max-height:calc(100dvh - 98px); overflow-y:auto; }
+.tools #locations button[aria-current=true]:after { background:#edce8b }
+.tools button:hover, .choices button:hover { background:#35465be8 }
+.choices button[aria-pressed=true], #explore { background:#f9e4b7; color:#152238 }
+#controls-hint { font-size:11px; line-height:1.65; text-shadow:0 1px 3px #071320 }
+#loading, #error { background:#101c2c; color:var(--paper) }
+.loader { border-color:#b8cae336; border-top-color:#f7d492 }
+#stage { background:#131d2a }
+#stage canvas { transition:opacity .23s ease-in }
+#stage.switching canvas { opacity:0 }
+@media(max-width:640px){
+  #intro p { font-size:11px }
+  #intro h1 { font-size:34px }
+  .bottom { gap:15px }
+  .shade {background:linear-gradient(180deg,#0c14235c,transparent 14% 58%,#080e1bc7)}
+  #intro small {display:none}
+  #controls-hint {font-size:10px}
+}
+@media(max-height:480px) {
+  #intro small,.walking #walk-instructions p {display:none}
+  #intro h1 {font-size:28px}
+  header {top:12px}
+  .bottom {bottom:14px; display:flex}
+  #joystick, #elevation {bottom:66px}
+}
+@media(max-width:480px) and (pointer:coarse) {
+  .walking #walk-instructions p {display:none}
+  .walking .bottom {right:12px}
+  .walking .choices button {padding:6px 7px}
+  .walking #explore {padding:9px 12px}
+}
