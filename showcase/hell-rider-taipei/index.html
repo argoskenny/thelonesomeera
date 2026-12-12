@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#172324" />
     <meta name="description" content="在台北信義街頭接單、騎車、送餐。三顆心，今天能平安跑完幾單？" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="preload" href="./art/xinyi-cover.webp" as="image" />
-    <title>Hell Rider Taipei ｜ 信義外送生存街機（測試版本）</title>
+    <link rel="preload" href="./real/xinyi-ii.webp" as="image" />
+    <title>Hell Rider Taipei II ｜ 地獄騎士・台北</title>
     <style>
       * {
         box-sizing: border-box;
@@ -38,8 +38,12 @@
         display: block;
       }
       #cover {
-        background: #203733 url('./art/xinyi-cover.webp') 65% 52% / cover no-repeat;
+        background: #203733 url('/art/xinyi-cover.webp') 65% 52% / cover no-repeat;
         pointer-events: none;
+      }
+      #app[data-edition="2"] #cover {
+        background-image: url('/real/xinyi-ii.webp');
+        background-position: 59% 44%;
       }
       #cover[hidden] {
         display: none;
@@ -57,7 +61,7 @@
     </style>
   </head>
   <body>
-    <main id="app">
+    <main id="app" data-edition="2">
       <canvas id="world" aria-label="信義區即時 3D 街景"></canvas>
       <div id="cover"></div>
       <div id="boot" role="status">正在準備信義區街景…</div>

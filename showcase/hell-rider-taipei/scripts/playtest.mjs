@@ -32,15 +32,35 @@ const simulate = (ticks, control) =>
 const press = (key) => p.keyboard.press(key);
 const report = { browser: browser.version(), viewport: [1440, 900], url, checks, errors };
 try {
-  await p.goto(url + '?qa=1&seed=817', { waitUntil: 'networkidle' });
+  await p.goto(url + '?qa=1&seed=817&map=arcade', { waitUntil: 'networkidle' });
   await p.waitForFunction(() => Boolean(window.riderQA));
+  const editionControl = p.locator('.hr-editions button[aria-pressed="true"]');
+  assert.equal((await snap()).edition, 2);
   await shot('title');
+  await clock(true);
+  await press('1');
+  assert.equal(await editionControl.getAttribute('data-edition'), '1');
+  await shot('title-classic');
+  await press('Enter');
+  const classicStart = await snap();
+  assert.equal(classicStart.mode, 'ride');
+  assert.equal(classicStart.edition, 1);
+  await press('Escape');
+  await p.getByRole('button', { name: '收班結算' }).click();
+  await p.getByRole('button', { name: '返回標題' }).click();
+  await p.locator('.hr-editions button[data-edition="2"]').click();
+  assert.equal(await editionControl.getAttribute('data-edition'), '2');
   await p.getByRole('button', { name: '操作指南', exact: true }).filter({ visible: true }).click();
   await press('Escape');
   await p.getByRole('button', { name: '開始值班' }).click();
   await p.waitForFunction(() => window.riderQA.snapshot().mode === 'ride');
   check('Title, keyboard guide and start');
-  await clock(true);
+  const photoStart = await snap();
+  assert.equal(photoStart.edition, 2);
+  for (const key of ['order', 'route', 'hearts', 'player', 'actors']) {
+    assert.deepEqual(photoStart[key], classicStart[key], key);
+  }
+  check('Switch editions from title and reproduce the same seeded shift');
   await shot('ride');
   report.renderer = await p.evaluate(() => {
     const gl = document.querySelector('#world').getContext('webgl2'),
@@ -294,7 +314,7 @@ async function runPortrait() {
   });
   const m = await mobile.newPage();
   m.on('pageerror', (e) => errors.push(e.message));
-  await m.goto(url + '?qa=1&seed=817');
+  await m.goto(url + '?qa=1&seed=817&map=arcade');
   await m.waitForFunction(() => Boolean(window.riderQA));
   await m.screenshot({ path: out + '/mobile-title.png' });
   await m.getByRole('button', { name: '開始值班' }).tap();

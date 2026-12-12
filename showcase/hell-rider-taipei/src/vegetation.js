@@ -124,7 +124,7 @@ const shrubs = [
   },
 ];
 
-export function addStreetPlanting(streaming, colliders, existingTrees, existingShrubs) {
+export function addStreetPlanting(streaming, colliders, existingTrees, existingShrubs, plants = null) {
   const rng = random(68031);
   const candidates = [];
   for (const road of roads) {
@@ -171,7 +171,8 @@ export function addStreetPlanting(streaming, colliders, existingTrees, existingS
       const yaw = rng() * 2 * Math.PI,
         cos = Math.cos(yaw),
         sin = Math.sin(yaw);
-      model.draw((u, y, v, w, h, d, color, angle = 0, pitch = 0) => {
+      if (plants) plants.street(x, z, yaw, model, scale, isTree);
+      else model.draw((u, y, v, w, h, d, color, angle = 0, pitch = 0) => {
         // Palm fronds and slim conifer tiers define the silhouette even when
         // their individual boxes fall below the normal prop-size threshold.
         const keepFoliage = isTree ? Math.max(w, d) >= 1 : w * d >= 0.8 || Math.abs(pitch) > 0.7;
@@ -201,5 +202,6 @@ export function addStreetPlanting(streaming, colliders, existingTrees, existingS
       count++;
     }
   }
+  plants?.finish(existingShrubs);
   return planted;
 }

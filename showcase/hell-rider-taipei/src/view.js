@@ -5,6 +5,11 @@ import { trafficBoomLimits } from './chase-camera.js';
 import { makePlayer, animatePlayer } from './vehicles.js';
 import { Solids } from './shift.js';
 import { createSurvey } from './survey.js';
+import { contactGradient } from './real/traffic-art.js';
+import * as photoRider from './real/rider.js';
+import { createFilm } from './real/film.js';
+import { createLight } from './real/light.js';
+import { updateRoad, disposeRoad } from './real/road.js';
 import * as classicWorld from './world.js';
 
 const daylight = new THREE.Color(0xe5cfb9),
@@ -140,7 +145,7 @@ function routeArrows(scene) {
     marks.instanceMatrix.needsUpdate = true;
   };
 }
-export function makeView(canvas, { world = classicWorld, buildScene = buildCity, makeSimulation } = {}) {
+export function makeView(canvas, { world = classicWorld, buildScene = buildCity, makeSimulation, realistic = false } = {}) {
   const { bounds } = world;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -148,11 +153,13 @@ export function makeView(canvas, { world = classicWorld, buildScene = buildCity,
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0xe5cfb9, 0.0029);
   const camera = new THREE.PerspectiveCamera(58, 1, 0.13, world === classicWorld ? 780 : 3600);
-  const hemi = new THREE.HemisphereLight(0xe2eef1, 0xa7b4a7, 1.57);
-  scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffdfbd, 2.25);
-  sun.position.set(-65, 85, -45);
-  scene.add(sun, sun.target);
+  const film = realistic ? createFilm() : null;
+  const light = realistic ? createLight(scene) : null;
+  const sun = light?.sun ?? new THREE.DirectionalLight(0xffdfbd, 2.25);
+  if (!realistic) {
+    sun.position.set(-65, 85, -45);
+    scene.add(new THREE.HemisphereLight(0xe2eef1, 0xa7b4a7, 1.57), sun, sun.target);
+  }
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   sun.castShadow = true;
@@ -166,23 +173,28 @@ export function makeView(canvas, { world = classicWorld, buildScene = buildCity,
   let shadowX = Infinity,
     shadowZ = Infinity,
     shadowOverview = false;
-  const sky = skyDome(scene);
-  const city = buildScene(scene),
+  const sky = light?.sky ?? skyDome(scene);
+  const city = buildScene(scene, { realistic }),
     solids = city.solids ?? new Solids(city.colliders);
   const survey = createSurvey(canvas, solids, world),
-    traffic = createTraffic(scene, 417, makeSimulation?.(world, solids));
-  const bike = makePlayer();
+    traffic = createTraffic(scene, 417, makeSimulation?.(world, solids), realistic);
+  const bike = realistic ? photoRider.makePlayer() : makePlayer();
+  const poseRider = realistic ? photoRider.animatePlayer : animatePlayer;
   bike.traverse((o) => {
     o.castShadow = false;
     o.receiveShadow = true;
   });
   scene.add(bike);
   const contactShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(1, 12),
-    new THREE.MeshBasicMaterial({ color: 0x382f39, transparent: true, opacity: 0.23, depthWrite: false }),
+    realistic ? new THREE.PlaneGeometry(2, 2) : new THREE.CircleGeometry(1, 12),
+    new THREE.MeshBasicMaterial({
+      color: realistic ? 0x100e18 : 0x382f39, transparent: true, opacity: realistic ? 0.55 : 0.23,
+      map: realistic ? contactGradient() : null, depthWrite: false,
+    }),
   );
   contactShadow.geometry.rotateX(-Math.PI / 2);
-  contactShadow.scale.set(0.69, 1, 1.36);
+  if (realistic) contactShadow.scale.set(0.52, 1, 1.16);
+  else contactShadow.scale.set(0.69, 1, 1.36);
   scene.add(contactShadow);
   const marker = targetSign();
   scene.add(marker.group);
@@ -199,14 +211,25 @@ export function makeView(canvas, { world = classicWorld, buildScene = buildCity,
     lastH = 0,
     lastQ = '',
     lastPortrait = false;
-  function draw(s, dt, instant = false) {
+  function renderFrom(eye, s, instant) {
+    sky.position.copy(eye.position);
+    if (realistic) updateRoad(city.roadSkin, {
+      renderer, scene, camera: eye, high: s.settings.quality === 'high',
+      survey: s.survey, time: s.shiftTime, instant,
+    });
+    if (film && s.settings.quality === 'high' && !s.survey) film.draw(renderer, scene, eye);
+    else renderer.render(scene, eye);
+  }
+  function draw(s, dt, instant = false, braking = false) {
     city.updateSignals?.(traffic.time);
     const p = s.player,
       w = canvas.clientWidth,
       h = canvas.clientHeight,
       portrait = w / h < 0.8;
     if (w !== lastW || h !== lastH || s.settings.quality !== lastQ) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, s.settings.quality === 'low' ? 0.85 : 1.5));
+      // Limit the multisampled colour and depth targets on large Retina displays.
+      const maxRatio = realistic ? Math.min(1.5, Math.sqrt(3200000 / (w * h))) : 1.5;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio, s.settings.quality === 'low' ? 0.85 : 1.5));
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -216,11 +239,14 @@ export function makeView(canvas, { world = classicWorld, buildScene = buildCity,
     }
     const time = s.shiftTime,
       ev = 0.5 - 0.5 * Math.cos(time / 85);
-    sky.material.uniforms.top.value.copy(zenithDay).lerp(zenithLate, ev);
-    sky.material.uniforms.rim.value.copy(horizonDay).lerp(horizonLate, ev);
-    scene.fog.color.copy(daylight).lerp(twilight, ev);
-    sun.intensity = lerp(2.25, 1.35, ev);
-    scene.fog.density = world === classicWorld ? 0.0029 : 0.00115;
+    if (light) light.update(ev);
+    else {
+      sky.material.uniforms.top.value.copy(zenithDay).lerp(zenithLate, ev);
+      sky.material.uniforms.rim.value.copy(horizonDay).lerp(horizonLate, ev);
+      scene.fog.color.copy(daylight).lerp(twilight, ev);
+      sun.intensity = lerp(2.25, 1.35, ev);
+      scene.fog.density = world === classicWorld ? 0.0029 : 0.00115;
+    }
     const high = s.settings.quality === 'high';
     if (high !== sun.castShadow) {
       sun.castShadow = high;
@@ -250,12 +276,13 @@ export function makeView(canvas, { world = classicWorld, buildScene = buildCity,
       });
       sun.shadow.camera.updateProjectionMatrix();
       sun.target.position.set(shadowX, 0, shadowZ);
-      sun.position.set(shadowX - 69 * scale, 94 * scale, shadowZ - 53 * scale);
+      if (realistic) sun.position.set(shadowX + 84 * scale, 76 * scale, shadowZ + 39 * scale);
+      else sun.position.set(shadowX - 69 * scale, 94 * scale, shadowZ - 53 * scale);
       renderer.shadowMap.needsUpdate = true;
     }
     bike.position.set(p.x, 0.02, p.z);
     bike.rotation.y = -p.heading;
-    animatePlayer(bike, { speed: p.speed, steer: p.steer, lean: p.lean, time });
+    poseRider(bike, { speed: p.speed, steer: p.steer, lean: p.lean, time, braking });
     bike.visible = !(s.hit > 0.12 && Math.floor(s.hit * 12) % 2 === 1);
     contactShadow.position.set(p.x, 0.085, p.z);
     contactShadow.rotation.y = -p.heading;
@@ -282,9 +309,8 @@ export function makeView(canvas, { world = classicWorld, buildScene = buildCity,
       const surveyDistance = camera.position.distanceTo(survey.focus);
       scene.fog.density = Math.min(0.00085, 0.55 / Math.max(1, surveyDistance));
       if (city.update(dt, time, survey.focus, { overview: true }) && high) renderer.shadowMap.needsUpdate = true;
-      sky.position.copy(camera.position);
       traffic.present(null, camera);
-      renderer.render(scene, camera);
+      renderFrom(camera, s, instant);
       return;
     }
     if (survey.active) {
@@ -301,9 +327,9 @@ export function makeView(canvas, { world = classicWorld, buildScene = buildCity,
     smoothSpeed = lerp(smoothSpeed, Math.abs(p.speed), ease(4));
     const fx = Math.sin(heading),
       fz = -Math.cos(heading),
-      boom = (portrait ? 7.4 : 5.75) + smoothSpeed * 0.073;
+      boom = (portrait ? 7.4 : realistic ? 5.1 : 5.75) + smoothSpeed * 0.073;
     let clear = boom;
-    const eye = portrait ? 3.75 : 3.25;
+    const eye = portrait ? 3.75 : realistic ? 2.64 : 3.25;
     const nearby = solids.heightAt ? [] : solids.around(p.x, p.z, boom + 1);
     for (let d = 0.55; d <= boom; d += 0.32) {
       const x = p.x - fx * d,
@@ -325,7 +351,7 @@ export function makeView(canvas, { world = classicWorld, buildScene = buildCity,
         break;
       }
     }
-    const trafficLimit = trafficBoomLimits(traffic.actors, p, fx, fz, boom, eye);
+    const trafficLimit = trafficBoomLimits(traffic.actors, p, fx, fz, boom, eye, traffic.geometryFor);
     clear = Math.min(clear, trafficLimit.clear);
     // Move ahead of an approaching roof, retreat smoothly once the vehicle clears,
     // and clamp immediately if a corner has already entered the camera sight line.
@@ -345,7 +371,8 @@ export function makeView(canvas, { world = classicWorld, buildScene = buildCity,
     // Calculate the boom from the current rider every frame so a lagging camera cannot cross a corner.
     camera.position.copy(camPos);
     const focusDistance = (5.2 + smoothSpeed * 0.12) * (1 - 0.65 * compression);
-    target.set(p.x + fx * focusDistance, 2.02 - 0.62 * compression, p.z + fz * focusDistance);
+    const aimHeight = realistic && !portrait ? 1.7 - 0.3 * compression : 2.02 - 0.62 * compression;
+    target.set(p.x + fx * focusDistance, aimHeight, p.z + fz * focusDistance);
     if (instant || lastPortrait !== portrait) look.copy(target);
     else look.lerp(target, ease(12));
     camera.lookAt(look);
@@ -355,10 +382,27 @@ export function makeView(canvas, { world = classicWorld, buildScene = buildCity,
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    sky.position.copy(camera.position);
     lastPortrait = portrait;
     traffic.present(p, camera);
-    renderer.render(scene, camera);
+    renderFrom(camera, s, instant);
   }
-  return { renderer, scene, camera, traffic, solids, survey, streaming: city.streaming, draw };
+  function dispose() {
+    survey.dispose();
+    film?.dispose();
+    if (realistic) disposeRoad(city.roadSkin);
+    const resources = new Set([scene.environment, sun.shadow]);
+    scene.traverse((object) => {
+      if (object.isInstancedMesh) resources.add(object);
+      if (object.geometry) resources.add(object.geometry);
+      if (!object.material) return;
+      resources.add(object.material);
+      if (object.material.map) resources.add(object.material.map);
+    });
+    for (const resource of resources) resource?.dispose();
+    // Both editions reuse this canvas and its context. Restore the depth mask
+    // before the next renderer clears its first shadow map.
+    renderer.resetState();
+    renderer.dispose();
+  }
+  return { renderer, scene, camera, traffic, solids, survey, streaming: city.streaming, updateCity: city.update, draw, renderFrom, dispose, realistic };
 }

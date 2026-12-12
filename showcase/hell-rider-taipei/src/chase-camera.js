@@ -31,7 +31,7 @@ function limitAt(actor, dx, dz, fx, fz, boom, eye, rightX, rightZ, roof) {
   if (enter > exit || exit < 0.18 || 0.78 + ((eye - 0.78) * enter) / boom > roof + 0.27) return boom;
   return Math.max(0.14, enter - 0.25);
 }
-export function trafficBoomLimits(actors, player, fx, fz, boom, eye) {
+export function trafficBoomLimits(actors, player, fx, fz, boom, eye, geometryFor = modelGeometry) {
   let clear = boom,
     approaching = boom,
     pivotRoof = 0;
@@ -44,7 +44,7 @@ export function trafficBoomLimits(actors, player, fx, fz, boom, eye) {
     const reach =
       boom + a.length * 0.5 + 2 + Math.abs(a.speed || 0) * lead + Math.abs(player.speed || 0) * lead;
     if (dx * dx + dz * dz > reach * reach) continue;
-    const g = modelGeometry(a.kind, a.variant);
+    const g = geometryFor(a.kind, a.variant);
     if (!g.boundingBox) g.computeBoundingBox();
     const roof = g.boundingBox.max.y + 0.16;
     const rx = Math.cos(a.heading),

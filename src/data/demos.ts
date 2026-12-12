@@ -141,9 +141,9 @@ export const demos: Demo[] = [
     imagePosition: "center",
   },
   {
-    title: "Hell Rider Taipei（測試版本）",
-    description: "騎進台北尖峰車陣，在永吉、永春與吳興接單送餐。市場口塞住時，自己決定等車流還是繞進巷子。",
-    image: "/showcase/hell-rider-taipei/art/xinyi-cover.webp",
+    title: "Hell Rider Taipei II",
+    description: "雨後的信義路映著店招和車燈。騎進尖峰車陣，從阿桂排骨飯送到台北 101。標題畫面可選二代寫實街景或一代經典方塊。",
+    image: "/showcase/hell-rider-taipei/real/xinyi-ii.webp",
     href: "/showcase/hell-rider-taipei/index.html",
     tags: ["Three.js", "開放世界", "外送模擬"],
   },

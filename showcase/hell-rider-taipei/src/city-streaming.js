@@ -23,9 +23,9 @@ function distanceSquared(cell, x, z) {
   return dx * dx + dz * dz;
 }
 
-export function createCityStreaming(group, geometry, atlas, drawLot) {
+export function createCityStreaming(group, geometry, atlas, drawLot, facades = null, streetMaterial = null) {
   const cells = new Map();
-  const boxMaterial = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const boxMaterial = streetMaterial ?? new THREE.MeshLambertMaterial({ color: 0xffffff });
   const panelMaterial = new THREE.MeshLambertMaterial({ map: atlas.texture, side: THREE.DoubleSide });
   const matrix = new THREE.Object3D(),
     colors = new Map();
@@ -79,9 +79,11 @@ export function createCityStreaming(group, geometry, atlas, drawLot) {
       cell.silhouettes.push(record);
   }
   function panel(record, backdrop = false) {
-    const tile = atlas.uv(record[6]);
+    const id = facades && !record[6]?.photo ? facades.idFor(record[6]) : record[6];
+    const tile = id?.photo ? facades.uv(id) : atlas.uv(id);
     if (!tile) return;
     record[6] = tile;
+    record[7] = !!id?.photo;
     const cell = collecting || cellAt(record[0], record[2]);
     cell.panels.push(record);
     if (!collecting && !backdrop && record[3] >= 2 && record[4] >= 1) cell.midPanels.push(record);
@@ -122,7 +124,7 @@ export function createCityStreaming(group, geometry, atlas, drawLot) {
     mesh.castShadow = mesh.receiveShadow = shadows;
     return mesh;
   }
-  function panelMesh(panels) {
+  function panelMesh(panels, material = panelMaterial) {
     const positions = new Float32Array(panels.length * 12);
     const normals = new Float32Array(positions.length);
     const uvs = new Float32Array(panels.length * 8);
@@ -150,7 +152,7 @@ export function createCityStreaming(group, geometry, atlas, drawLot) {
     g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     g.setIndex(new THREE.BufferAttribute(indices, 1));
     g.computeBoundingSphere();
-    const mesh = new THREE.Mesh(g, panelMaterial);
+    const mesh = new THREE.Mesh(g, material);
     mesh.receiveShadow = true;
     return mesh;
   }
@@ -208,7 +210,12 @@ export function createCityStreaming(group, geometry, atlas, drawLot) {
     }
     const meshes = [];
     if (batch.boxes.length) meshes.push(boxMesh(batch.boxes, full && cell.shadows));
-    if (batch.panels.length) meshes.push(panelMesh(batch.panels));
+    if (facades) {
+      const photo = [], labels = [];
+      for (const panel of batch.panels) (panel[7] ? photo : labels).push(panel);
+      if (photo.length) meshes.push(panelMesh(photo, facades.material));
+      if (labels.length) meshes.push(panelMesh(labels));
+    } else if (batch.panels.length) meshes.push(panelMesh(batch.panels));
     if (cell.detail) unload(cell);
     for (const mesh of meshes) {
       mesh.name = 'city-detail-' + cell.id;

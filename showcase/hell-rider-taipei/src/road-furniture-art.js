@@ -11,7 +11,7 @@ const concrete = 0xb6b4a2,
   green = 0x52825b;
 
 // Each section uses the same oriented local frame as its collision and lane reservation.
-function draw(s, streaming) {
+function draw(s, streaming, realistic) {
   const yaw = Math.atan2(-s.dx, -s.dz),
     half = s.length / 2;
   const box = (a, y, t, w, h, d, color, rx = 0, rz = 0) => {
@@ -66,6 +66,7 @@ function draw(s, streaming) {
     case 'planting':
       bandedCurb(0, 0, s.width, s.length);
       box(0, 0.32, 0, 1.19, 0.05, s.length - 0.28, 0x735c48);
+      if (realistic) break; // Planted from the same fixture positions in real/plants.js.
       for (let i = 0; i < medianShrubCount; i++) {
         const t = (i - 3) * 1.22,
           a = i % 2 === 0 ? -0.09 : 0.12;
@@ -160,11 +161,11 @@ function draw(s, streaming) {
       break;
   }
 }
-export function addRoadFurniture(streaming) {
+export function addRoadFurniture(streaming, realistic = false) {
   for (const s of roadFurniture) {
     // Refuge markings extend across both carriageways. Their entire footprint
     // participates in the same near-cell test as the adjacent street geometry.
     const width = s.type === 'refuge' ? roads[s.roadId].width : s.width;
-    streaming.addDetail(s.x, s.z, Math.hypot(s.length, width) / 2, () => draw(s, streaming));
+    streaming.addDetail(s.x, s.z, Math.hypot(s.length, width) / 2, () => draw(s, streaming, realistic));
   }
 }

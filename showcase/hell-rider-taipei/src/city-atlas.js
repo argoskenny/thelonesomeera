@@ -10,7 +10,7 @@ export function getSignSheet() {
 }
 export async function loadSignSheet() {
   const image = new Image();
-  image.src = new URL('./art/taiwan-voxel-signs.webp', document.baseURI).href;
+  image.src = globalThis.__hrtArt?.['art/taiwan-voxel-signs.webp'] ?? new URL('./art/taiwan-voxel-signs.webp', document.baseURI).href;
   await image.decode();
   signSheet = image;
 }

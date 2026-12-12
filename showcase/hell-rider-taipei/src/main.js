@@ -1,5 +1,7 @@
+import { DefaultLoadingManager } from 'three';
 import { loadSignSheet } from './city-atlas.js';
 import { Shift } from './shift.js';
+import { spawn } from './world.js';
 import { makeView } from './view.js';
 import { StreetAudio } from './audio.js';
 import { createUI } from './ui.js';
@@ -10,11 +12,19 @@ const root = document.getElementById('app'),
   cover = document.getElementById('cover');
 const boot = document.getElementById('boot'),
   query = new URLSearchParams(location.search);
+// The two editions have one rule set, record and settings. Older saves remain valid.
 const storageKey = 'hell-rider-taipei.v1';
+if (globalThis.__hrtArt) {
+  DefaultLoadingManager.setURLModifier((url) => {
+    const asset = new URL(url, document.baseURI).pathname.split('/').slice(-2).join('/');
+    return globalThis.__hrtArt[asset] ?? url;
+  });
+}
 function load() {
   try {
     const data = JSON.parse(localStorage.getItem(storageKey)) || {};
     return {
+      edition: data.edition === 1 ? 1 : 2,
       best: Number.isFinite(data.best) ? Math.max(0, data.best) : 0,
       settings: {
         sound: data.settings?.sound !== false,
@@ -30,14 +40,24 @@ function init() {
   const audio = new StreetAudio(),
     keys = new Set(),
     frameSamples = [];
-  const view = makeView(canvas);
+  const saved = load();
+  let edition = saved.edition ?? 2;
+  let braking = false;
+  function build(edition) {
+    const next = makeView(canvas, { realistic: edition === 2 });
+    DefaultLoadingManager.onLoad = () => {
+      next.renderer.shadowMap.needsUpdate = true;
+    };
+    return next;
+  }
+  let view = build(edition);
   function seed() {
     return query.has('seed')
       ? Number(query.get('seed')) >>> 0
       : crypto.getRandomValues(new Uint32Array(1))[0];
   }
   const state = new Shift({
-    ...load(),
+    ...saved,
     traffic: view.traffic,
     solids: view.solids,
     seed: seed(),
@@ -52,12 +72,27 @@ function init() {
     manualClock = false;
   function save() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ best: state.best, settings: state.settings }));
+      localStorage.setItem(storageKey, JSON.stringify({ edition, best: state.best, settings: state.settings }));
     } catch {}
+  }
+  function selectEdition(value) {
+    if (state.mode !== 'title') return;
+    edition = value;
+    root.dataset.edition = String(edition);
+    ui.setEdition(edition);
+    save();
+  }
+  function prepareEdition() {
+    if (view.realistic === (edition === 2)) return;
+    view.dispose();
+    view = build(edition);
+    state.traffic = view.traffic;
+    state.solids = view.solids;
   }
   function begin() {
     audio.unlock();
     keys.clear();
+    prepareEdition();
     state.start(seed());
     instant = true;
     accumulator = 0;
@@ -65,6 +100,7 @@ function init() {
     audio.event('accept');
   }
   const actions = {
+    selectEdition,
     start: begin,
     restart: begin,
     interact: () => state.interact(),
@@ -108,6 +144,8 @@ function init() {
     },
   };
   const ui = createUI(root, actions);
+  root.dataset.edition = String(edition);
+  ui.setEdition(edition);
   let previousPad = [];
   function controls() {
     let pad;
@@ -116,8 +154,12 @@ function init() {
     } catch {}
     const axis = pad?.axes[0] || 0,
       btn = (i) => pad?.buttons[i]?.value || 0;
-    const pressed = [btn(0), btn(2), btn(8), btn(9), btn(1), btn(4)];
+    const pressed = [btn(0), btn(2), btn(8), btn(9), btn(1), btn(4), btn(14) || axis < -.6, btn(15) || axis > .6];
     if (!document.querySelector('.hr-sheet:not([hidden])') && !state.survey) {
+      if (state.mode === 'title') {
+        if (pressed[6] && !previousPad[6]) selectEdition(1);
+        if (pressed[7] && !previousPad[7]) selectEdition(2);
+      }
       if (pressed[0] && !previousPad[0]) {
         if (state.mode === 'title' || state.mode === 'over') begin();
         else if (state.mode === 'ride') state.interact();
@@ -139,6 +181,8 @@ function init() {
     };
   }
   const gameKeys = new Set([
+    'Digit1',
+    'Digit2',
     'KeyW',
     'KeyC',
     'KeyA',
@@ -177,6 +221,10 @@ function init() {
       else if (state.mode === 'paused') actions.resume();
     } else if (state.mode === 'title' || state.mode === 'over') {
       if (e.code === 'Enter') begin();
+      else if (state.mode === 'title') {
+        if (['Digit1', 'ArrowLeft', 'KeyA'].includes(e.code)) selectEdition(1);
+        if (['Digit2', 'ArrowRight', 'KeyD'].includes(e.code)) selectEdition(2);
+      }
     } else if (state.mode === 'ride') {
       if (e.code === 'KeyR') actions.marketRoute();
       if (e.code === 'KeyM') actions.toggleMap();
@@ -204,7 +252,13 @@ function init() {
       canvas.style.visibility = state.mode === 'title' ? 'hidden' : 'visible';
       lastMode = state.mode;
     }
-    if (state.mode !== 'title') view.draw(state, dt, instant);
+    if (state.mode !== 'title') view.draw(state, dt, instant, braking);
+    else {
+      // Decode the selected artwork and warm the starting cells behind the
+      // cover, even when the previous shift ended on the far side of town.
+      prepareEdition();
+      view.streaming.update(spawn);
+    }
     instant = false;
     ui.render(state);
   }
@@ -217,6 +271,7 @@ function init() {
     const dt = Math.min(elapsed, 0.12),
       input = controls(),
       active = state.mode === 'ride' && !state.mapOpen && !state.survey;
+    braking = active && input.brake > .05;
     if (active && !manualClock) {
       accumulator += dt;
       while (accumulator >= fixed) {
@@ -247,9 +302,9 @@ function init() {
         camera.lookAt(...target);
         camera.fov = fov;
         camera.updateProjectionMatrix();
-        view.streaming.update({ x: target[0], z: target[2] }, { immediate: true });
+        view.updateCity(0, state.shiftTime, { x: target[0], z: target[2] }, { immediate: true });
         view.traffic.present({ x: target[0], z: target[2] }, camera);
-        view.renderer.render(view.scene, camera);
+        view.renderFrom(camera, state, true);
         const photo = canvas.toDataURL('image/jpeg', 0.93);
         render(0);
         return photo;
@@ -274,6 +329,7 @@ function init() {
         };
       },
       snapshot: () => ({
+        edition,
         mapType: 'arcade',
         mode: state.mode,
         survey: state.survey,

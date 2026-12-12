@@ -132,13 +132,15 @@ export function createSurvey(canvas, solids, world = classicWorld) {
     nextYaw -= (dx * 4.0) / size;
     nextPitch = clamp(nextPitch + (dy * 2.6) / size, 0.32, 1.28);
   }
+  const events = new AbortController();
+  const { signal } = events;
   canvas.addEventListener('pointerdown', (event) => {
     if (!active || (event.pointerType === 'mouse' && event.button !== 0)) return;
     event.preventDefault();
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     canvas.setPointerCapture(event.pointerId);
     canvas.style.cursor = 'grabbing';
-  });
+  }, { signal });
   canvas.addEventListener('pointermove', (event) => {
     const old = pointers.get(event.pointerId);
     if (!active || !old) return;
@@ -149,14 +151,14 @@ export function createSurvey(canvas, solids, world = classicWorld) {
       if (before.dist > 5 && after.dist > 5) zoom(before.dist / after.dist);
       drag(after.x - before.x, after.y - before.y);
     } else if (pointers.size === 1) drag(event.clientX - old.x, event.clientY - old.y);
-  });
+  }, { signal });
   const release = (event) => {
     pointers.delete(event.pointerId);
     if (active && !pointers.size) canvas.style.cursor = 'grab';
   };
-  canvas.addEventListener('pointerup', release);
-  canvas.addEventListener('pointercancel', release);
-  canvas.addEventListener('lostpointercapture', release);
+  canvas.addEventListener('pointerup', release, { signal });
+  canvas.addEventListener('pointercancel', release, { signal });
+  canvas.addEventListener('lostpointercapture', release, { signal });
   canvas.addEventListener(
     'wheel',
     (event) => {
@@ -166,7 +168,7 @@ export function createSurvey(canvas, solids, world = classicWorld) {
         event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1);
       zoom(Math.exp(clamp(pixels, -200, 200) * 0.0016));
     },
-    { passive: false },
+    { passive: false, signal },
   );
   window.addEventListener(
     'keydown',
@@ -202,7 +204,7 @@ export function createSurvey(canvas, solids, world = classicWorld) {
       event.preventDefault();
       event.stopImmediatePropagation();
     },
-    true,
+    { capture: true, signal },
   );
 
   function draw(camera, dt) {
@@ -252,6 +254,7 @@ export function createSurvey(canvas, solids, world = classicWorld) {
     }
   }
   return {
+    dispose() { this.leave(); events.abort(); },
     get focus() {
       return anchor;
     },

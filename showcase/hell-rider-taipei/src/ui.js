@@ -1,8 +1,12 @@
 import './ui.css';
+import './editions.css';
 import { paintMap } from './ui-map.js';
 import { landmarks } from './world.js';
 
 const icons = {
+  classic: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/>',
+  real: '<circle cx="12" cy="12" r="9.5"/><path d="m7.1 3.9 5 8.6m-1.2-4.3h9.6m-4.1 0-4.8 8.3m4.7 3.7-4.8-8.4m1.2 4.1H3m4.2 0 4.8-8.1"/>',
+  health: '<path fill="currentColor" stroke="none" d="M12 21.4 3.2 13C-4 5.5 6.2-1.5 12 5.2 17.8-1.5 28 5.5 20.8 13Z"/>',
   survey: '<path d="m2 15 10-5 10 5-10 5-10-5Zm5.5-3.3V7.8L11 6v4.7m2 0V3.7l3.8-1.8v10.4"/>',
   sound: '<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
   mute: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/>',
@@ -114,13 +118,17 @@ export function createUI(root, actions) {
         </div>
         <div class="hr-tools">
           <button class="hr-ico" data-action="sound" aria-label="關閉音效" title="切換音效">${icon('sound')}</button>
+          <button class="hr-ico" data-action="settings" aria-label="開啟遊戲設定" title="遊戲設定">${icon('gear')}</button>
           <button class="hr-ico hr-fullscreen" data-action="full" aria-label="切換全螢幕" title="切換全螢幕">${icon('expand')}</button>
         </div>
       </header>
       <main class="hr-hero">
-        <div class="hr-kicker"><b></b><span>測試版本</span><i></i><span>外送生存競速</span></div>
-        <h1 aria-label="Hell Rider Taipei">${wordmark('HELL')}${wordmark('RIDER')}<span class="hr-cityword" aria-hidden="true">TAIPEI <i></i><i></i><i></i></span></h1>
+        <h1 data-id="logo" aria-label="Hell Rider Taipei II">${wordmark('HELL')}${wordmark('RIDER')}<span class="hr-ii" aria-hidden="true"></span><span class="hr-cityword" aria-hidden="true">TAIPEI <i></i><i></i><i></i></span></h1>
         <p class="hr-tagline">穿過台北車陣，準時送達。</p>
+        <div class="hr-editions" role="group" aria-label="選擇遊戲版本">
+          <button data-action="edition" data-edition="1">${icon('classic')}<b>一代</b><span>經典方塊</span></button>
+          <button data-action="edition" data-edition="2">${icon('real')}<b>二代</b><span>寫實街景</span></button>
+        </div>
         <div class="hr-entry">
           <button class="hr-start" data-action="start"><b>開始值班</b><span class="hr-cta-arrow">${icon('arrow')}</span></button>
           <button class="hr-guide" data-action="help">${icon('help')}<span>操作指南</span></button>
@@ -245,7 +253,17 @@ export function createUI(root, actions) {
     blockBehindDialog(false);
     if (focusReturn?.isConnected && focusReturn.offsetWidth) focusReturn.focus({ preventScroll: true });
   }
+  const editions = [...ui.querySelectorAll('.hr-editions button')];
+  function setEdition(edition) {
+    for (const button of editions) {
+      button.setAttribute('aria-pressed', String(+button.dataset.edition === edition));
+    }
+    el.logo.setAttribute('aria-label', edition === 2 ? 'Hell Rider Taipei II' : 'Hell Rider Taipei');
+    el.hearts.innerHTML = icon(edition === 2 ? 'health' : 'heart').repeat(3);
+    lastHearts = null;
+  }
   const handlers = {
+    edition: (button) => actions.selectEdition(Number(button.dataset.edition)),
     start: () => actions.start(),
     restart: () => actions.restart(),
     interact: () => actions.interact(),
@@ -288,7 +306,7 @@ export function createUI(root, actions) {
     if (!button || !last) return;
     handlers[button.dataset.action]?.(button);
     render(last);
-    if (['interact', 'skip', 'start', 'restart', 'resume'].includes(button.dataset.action)) button.blur();
+    if (['interact', 'skip', 'start', 'restart', 'resume', 'edition'].includes(button.dataset.action)) button.blur();
   });
   ui.querySelectorAll('[data-drive]').forEach((button) => {
     const key = button.dataset.drive;
@@ -523,5 +541,5 @@ export function createUI(root, actions) {
     }
     previousMapOpen = expanded;
   }
-  return { render, touch };
+  return { render, touch, setEdition };
 }

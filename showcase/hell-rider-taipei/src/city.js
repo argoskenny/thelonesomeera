@@ -8,13 +8,17 @@ import { addTrafficFixtures } from './traffic-fixtures.js';
 import { createCityStreaming } from './city-streaming.js';
 import { approaches, scooterBox } from './traffic-simulation.js';
 import { kitWall, makeAtlas, random, shopNames } from './city-atlas.js';
+import { createFacades } from './real/facades.js';
+import { createPlants } from './real/plants.js';
+import { createRoad, weatherStreetPaint } from './real/road.js';
+import { createStreetMaterial, createParking, pavedApron, addShopLighting } from './real/street.js';
 
 const PALETTE = ['#b7a695', '#c6ac99', '#bea997', '#acaea2', '#c4b39f', '#af9686', '#9a958e', '#c5bfac'];
 const GLASS = ['#58787e', '#5b8588', '#6a858a', '#79888d', '#677e88', '#60858d'];
 const FOLIAGE = ['#34714f', '#518150', '#648b51', '#769657', '#487b55', '#76975e'];
 const pick = (set, r) => set[Math.floor(r() * set.length)];
 const TAU = Math.PI * 2;
-export function buildCity(scene) {
+export function buildCity(scene, { realistic = false } = {}) {
   const atlas = makeAtlas(),
     colliders = [],
     buildingLots = [];
@@ -22,8 +26,13 @@ export function buildCity(scene) {
   group.name = '信義街廓';
   scene.add(group);
   const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-  const streaming = createCityStreaming(group, boxGeo, atlas, drawStorefront);
-  addRoadFurniture(streaming);
+  const facades = realistic ? createFacades() : null;
+  const plants = realistic ? createPlants(group) : null;
+  const parking = realistic ? createParking(group) : null;
+  const streetMaterial = realistic ? createStreetMaterial() : null;
+  if (streetMaterial) weatherStreetPaint(streetMaterial);
+  const streaming = createCityStreaming(group, boxGeo, atlas, drawStorefront, facades, streetMaterial);
+  addRoadFurniture(streaming, realistic);
   addTrafficFixtures(streaming);
   const originalTrees = [], originalShrubs = [];
   for (const site of roadFurniture.filter(s => s.type === 'planting')) {
@@ -68,11 +77,12 @@ export function buildCity(scene) {
     };
   }
   // Paved ground is exposed between parcels; arterial asphalt and markings are generated from the graph.
-  const ground = new THREE.Mesh(boxGeo, new THREE.MeshLambertMaterial({ color: '#9d9984' }));
-  ground.position.set((bounds.minX + bounds.maxX) / 2, -0.29, (bounds.minZ + bounds.maxZ) / 2);
-  // Carry the ground behind the hills when the overview backs away to fit the whole city.
   const groundSpan = 6 * Math.hypot(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ);
-  ground.scale.set(groundSpan, 0.5, groundSpan);
+  const ground = realistic
+    ? pavedApron(groundSpan)
+    : new THREE.Mesh(boxGeo, new THREE.MeshLambertMaterial({ color: '#9d9984' }));
+  ground.position.set((bounds.minX + bounds.maxX) / 2, realistic ? -0.04 : -0.29, (bounds.minZ + bounds.maxZ) / 2);
+  if (!realistic) ground.scale.set(groundSpan, 0.5, groundSpan);
   ground.receiveShadow = true;
   group.add(ground);
   const floorP = [],
@@ -203,6 +213,11 @@ export function buildCity(scene) {
       s = scale,
       h = (3.4 + r() * 1.6) * s,
       green = pick(FOLIAGE, r);
+    if (plants) {
+      plants.tree(x, z, s, h, seed);
+      if (solid) obstacle(x, z, 0.45 * s, 0.45 * s, '路樹', h * 0.7);
+      return;
+    }
     box(x, 0.16, z, s * 1.6, 0.22, s * 1.6, '#858975');
     box(x, h * 0.41, z, 0.38 * s, h * 0.82, 0.38 * s, '#7b674f');
     box(x, h * 0.82, z, 2.35 * s, 1.65 * s, 2.05 * s, green, 0.12);
@@ -244,6 +259,11 @@ export function buildCity(scene) {
   function scooter(x, z, a, seed) {
     const q = local(x, z, a),
       r = random(seed);
+    if (parking) {
+      parking.add(x, z, a, seed);
+      q.c(0, 0, 0.56, 1.46, '路邊機車', 1);
+      return;
+    }
     const c = pick(['#e9c8a0', '#d97968', '#405665', '#d8dbca', '#467e89', '#966e80'], r);
     for (const v of [-0.48, 0.49]) q.b(0, 0.26, v, 0.24, 0.5, 0.46, '#303a3b');
     q.b(0, 0.46, -0.24, 0.53, 0.42, 0.75, c);
@@ -317,6 +337,7 @@ export function buildCity(scene) {
     local(x, z, a).c(0, -0.45, w, d - 0.9, name || recipe?.[0] || '街屋', top);
   }
   function drawStorefront(lot, full) {
+    if (facades) return facades.draw(lot, full, local, box, panel);
     const { x, z, w, d, h, a, seed, eatery, office, kit, modules, originalName: name, name: sign } = lot;
     const recipe = buildingKits[kit];
     const r = random(seed),
@@ -596,8 +617,8 @@ export function buildCity(scene) {
     q.b(0, crown + 20.2, 0, 0.2, 2.2, 0.2, '#dcbf8e');
     for (const sg of [-1, 1]) {
       q.f(0, 11.45, sg * 10.07, 5.3, 2.6, sg > 0 ? 0 : Math.PI, '101');
-      q.b(sg * 10.2, 13, 0, 0.9, 2.35, 2.35, '#d6aa67', Math.PI * 0.25);
-      q.b(0, 13, sg * 10.2, 2.35, 2.35, 0.9, '#d6aa67', Math.PI * 0.25);
+      if (!realistic) q.b(sg * 10.2, 13, 0, 0.9, 2.35, 2.35, '#d6aa67', Math.PI * 0.25);
+      if (!realistic) q.b(0, 13, sg * 10.2, 2.35, 2.35, 0.9, '#d6aa67', Math.PI * 0.25);
     }
     for (let i = 0; i < 4; i++) tree(-43, -0.4 + i * 13, 0.96, 182 + i);
     for (let i = 0; i < 4; i++) tree(11, 5 + i * 13, 0.91, 192 + i);
@@ -631,6 +652,7 @@ export function buildCity(scene) {
       r = random(seed);
     q.b(0, 1.68, 0, w, 3, d, '#b8aa8a');
     q.c(0, 0, w, d, '眷村街屋', 4.7);
+    if (facades) return facades.villageHouse(q, w, d, seed);
     q.f(0, 1.7, d / 2 + 0.04, w - 0.3, 2.7, 0, 'store' + (seed % 8));
     for (let j = 0; j < 5; j++) {
       const width = d * (1 - j * 0.18);
@@ -671,6 +693,10 @@ export function buildCity(scene) {
   function market(x, z, a, seed) {
     const q = local(x, z, a),
       r = random(seed);
+    if (facades) {
+      q.c(0, 0, 3.5, 2.4, '市集攤車', 2.95);
+      return facades.market(q, seed);
+    }
     q.b(0, 0.7, 0, 3.5, 1.2, 2.4, seed % 2 ? '#ae7860' : '#618a85');
     q.c(0, 0, 3.5, 2.4, '市集攤車', 2.95);
     const c = pick(['#c98368', '#bb594d', '#4e9091', '#d8ae5d'], r);
@@ -699,10 +725,10 @@ export function buildCity(scene) {
     q.b(0, 9, 0, w + 1, 0.7, d + 1, '#bd9d83');
     for (let i = 0; i < 6; i++) {
       const xx = -w * 0.4 + i * w * 0.16;
-      q.b(xx, 5.6, d / 2 + 0.2, 2, 6.4, 0.9, '#c9ae91');
+      if (!realistic) q.b(xx, 5.6, d / 2 + 0.2, 2, 6.4, 0.9, '#c9ae91');
       q.b(xx, 10, 0, 3.8, 1.6, d * 0.9, '#b4a692');
     }
-    q.f(0, 5.8, d / 2 + 0.15, 42, 3.2, 0, 'sign台北世界貿易中心');
+    if (!realistic) q.f(0, 5.8, d / 2 + 0.15, 42, 3.2, 0, 'sign台北世界貿易中心');
     for (let i = 0; i < 5; i++) tree(-144 + i * 14, 59, 1.03, 120 + i);
   }
   function park() {
@@ -732,6 +758,7 @@ export function buildCity(scene) {
     q.b(0, 3.63, 1.7, 6.5, 0.83, 0.28, '#436e73');
     q.f(0, 3.64, 1.86, 6.4, 0.77, 0, 'sign臺北捷運');
   }
+  facades?.landmarks(local);
   tower101();
   cityHall();
   village();
@@ -852,6 +879,11 @@ export function buildCity(scene) {
       const px = (i - (count - 1) / 2) * 1.22;
       q.b(px, 0.55, -0.72, 0.39, 0.75, 0.49, '#56969a');
       if (i === 1 || i === count - 2) continue;
+      if (parking) {
+        const [bx, bz] = q.pt(px, .16);
+        parking.add(bx, bz, a, 0, true);
+        continue;
+      }
       for (const wheelZ of [-0.59, 0.67]) {
         q.b(px, 0.44, wheelZ, 0.13, 0.7, 0.49, '#404746');
         q.b(px, 0.44, wheelZ, 0.15, 0.47, 0.73, '#414b4c');
@@ -1095,7 +1127,8 @@ export function buildCity(scene) {
       );
     }
   }
-  const streetPlanting = addStreetPlanting(streaming, colliders, originalTrees, originalShrubs);
+  if (realistic) addShopLighting(group, buildingLots, streetMaterial, bounds);
+  const streetPlanting = addStreetPlanting(streaming, colliders, originalTrees, originalShrubs, plants);
   // Low-contrast urban fabric continues beyond the shift boundary. This backdrop has
   // its own batches, no graph edges, and no dynamically simulated traffic.
   const basinRng = random(7684);
@@ -1289,34 +1322,37 @@ export function buildCity(scene) {
     new THREE.Mesh(pavement, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })),
   );
   // Repeating world-space grain makes speed and braking distance readable at low camera angles.
-  const grain = document.createElement('canvas');
-  grain.width = grain.height = 128;
-  const ink = grain.getContext('2d'),
-    noise = random(721);
-  ink.fillStyle = '#525b63';
-  ink.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 3200; i++) {
-    ink.fillStyle = pick(['#465157', '#596369', '#606a70', '#49525a', '#51575e', '#647078'], noise);
-    ink.fillRect(noise() * 128, noise() * 128, noise() > 0.9 ? 2 : 1, 1);
+  function classicAsphalt() {
+    const grain = document.createElement('canvas');
+    grain.width = grain.height = 128;
+    const ink = grain.getContext('2d'),
+      noise = random(721);
+    ink.fillStyle = '#525b63';
+    ink.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 3200; i++) {
+      ink.fillStyle = pick(['#465157', '#596369', '#606a70', '#49525a', '#51575e', '#647078'], noise);
+      ink.fillRect(noise() * 128, noise() * 128, noise() > 0.9 ? 2 : 1, 1);
+    }
+    const tex = new THREE.CanvasTexture(grain);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    return tex;
   }
-  const tex = new THREE.CanvasTexture(grain);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 4;
   const surface = new THREE.BufferGeometry();
   surface.setAttribute('position', new THREE.Float32BufferAttribute(asphaltP, 3));
   surface.setAttribute('uv', new THREE.Float32BufferAttribute(asphaltUV, 2));
   surface.setIndex(asphaltI);
   surface.computeVertexNormals();
-  const roadSkin = new THREE.Mesh(
+  const roadSkin = realistic ? createRoad(surface) : new THREE.Mesh(
     surface,
-    new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide }),
+    new THREE.MeshLambertMaterial({ map: classicAsphalt(), side: THREE.DoubleSide }),
   );
   roadSkin.receiveShadow = true;
   group.add(roadSkin);
   const steam = new THREE.InstancedMesh(
-    boxGeo,
-    new THREE.MeshBasicMaterial({ color: '#f6e7cd', opacity: 0.42, transparent: true, depthWrite: false }),
+    realistic ? new THREE.SphereGeometry(1, 12, 8) : boxGeo,
+    new THREE.MeshBasicMaterial({ color: '#f6e7cd', opacity: realistic ? 0.064 : 0.42, transparent: true, depthWrite: false }),
     6,
   );
   steam.position.set(-111.9, 1.64, 82.39);
@@ -1324,6 +1360,8 @@ export function buildCity(scene) {
   group.add(steam);
   function update(_dt, time, focus, options) {
     const changedClose = streaming.update(focus, options);
+    plants?.update(focus, options);
+    parking?.update(focus, options?.overview);
     steam.visible = Math.hypot(focus.x - steam.position.x, focus.z - steam.position.z) < 85;
     if (!steam.visible) return changedClose;
     for (let i = 0; i < steam.count; i++) {
@@ -1342,5 +1380,5 @@ export function buildCity(scene) {
     steam.instanceMatrix.needsUpdate = true;
     return changedClose;
   }
-  return { colliders, group, landmarks, buildingLots, streetPlanting, streaming, update };
+  return { colliders, group, landmarks, buildingLots, streetPlanting, streaming, update, roadSkin, parking };
 }
