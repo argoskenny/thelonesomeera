@@ -16,7 +16,7 @@
   const layouts = {
     selfiecat: dock("header nav", "color:#146656;background:#fff5d9;border:1px solid #d8c49d;border-radius:18px;font-weight:700"),
     "ai-chatroom": dock(".chat-header-row", "color:#ffb345;border-left:3px solid;background:#241f1b;letter-spacing:1px"),
-    "ai-chatroom/v2": dock("h1", "color:inherit;font:600 13px monospace;text-decoration:underline"),
+    "ai-chatroom/v2": dock(".main-chat header", "color:inherit;font:600 13px monospace;text-decoration:underline"),
     "ai-chatroom/v3": dock(".header-line1", "color:#ffc068;border:1px dashed #ba8647;font-family:monospace"),
     "ailecture/prompt": dock(".header", "background:#fff;color:#343a40;border-radius:4px"),
     "androidtest/bridge-test": dock(".container", "color:#0064c8;font-weight:600", true),
