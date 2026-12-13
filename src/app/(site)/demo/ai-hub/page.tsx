@@ -25,7 +25,7 @@ export default function AiHubPage() {
       </Link>
       <a href="https://www.thelonesomeera.com/" className="ai-hub-back" style={{ marginInlineStart: "1.5rem" }}>
         <ArrowLeft aria-hidden="true" />
-        回首頁
+        回作者官網
       </a>
 
       <header className="ai-hub-hero">

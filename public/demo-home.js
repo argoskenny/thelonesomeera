@@ -6,77 +6,77 @@
   const route = location.pathname.replace(/^\/showcase\/|^\//, "")
     .replace(/(?:\/index)?\.html$|\/$/, "");
   const [project, scene] = route.split("/");
-  const dock = (selector, css, label, prepend = false) => ({ selector, css, label, prepend });
-  const overlay = (position, css, label) => ({ position, css, label });
+  const dock = (selector, css, prepend = false) => ({ selector, css, prepend });
+  const overlay = (position, css) => ({ position, css });
   const topLeft = "top left";
   const topRight = "top right";
   const bottomLeft = "bottom left";
   const bottomRight = "bottom right";
 
   const layouts = {
-    selfiecat: dock("header nav", "color:#146656;background:#fff5d9;border:1px solid #d8c49d;border-radius:18px;font-weight:700", "🐾 回首頁"),
-    "ai-chatroom": dock(".chat-header-row", "color:#ffb345;border-left:3px solid;background:#241f1b;letter-spacing:1px", "‹ 回首頁"),
-    "ai-chatroom/v2": dock("h1", "color:inherit;font:600 13px monospace;text-decoration:underline", "← 回首頁"),
-    "ai-chatroom/v3": dock(".header-line1", "color:#ffc068;border:1px dashed #ba8647;font-family:monospace", "[ 回首頁 ]"),
-    "ailecture/prompt": dock(".header", "background:#fff;color:#343a40;border-radius:4px", "← 回首頁"),
-    "androidtest/bridge-test": dock(".container", "color:#0064c8;font-weight:600", "‹ 回首頁", true),
-    androidtest: dock(".card", "color:#1767b5;border-bottom:1px solid #d7e3ed", "← 回首頁", true),
+    selfiecat: dock("header nav", "color:#146656;background:#fff5d9;border:1px solid #d8c49d;border-radius:18px;font-weight:700"),
+    "ai-chatroom": dock(".chat-header-row", "color:#ffb345;border-left:3px solid;background:#241f1b;letter-spacing:1px"),
+    "ai-chatroom/v2": dock("h1", "color:inherit;font:600 13px monospace;text-decoration:underline"),
+    "ai-chatroom/v3": dock(".header-line1", "color:#ffc068;border:1px dashed #ba8647;font-family:monospace"),
+    "ailecture/prompt": dock(".header", "background:#fff;color:#343a40;border-radius:4px"),
+    "androidtest/bridge-test": dock(".container", "color:#0064c8;font-weight:600", true),
+    androidtest: dock(".card", "color:#1767b5;border-bottom:1px solid #d7e3ed", true),
 
-    ashfall: dock("#home nav", "color:#ffbe68;background:#161615cc;border-left:3px solid #ee9133;font-weight:800;letter-spacing:2px;justify-self:start", "‹‹ 回首頁"),
-    bpd: overlay(topLeft, "color:#f8deaa;border:1px double #af9665;background:#0d1923;font-family:serif", "◇ 回首頁"),
-    "callofduty/codex53": dock(".panel", "color:#bbddff;border-left:2px solid #7090ad;font-family:monospace", "‹ 回首頁"),
-    "callofduty/gemini3": overlay(bottomRight, "color:#61ff42;background:#030903;border:1px solid;font-family:monospace", "> 回首頁_"),
-    "callofduty/opus46": overlay(topLeft, "color:#fff1e8;letter-spacing:3px;border-bottom:1px solid #e8a17c", "← 回首頁"),
-    cod2: dock(".card", "color:#dae7ed;border-top:1px solid #ffffff42;letter-spacing:1px", "↖ 回首頁"),
-    colorful_kart: overlay(topRight, "background:#ffdc38;color:#18274c;font-weight:900;border:2px solid white;border-radius:8px;box-shadow:0 3px #1d3f78;transform:skew(-7deg)", "« 回首頁"),
-    "course-of-empire": dock("body", "font:italic 14px Georgia,serif;color:#f1e3c8;letter-spacing:1px;text-shadow:0 1px 4px #21170e", "← 回首頁"),
-    easylog: dock("nav", "color:#fff;background:#10417455;border:1px solid #ffffff85;border-radius:8px;backdrop-filter:blur(8px);font-weight:500", "↖ 回首頁"),
-    "hell-rider-2": dock(".system-tools", "color:#ffe5a5;background:#1d382f;border:1px solid #bc9d60;box-shadow:inset 0 -3px #10251c;font:bold 12px monospace", "◀ 回首頁", true),
-    "hell-rider-3": dock(".system-tools", "color:#fff;background:#141617d9;border-left:4px solid #ff5617;font-weight:900;transform:skew(-8deg);letter-spacing:1px", "← 回首頁", true),
-    "hell-rider-taipei": dock(".hr-tools", "background:#14171bc9;color:#ffeade;border-bottom:2px solid #ff782b;font-weight:800;font-style:italic", "‹ 回首頁", true),
-    hellrider: overlay(topLeft, "background:#20183e;color:#ffdb7b;box-shadow:3px 3px #e34389,-2px -2px #57d5ff;font:bold 13px monospace", "◀ 回首頁"),
-    "mini-minecraft": dock("#ui", "background:#4d623a;color:white;border:2px outset #aec996;text-shadow:1px 2px #222;font-family:monospace", "◀ 回首頁"),
-    mini_fantasy: dock(".intro-content", "background:#fff1be;color:#664018;border-radius:14px;border:2px solid #925e32;box-shadow:0 3px #64442b;font-weight:800", "✦ 回首頁"),
-    mma: dock(".topbar", "color:#f2d9ac;border-inline:1px solid #927c54;font:14px Georgia,serif;letter-spacing:2px", "✧ 回首頁"),
-    pulsesync: dock(".shell__title-block", "color:#85f9ff;font:600 12px monospace;border-bottom:1px solid #e06ad9;text-shadow:0 0 9px #08c9ff", "≪ 回首頁"),
-    "rongan-after-rain": dock(".cover-foot", "font:14px Georgia,serif;color:#ffe9c4;letter-spacing:2px;border-bottom:1px solid #d7ae79;text-shadow:0 1px 4px #000", "← 回首頁"),
-    room: dock(".hud__brand", "color:#aeffd1;background:#16281edb;font:12px monospace;border-radius:3px", "↖ 回首頁"),
-    shoot_the_duck: overlay(topLeft, "background:#151a20cc;color:#f0f4fa;border:1px solid #526271;font:12px monospace", "‹ 回首頁"),
-    sox: dock("#startScreen", "color:#fff;background:#25000b;border:1px solid #ff064e;box-shadow:0 0 9px #f04;font:bold 14px monospace", "« 回首頁"),
-    "suprise-demo": dock(".masthead", "font:14px Georgia,serif;color:#e5dece;border-bottom:1px solid #797669;letter-spacing:2px", "↖ 回首頁"),
-    taiwan_night_market: dock("#menu footer", "color:#ffcf93;border-left:2px solid #d65d38;letter-spacing:1px;font-weight:700", "‹ 回首頁"),
-    untamed: dock(".site-header", "font:italic 15px Georgia,serif;color:#fffbe2;text-shadow:0 1px 5px #172215;text-decoration:underline;text-underline-offset:5px", "↖ 回首頁"),
+    ashfall: dock("#home nav", "color:#ffbe68;background:#161615cc;border-left:3px solid #ee9133;font-weight:800;letter-spacing:2px;justify-self:start"),
+    bpd: overlay(topLeft, "color:#f8deaa;border:1px double #af9665;background:#0d1923;font-family:serif"),
+    "callofduty/codex53": dock(".panel", "color:#bbddff;border-left:2px solid #7090ad;font-family:monospace"),
+    "callofduty/gemini3": overlay(bottomRight, "color:#61ff42;background:#030903;border:1px solid;font-family:monospace"),
+    "callofduty/opus46": overlay(topLeft, "color:#fff1e8;letter-spacing:3px;border-bottom:1px solid #e8a17c"),
+    cod2: dock(".card", "color:#dae7ed;border-top:1px solid #ffffff42;letter-spacing:1px"),
+    colorful_kart: overlay(topRight, "background:#ffdc38;color:#18274c;font-weight:900;border:2px solid white;border-radius:8px;box-shadow:0 3px #1d3f78;transform:skew(-7deg)"),
+    "course-of-empire": dock("body", "font:italic 14px Georgia,serif;color:#f1e3c8;letter-spacing:1px;text-shadow:0 1px 4px #21170e"),
+    easylog: dock("nav", "color:#fff;background:#10417455;border:1px solid #ffffff85;border-radius:8px;backdrop-filter:blur(8px);font-weight:500"),
+    "hell-rider-2": dock(".system-tools", "color:#ffe5a5;background:#1d382f;border:1px solid #bc9d60;box-shadow:inset 0 -3px #10251c;font:bold 12px monospace", true),
+    "hell-rider-3": dock(".system-tools", "color:#fff;background:#141617d9;border-left:4px solid #ff5617;font-weight:900;transform:skew(-8deg);letter-spacing:1px", true),
+    "hell-rider-taipei": dock(".hr-tools", "background:#14171bc9;color:#ffeade;border-bottom:2px solid #ff782b;font-weight:800;font-style:italic", true),
+    hellrider: overlay(topLeft, "background:#20183e;color:#ffdb7b;box-shadow:3px 3px #e34389,-2px -2px #57d5ff;font:bold 13px monospace"),
+    "mini-minecraft": dock("#ui", "background:#4d623a;color:white;border:2px outset #aec996;text-shadow:1px 2px #222;font-family:monospace"),
+    mini_fantasy: dock(".intro-content", "background:#fff1be;color:#664018;border-radius:14px;border:2px solid #925e32;box-shadow:0 3px #64442b;font-weight:800"),
+    mma: dock(".topbar", "color:#f2d9ac;border-inline:1px solid #927c54;font:14px Georgia,serif;letter-spacing:2px"),
+    pulsesync: dock(".shell__title-block", "color:#85f9ff;font:600 12px monospace;border-bottom:1px solid #e06ad9;text-shadow:0 0 9px #08c9ff"),
+    "rongan-after-rain": dock(".cover-foot", "font:14px Georgia,serif;color:#ffe9c4;letter-spacing:2px;border-bottom:1px solid #d7ae79;text-shadow:0 1px 4px #000"),
+    room: dock(".hud__brand", "color:#aeffd1;background:#16281edb;font:12px monospace;border-radius:3px"),
+    shoot_the_duck: overlay(topLeft, "background:#151a20cc;color:#f0f4fa;border:1px solid #526271;font:12px monospace"),
+    sox: dock("#startScreen", "color:#fff;background:#25000b;border:1px solid #ff064e;box-shadow:0 0 9px #f04;font:bold 14px monospace"),
+    "suprise-demo": dock(".masthead", "font:14px Georgia,serif;color:#e5dece;border-bottom:1px solid #797669;letter-spacing:2px"),
+    taiwan_night_market: dock("#menu footer", "color:#ffcf93;border-left:2px solid #d65d38;letter-spacing:1px;font-weight:700"),
+    untamed: dock(".site-header", "font:italic 15px Georgia,serif;color:#fffbe2;text-shadow:0 1px 5px #172215;text-decoration:underline;text-underline-offset:5px"),
 
-    "cybermessager/chatgpt": dock(".chat header", "color:#d7a4ff;background:#241d39;border-radius:6px;box-shadow:inset 0 0 0 1px #8756bd", "‹ 回首頁"),
-    "cybermessager/claude": dock(".header", "color:#00ffff;border:1px solid #05adce;background:#171735;box-shadow:2px 2px #fd287e", "≪ 回首頁"),
-    "cybermessager/gemini": dock(".header", "color:#00ffd1;font:13px monospace;border-left:2px solid", "$ 回首頁"),
-    "cybermessager/gemini3": dock(".chat-header", "color:#64fff4;font:12px monospace;background:#082725;letter-spacing:1px", "[← 回首頁]"),
-    "signuptest/chatgpt": dock(".card-header", "color:#81eaff;text-decoration:underline;text-underline-offset:4px", "← 回首頁", true),
-    "signuptest/claude": dock(".registration-container", "color:#5845ae;background:#f2effd;border-radius:6px", "‹ 回首頁", true),
-    "signuptest/deepseek": dock(".card .header", "color:white;border-bottom:1px solid #ffffff80", "↖ 回首頁", true),
-    "signuptest/gemini": dock(".container", "color:#295fba;font-weight:600", "← 回首頁", true),
-    "signuptest/grok": dock(".register-container", "color:#135eac;border-bottom:1px solid #bad7f8", "‹ 回首頁", true),
-    "signuptest/qwen": dock(".info-content", "color:#374681;background:#edf1fc;border-radius:16px", "↖ 回首頁", true),
+    "cybermessager/chatgpt": dock(".chat header", "color:#d7a4ff;background:#241d39;border-radius:6px;box-shadow:inset 0 0 0 1px #8756bd"),
+    "cybermessager/claude": dock(".header", "color:#00ffff;border:1px solid #05adce;background:#171735;box-shadow:2px 2px #fd287e"),
+    "cybermessager/gemini": dock(".header", "color:#00ffd1;font:13px monospace;border-left:2px solid"),
+    "cybermessager/gemini3": dock(".chat-header", "color:#64fff4;font:12px monospace;background:#082725;letter-spacing:1px"),
+    "signuptest/chatgpt": dock(".card-header", "color:#81eaff;text-decoration:underline;text-underline-offset:4px", true),
+    "signuptest/claude": dock(".registration-container", "color:#5845ae;background:#f2effd;border-radius:6px", true),
+    "signuptest/deepseek": dock(".card .header", "color:white;border-bottom:1px solid #ffffff80", true),
+    "signuptest/gemini": dock(".container", "color:#295fba;font-weight:600", true),
+    "signuptest/grok": dock(".register-container", "color:#135eac;border-bottom:1px solid #bad7f8", true),
+    "signuptest/qwen": dock(".info-content", "color:#374681;background:#edf1fc;border-radius:16px", true),
 
-    "blackhole/chatgpt": dock("#ui", "color:#ffb379;border-bottom:1px solid #ba7546", "↖ 回首頁"),
-    "blackhole/claude": dock("#controls", "color:#8cdbff;border-left:2px solid #388bea", "‹ 回首頁"),
-    "blackhole/deepseek": dock("#info", "color:#cacaff;background:#232450;border-radius:3px", "← 回首頁"),
-    "blackhole/gemini": overlay(bottomLeft, "color:#fff;background:#191923cb;letter-spacing:2px", "← 回首頁"),
-    "blackhole/gemini3": dock("#ui-container", "color:#ffcc6c;font:13px monospace", "[ 回首頁 ]"),
-    "blackhole/grok": overlay(bottomRight, "color:white;background:#050505ce;border:1px solid #777", "↖ 回首頁"),
-    "earthmoonsystem/chatgpt": dock(".ui", "color:#bddaff;background:#152742;border-radius:5px", "‹ 回首頁"),
-    "earthmoonsystem/claude": dock("#info", "color:#8cceff;border-bottom:1px solid #6083c9", "↖ 回首頁"),
-    "earthmoonsystem/gemini": overlay(bottomRight, "color:#fff;background:#13253fda;border-radius:18px;box-shadow:0 0 12px #76a9ed66", "☾ 回首頁"),
-    "earthmoonsystem/gemini3": overlay(bottomLeft, "color:#fff;background:#0b1825db;border-left:2px solid #72c4ff", "← 回首頁"),
-    "earthmoonsystem/grok": overlay(topRight, "color:#e2edff;background:#1a2134;border:1px solid #91a4c9;font:13px monospace", "‹ 回首頁"),
-    "solarsystem/chatgpt": dock(".hud", "color:#ffdb99;border:1px solid #ad8b56;border-radius:5px", "☀ 回首頁"),
-    "solarsystem/claude": dock("#info-panel", "color:#ffd963;font-weight:bold", "‹ 回首頁"),
-    "solarsystem/deepseek": overlay(bottomRight, "color:#d5efff;background:#192949;border-radius:4px", "← 回首頁"),
-    "solarsystem/gemini": dock(".controls", "color:white;background:#282828;border:1px solid #808080", "‹ 回首頁"),
-    "solarsystem/gemini3": overlay(topRight, "color:#ffe0a2;background:#131127d9;border-bottom:1px solid #d79547", "✧ 回首頁"),
-    "solarsystem/grok": overlay(bottomLeft, "color:white;background:#0d1d30;border:1px solid #4a79ac", "↖ 回首頁"),
-    "solarsystem/kimi": overlay(topRight, "color:#fff;background:#101018cf;font:13px monospace;letter-spacing:1px", "[ 回首頁 ]"),
-    "solarsystem/qwen": dock("header", "color:#92e7ff;background:#111d43;border-radius:8px", "← 回首頁"),
+    "blackhole/chatgpt": dock("#ui", "color:#ffb379;border-bottom:1px solid #ba7546"),
+    "blackhole/claude": dock("#controls", "color:#8cdbff;border-left:2px solid #388bea"),
+    "blackhole/deepseek": dock("#info", "color:#cacaff;background:#232450;border-radius:3px"),
+    "blackhole/gemini": overlay(bottomLeft, "color:#fff;background:#191923cb;letter-spacing:2px"),
+    "blackhole/gemini3": dock("#ui-container", "color:#ffcc6c;font:13px monospace"),
+    "blackhole/grok": overlay(bottomRight, "color:white;background:#050505ce;border:1px solid #777"),
+    "earthmoonsystem/chatgpt": dock(".ui", "color:#bddaff;background:#152742;border-radius:5px"),
+    "earthmoonsystem/claude": dock("#info", "color:#8cceff;border-bottom:1px solid #6083c9"),
+    "earthmoonsystem/gemini": overlay(bottomRight, "color:#fff;background:#13253fda;border-radius:18px;box-shadow:0 0 12px #76a9ed66"),
+    "earthmoonsystem/gemini3": overlay(bottomLeft, "color:#fff;background:#0b1825db;border-left:2px solid #72c4ff"),
+    "earthmoonsystem/grok": overlay(topRight, "color:#e2edff;background:#1a2134;border:1px solid #91a4c9;font:13px monospace"),
+    "solarsystem/chatgpt": dock(".hud", "color:#ffdb99;border:1px solid #ad8b56;border-radius:5px"),
+    "solarsystem/claude": dock("#info-panel", "color:#ffd963;font-weight:bold"),
+    "solarsystem/deepseek": overlay(bottomRight, "color:#d5efff;background:#192949;border-radius:4px"),
+    "solarsystem/gemini": dock(".controls", "color:white;background:#282828;border:1px solid #808080"),
+    "solarsystem/gemini3": overlay(topRight, "color:#ffe0a2;background:#131127d9;border-bottom:1px solid #d79547"),
+    "solarsystem/grok": overlay(bottomLeft, "color:white;background:#0d1d30;border:1px solid #4a79ac"),
+    "solarsystem/kimi": overlay(topRight, "color:#fff;background:#101018cf;font:13px monospace;letter-spacing:1px"),
+    "solarsystem/qwen": dock("header", "color:#92e7ff;background:#111d43;border-radius:8px"),
   };
 
   // The two ELSEWHERE scene templates share their own navigation and scene palette.
@@ -84,7 +84,7 @@
     const color = document.querySelector('meta[name="theme-color"]')?.content;
     const ink = scene === "shirasagi" ? "#222" : "#fff";
     layouts[route] = dock("header .tools, .utilities",
-      `color:${ink};background:${color};border:1px solid #ffffff55;border-radius:4px;font:12px Georgia,serif`, "↖ 回首頁", true);
+      `color:${ink};background:${color};border:1px solid #ffffff55;border-radius:4px;font:12px Georgia,serif`, true);
   }
 
   const placement = {
@@ -117,7 +117,7 @@
       @media(max-width:600px) { a { font-size:12px; padding-inline:6px; letter-spacing:0; } }
       ${placement[project] || ""}
     </style>
-    <a href="https://www.thelonesomeera.com/" aria-label="回首頁 The Lonesome Era">${layout.label}</a>`;
+    <a href="https://www.thelonesomeera.com/" aria-label="回作者官網 The Lonesome Era">← 回作者官網</a>`;
 
   for (const type of ["pointerdown", "touchstart", "mousedown", "keydown", "click"]) {
     host.addEventListener(type, event => event.stopPropagation());
