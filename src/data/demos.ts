@@ -18,6 +18,14 @@ export const demos: Demo[] = [
     tags: ["Three.js", "第一人稱射擊", "單人戰役"],
   },
   {
+    title: "Ice Guard｜冰原救援",
+    description:
+      "化身阿德利企鵝，護送七隻皇帝企鵝寶寶穿越冰棚。趁南方巨型海燕落地時滑行攔截，揮動鰭肢救下掉隊的幼鳥，帶牠們回到成鳥身邊。",
+    image: "/showcase/ice-guard/cover.jpg",
+    href: "/showcase/ice-guard/index.html",
+    tags: ["Three.js", "南極生態", "護送遊戲"],
+  },
+  {
     title: "Hell Rider 3",
     description:
       "三代由 Astra 6.3 製作。從早餐店騎到雨後夜市，盯緊霓虹倒影裡的煞車燈。只有三顆心，你能躲過突然開啟的車門和巷口衝出的機車嗎？",

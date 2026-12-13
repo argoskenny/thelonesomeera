@@ -18,6 +18,12 @@ function handleMissing(message) {
 
 const syncTargets = [
   {
+    name: "ice-guard",
+    sourceDir: "showcase/ice-guard",
+    targetDir: "public/showcase/ice-guard",
+    entries: ["index.html", "cover.jpg"],
+  },
+  {
     name: "suprise-demo",
     sourceDir: "showcase/suprise-demo/dist",
     targetDir: "public/showcase/suprise-demo",

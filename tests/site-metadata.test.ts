@@ -58,6 +58,7 @@ test("sitemap lists canonical pages, the Hell Rider series and standalone articl
     "/about",
     "/demo/ai-hub",
     "/showcase/ashfall/index.html",
+    "/showcase/ice-guard/index.html",
     "/showcase/hell-rider-3/index.html",
     "/showcase/hell-rider-2/index.html",
     "/showcase/hell-rider-taipei/index.html",
