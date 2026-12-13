@@ -193,6 +193,14 @@ kbd{display:inline-block;background:#ffffffed;box-shadow:0 1.7px #577b97,0 2px 4
  #credit{left:auto;right:max(3vw,env(safe-area-inset-right));width:auto;bottom:max(0px,env(safe-area-inset-bottom))}
  #credit a{font-size:12px;min-height:30px}
 }
+
+#choices .links{gap:.68em;white-space:nowrap;font-size:min(var(--label),1.66vw)}
+#trailer{display:inline-flex;align-items:center;gap:.4em;min-height:40px;text-decoration:none;text-shadow:0 1px 4px white}
+#trailer svg{width:1.42em}
+#trailer:hover{text-decoration:underline;text-underline-offset:.2em}
+@media(max-aspect-ratio:1099/1000){
+ #choices .links{font-size:min(var(--label),4vw);gap:.5em}
+}
 </style>
 </head>
 <body>
@@ -255,7 +263,7 @@ kbd{display:inline-block;background:#ffffffed;box-shadow:0 1.7px #577b97,0 2px 4
  </div>
  <div id="choices">
   <button id="start" class="primary"><svg class="icon"><use href="#i-play"/></svg>開始護送</button>
-  <div class="links"><button id="how"><svg class="icon"><use href="#i-help"/></svg>玩法說明</button><i></i><button id="story"><svg class="icon"><use href="#i-info"/></svg>真實故事</button></div>
+  <div class="links"><button id="how"><svg class="icon"><use href="#i-help"/></svg>玩法說明</button><i></i><button id="story"><svg class="icon"><use href="#i-info"/></svg>真實故事</button><i></i><a id="trailer" href="https://www.youtube.com/watch?v=lQsY97CfElQ" target="_blank" rel="noopener noreferrer" aria-label="觀看宣傳片（另開 YouTube 分頁）"><svg aria-hidden="true" viewBox="0 0 28 20"><rect width="28" height="20" rx="5" fill="#da1824"/><path d="M11 5v10l9-5z" fill="white"/></svg>觀看宣傳片</a></div>
   <span id="record" hidden></span>
  </div>
  <footer id="credit">
