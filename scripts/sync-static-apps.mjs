@@ -21,7 +21,7 @@ const syncTargets = [
     name: "ice-guard",
     sourceDir: "showcase/ice-guard",
     targetDir: "public/showcase/ice-guard",
-    entries: ["index.html", "cover.jpg"],
+    entries: ["index.html", "cover.jpg", "og.jpg"],
   },
   {
     name: "suprise-demo",
