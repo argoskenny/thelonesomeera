@@ -8,16 +8,15 @@ export default function SiteLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <SiteMotion>
       <a className="skip-link" href="#main-content">
         跳到主要內容
       </a>
       <Header />
-      <SiteMotion />
       <div id="main-content" className="site-content">
         {children}
       </div>
       <Footer />
-    </>
+    </SiteMotion>
   );
 }

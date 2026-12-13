@@ -1,32 +1,49 @@
 "use client";
 
-import { useEffect } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
-export default function SiteMotion() {
+const MotionContext = createContext({ paused: true, toggle: () => {} });
+export const useMotion = () => useContext(MotionContext);
+
+const preference = "(prefers-reduced-motion: reduce)";
+function subscribe(notify: () => void) {
+  const media = matchMedia(preference);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+
+export default function SiteMotion({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const reduced = useSyncExternalStore(subscribe, () => matchMedia(preference).matches, () => true);
+  const [override, setOverride] = useState<boolean>();
+  const paused = override ?? reduced;
+
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (media.matches) return;
-    const sections = document.querySelectorAll<HTMLElement>(".reveal-section");
+    if (paused) return;
+    const sections = Array.from(document.querySelectorAll<HTMLElement>(".reveal-section"))
+      .filter((section) => section.getBoundingClientRect().top >= window.innerHeight);
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
+      for (const entry of entries) {
         if (entry.isIntersecting) {
-          (entry.target as HTMLElement).dataset.reveal = "visible";
+          entry.target.removeAttribute("data-waiting");
           observer.unobserve(entry.target);
         }
-      });
-    }, { threshold: 0.08 });
-    sections.forEach((section) => {
-      if (section.getBoundingClientRect().top >= window.innerHeight) {
-        section.dataset.reveal = "waiting";
-        observer.observe(section);
       }
+    }, { rootMargin: "0px 0px 6%" });
+    sections.forEach((section) => {
+      section.dataset.waiting = "";
+      observer.observe(section);
     });
     return () => {
       observer.disconnect();
-      sections.forEach((section) => delete section.dataset.reveal);
+      sections.forEach((section) => delete section.dataset.waiting);
     };
-  }, [pathname]);
-  return null;
+  }, [paused, pathname]);
+
+  return (
+    <MotionContext.Provider value={{ paused, toggle: () => setOverride(!paused) }}>
+      <div className="site" data-motion={paused ? "still" : "on"}>{children}</div>
+    </MotionContext.Provider>
+  );
 }

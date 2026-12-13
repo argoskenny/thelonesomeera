@@ -6,14 +6,12 @@ import type { Demo } from "@/data/demos";
 type DemoCardProps = {
   demo: Demo;
   featured?: boolean;
-  wide?: boolean;
   headingLevel?: 2 | 3;
 };
 
 export default function DemoCard({
   demo,
   featured = false,
-  wide = false,
   headingLevel = 3,
 }: DemoCardProps) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
@@ -25,10 +23,11 @@ export default function DemoCard({
           src={demo.image}
           alt={`${demo.title} 預覽`}
           fill
+          unoptimized={featured}
           loading={featured ? "eager" : "lazy"}
           sizes={
-            featured || wide
-              ? "(max-width: 760px) 100vw, 90vw"
+            featured
+              ? "(max-width: 760px) 100vw, 75vw"
               : "(max-width: 760px) 100vw, 45vw"
           }
           style={{ objectPosition: demo.imagePosition }}

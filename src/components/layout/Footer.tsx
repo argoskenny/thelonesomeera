@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, Rss } from "lucide-react";
+import { ArrowUpRight, Mail, Rss } from "lucide-react";
 
 const footerNavigation = [
   { href: "/", label: "首頁" },
@@ -11,7 +11,7 @@ const footerNavigation = [
 export default function Footer() {
   return (
     <footer className="site-footer">
-      <div className="footer-wordmark" aria-hidden="true">THE LONESOME ERA<span>↗</span></div>
+      <Link href="/" className="footer-wordmark">THE LONESOME ERA<ArrowUpRight aria-hidden="true" /></Link>
       <div className="site-footer__inner">
         <div>
           <p className="site-footer__brand">The Lonesome Era</p>

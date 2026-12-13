@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
   description: DEFAULT_DESCRIPTION,
   keywords: ["前端開發", "遊戲開發", "互動設計", "WebGL", "生活觀察"],
-  icons: { icon: "/favicon.ico" },
+  icons: { icon: "/images/era/mark.svg" },
   alternates: {
     types: {
       "application/rss+xml": "/rss.xml",
@@ -29,6 +29,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="zh-Hant" data-scroll-behavior="smooth">
+      <head>
+        <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body>{children}</body>
     </html>
   );

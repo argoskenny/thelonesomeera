@@ -1,4 +1,3 @@
-import CosmicBackdrop from "@/components/ui/CosmicBackdrop";
 import type { Metadata } from "next";
 import HomeHero from "@/components/home/HomeHero";
 import FeaturedDemos from "@/components/home/FeaturedDemos";
@@ -16,8 +15,7 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function HomePage() {
   return (
-    <main className="cosmic-page cosmic-page--singularity">
-      <CosmicBackdrop variant="galaxy" />
+    <main>
       <HomeHero />
       <FeaturedDemos />
       <LatestPosts />

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 type SectionHeadingProps = {
   title: string;
@@ -19,7 +19,7 @@ export default function SectionHeading({
       {href && linkLabel ? (
         <Link href={href} className="text-link">
           {linkLabel}
-          <ArrowRight aria-hidden="true" />
+          <ArrowUpRight aria-hidden="true" />
         </Link>
       ) : null}
     </div>

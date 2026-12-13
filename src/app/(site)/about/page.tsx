@@ -1,6 +1,5 @@
-import CosmicBackdrop from "@/components/ui/CosmicBackdrop";
+import Portal from "@/components/ui/Portal";
 import type { Metadata } from "next";
-import SingularArt from "@/components/ui/SingularArt";
 import { ArrowRight, Mail } from "lucide-react";
 import { createPageMetadata } from "@/lib/site-metadata";
 
@@ -34,21 +33,19 @@ const practices = [
 
 export default function AboutPage() {
   return (
-    <main className="page-container page-main about-page cosmic-page cosmic-page--singularity">
-      <CosmicBackdrop variant="nebula" />
-      <section className="about-hero">
-        <div className="about-hero__copy">
+    <main>
+      <Portal scene="spire">
+        <header className="page-container page-intro">
           <h1 className="display-title">STAY<br />CURIOUS<span>.</span></h1>
           <p className="about-tagline">在快速變動的科技裡，保留一點自己的節奏。</p>
           <p>
             The Lonesome Era 是一個關於程式、遊戲、產品與生活觀察的個人數位空間。
             技術是工具，創作是過程，思考才是核心。
           </p>
-        </div>
-        <SingularArt />
-      </section>
+        </header>
+      </Portal>
 
-      <section className="manifesto reveal-section">
+      <section className="manifesto page-container reveal-section">
         <div className="section-label">
           <span>我的創作觀</span>
           <span>／ MANIFESTO</span>
@@ -61,7 +58,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="about-list reveal-section">
+      <section className="about-list page-container reveal-section">
         <div className="section-label">
           <span>三個原則</span>
           <span>／ PRINCIPLES</span>
@@ -77,7 +74,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="about-list reveal-section">
+      <section className="about-list page-container reveal-section">
         <div className="section-label">
           <span>我正在做的事</span>
           <span>／ WORKING WITH</span>
@@ -93,7 +90,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="contact-row reveal-section">
+      <section className="contact-row page-container reveal-section">
         <div className="section-label">
           <span>聯絡我</span>
           <span>／ CONTACT</span>
