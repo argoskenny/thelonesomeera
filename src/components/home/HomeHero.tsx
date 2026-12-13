@@ -1,25 +1,15 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import Portal from "@/components/ui/Portal";
+import { ArrowUpRight } from "lucide-react";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { featuredDemos } from "@/data/demos";
+import Portal from "@/components/ui/Portal";
 
 export default function HomeHero() {
   return (
-    <Portal
-      scene="pass"
-      destination={featuredDemos[0].image}
-      footer={
-        <div className="hero-foot__scroll">
-          <a href="#playgrounds"><ArrowDown aria-hidden="true" /> SCROLL TO EXPLORE</a>
-          <span>程式、遊戲與創作筆記</span>
-        </div>
-      }
-    >
-      <div className="home-hero__copy page-container">
-        <h1 className="display-title">MAKE THE<br />UNEXPECTED<span>.</span></h1>
+    <Portal>
+      <div className="hero-copy page-container">
+        <h1>Make the <em>Unexpected<span>.</span></em></h1>
         <p>把好奇心，變成可以體驗的世界。</p>
-        <div className="home-hero__actions">
+        <div className="hero-actions">
           <ButtonLink href="/demo">探索 Demo</ButtonLink>
           <Link className="text-link" href="/blog">閱讀 Blog <ArrowUpRight aria-hidden="true" /></Link>
         </div>

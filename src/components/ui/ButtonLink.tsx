@@ -1,19 +1,11 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import LongArrow from "./LongArrow";
 
-type ButtonLinkProps = {
-  href: string;
-  children: React.ReactNode;
-};
-
-export default function ButtonLink({
-  href,
-  children,
-}: ButtonLinkProps) {
+export default function ButtonLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link href={href} className="button-link">
       <span>{children}</span>
-      <ArrowUpRight aria-hidden="true" />
+      <LongArrow />
     </Link>
   );
 }

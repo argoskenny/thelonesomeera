@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { Pause, Play } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 const MotionContext = createContext({ paused: true, toggle: () => {} });
@@ -13,11 +14,21 @@ function subscribe(notify: () => void) {
   return () => media.removeEventListener("change", notify);
 }
 
+export function MotionToggle() {
+  const { paused, toggle } = useMotion();
+  const label = paused ? "播放動態" : "暫停動態";
+  return (
+    <button className="motion-toggle" type="button" onClick={toggle} aria-label={label} title={label}>
+      {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+    </button>
+  );
+}
+
 export default function SiteMotion({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const reduced = useSyncExternalStore(subscribe, () => matchMedia(preference).matches, () => true);
-  const [override, setOverride] = useState<boolean>();
-  const paused = override ?? reduced;
+  const [manualPause, setManualPause] = useState(false);
+  const paused = reduced || manualPause;
 
   useEffect(() => {
     if (paused) return;
@@ -42,7 +53,7 @@ export default function SiteMotion({ children }: { children: React.ReactNode }) 
   }, [paused, pathname]);
 
   return (
-    <MotionContext.Provider value={{ paused, toggle: () => setOverride(!paused) }}>
+    <MotionContext.Provider value={{ paused, toggle: () => setManualPause((value) => !value) }}>
       <div className="site" data-motion={paused ? "still" : "on"}>{children}</div>
     </MotionContext.Provider>
   );

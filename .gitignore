@@ -18,6 +18,8 @@ dist/
 build/
 .next/
 tsconfig.tsbuildinfo
+# 設計原圖，網站使用 public/images/ 下的 WebP
+/generated_images/
 # 注意：public/showcase/ 內為正式站發佈資產，
 # 目前採「建置後提交到 Git」策略，因此不要加到 ignore。
 

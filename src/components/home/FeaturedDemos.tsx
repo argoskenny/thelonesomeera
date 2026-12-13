@@ -4,11 +4,11 @@ import { featuredDemos } from "@/data/demos";
 
 export default function FeaturedDemos() {
   return (
-    <section id="playgrounds" className="home-section page-container">
-      <SectionHeading title="Selected playgrounds" href="/demo" linkLabel="前往 Demo" />
+    <section id="playgrounds" className="home-section page-container reveal-section">
+      <SectionHeading title={["Selected", "playgrounds"]} href="/demo" linkLabel="前往 Demo" />
       <div className="home-demo-grid">
         {featuredDemos.map((demo, index) => (
-          <DemoCard key={demo.title} demo={demo} featured={index === 0} />
+          <DemoCard key={demo.title} demo={demo} index={index} />
         ))}
       </div>
     </section>

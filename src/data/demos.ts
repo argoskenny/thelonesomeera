@@ -1,4 +1,7 @@
+export const demoCategories = ["遊戲", "互動體驗", "工具與產品"] as const;
+
 export type Demo = {
+  category: (typeof demoCategories)[number];
   title: string;
   description: string;
   image: string;
@@ -10,6 +13,7 @@ export type Demo = {
 
 export const demos: Demo[] = [
   {
+    category: "遊戲",
     title: "ASHFALL｜灰燼行動",
     description:
       "穿過戰火摧毀的法國小鎮，借助車骸和斷牆掩護，推進至鐘樓廣場。撤離訊號升起後，轉身守住教堂前的最後 21 秒。",
@@ -18,6 +22,7 @@ export const demos: Demo[] = [
     tags: ["Three.js", "第一人稱射擊", "單人戰役"],
   },
   {
+    category: "遊戲",
     title: "Ice Guard｜冰原救援",
     description:
       "化身阿德利企鵝，護送七隻皇帝企鵝寶寶穿越冰棚。趁南方巨型海燕落地時滑行攔截，揮動鰭肢救下掉隊的幼鳥，帶牠們回到成鳥身邊。",
@@ -26,6 +31,7 @@ export const demos: Demo[] = [
     tags: ["Three.js", "南極生態", "護送遊戲"],
   },
   {
+    category: "遊戲",
     title: "Hell Rider 3",
     description:
       "三代由 Astra 6.3 製作。從早餐店騎到雨後夜市，盯緊霓虹倒影裡的煞車燈。只有三顆心，你能躲過突然開啟的車門和巷口衝出的機車嗎？",
@@ -35,6 +41,7 @@ export const demos: Demo[] = [
     imagePosition: "center 55%",
   },
   {
+    category: "遊戲",
     title: "Hell Rider 2",
     description:
       "騎著速克達從巷口早餐店出發，穿過台灣街頭的尖峰車陣。閃避突發路況、撿取急救包，闖過五關就能挑戰限時的「交通地獄」。",
@@ -44,6 +51,7 @@ export const demos: Demo[] = [
     imagePosition: "center 55%",
   },
   {
+    category: "互動體驗",
     title: "雨後榕安｜After the Rain",
     description: "走進雨後的台灣夜市，沿著六個街區聽攤聲、找老店，收下夜色裡的六張街景手記。GPT 6.2 Astra Ultra 製作。",
     image: "/showcase/rongan-after-rain/entrance.webp",
@@ -51,6 +59,7 @@ export const demos: Demo[] = [
     tags: ["Three.js", "台灣夜市", "第一人稱漫遊"],
   },
   {
+    category: "互動體驗",
     title: "The Course of Empire",
     description: "捲動畫面穿過美術館的金色畫框，跟著湯瑪斯・科爾的三幅油畫，看同一座港城從盛世走向荒蕪。",
     image: "/showcase/course-of-empire/assets/og.jpg",
@@ -58,6 +67,7 @@ export const demos: Demo[] = [
     tags: ["Three.js", "互動展覽", "Web Audio"],
   },
   {
+    category: "互動體驗",
     title: "ELSEWHERE 場景選集",
     description: "自由漫遊 20 個 3D 場景。沿著碧潮浮城的懸崖步道看飛艇靠港，飛越暮鐘之城的藍金圓頂，再到夜渡光橋看河岸燈火。",
     image: "/showcase/suprise-demo/assets/azure/preview.webp",
@@ -65,6 +75,7 @@ export const demos: Demo[] = [
     tags: ["Three.js", "3D 漫遊", "Suprise Demo"],
   },
   {
+    category: "互動體驗",
     title: "easylog",
     description:
       "滑動游標讓苔蘚沿著木紋生長，探索像素載入、動態字體與自然材質的互動實驗。",
@@ -73,6 +84,7 @@ export const demos: Demo[] = [
     tags: ["React", "Canvas", "GSAP"],
   },
   {
+    category: "互動體驗",
     title: "逛夜市",
     description:
       "走進復古台灣夜市，在攤販、建築與環境音之間自由漫遊。",
@@ -81,6 +93,7 @@ export const demos: Demo[] = [
     tags: ["Three.js", "TypeScript", "FPS Walk"],
   },
   {
+    category: "互動體驗",
     title: "UNTAMED",
     description:
       "在叢林、動態排版與程序化植物之間，探索設計、程式與動態如何一起生長。",
@@ -90,6 +103,7 @@ export const demos: Demo[] = [
     imagePosition: "center 52%",
   },
   {
+    category: "遊戲",
     title: "Mini Fantasy",
     description:
       "像素風小冒險遊戲，探索、對話、收集與戰鬥，一段輕鬆的奇幻旅程。",
@@ -98,6 +112,7 @@ export const demos: Demo[] = [
     tags: ["Three.js", "TypeScript", "3D RPG"],
   },
   {
+    category: "遊戲",
     title: "Colorful Kart",
     description:
       "四名車手同場競速，漂移、道具與即時排名都裝進繽紛的空中賽道。",
@@ -106,6 +121,7 @@ export const demos: Demo[] = [
     tags: ["Three.js", "Racing", "Mobile"],
   },
   {
+    category: "遊戲",
     title: "Sigil Keep",
     description:
       "在月光石窟裡推動方塊、破解符印，用有限步數走出五個謎題房間。",
@@ -114,6 +130,7 @@ export const demos: Demo[] = [
     tags: ["JavaScript", "Puzzle", "Touch"],
   },
   {
+    category: "工具與產品",
     title: "AI Hub",
     description:
       "把同一個題目交給不同模型，並排觀看它們在介面、敘事與互動上的各種解法。",
@@ -123,6 +140,7 @@ export const demos: Demo[] = [
     external: false,
   },
   {
+    category: "遊戲",
     title: "Mythic Match",
     description:
       "魔法生物主題的記憶配對遊戲，翻牌、連擊、計時，適合一段短短的休息。",
@@ -131,6 +149,7 @@ export const demos: Demo[] = [
     tags: ["JavaScript", "Memory", "Responsive"],
   },
   {
+    category: "遊戲",
     title: "Sox FPS",
     description:
       "在瀏覽器裡完成移動、瞄準、射擊與聲音回饋的第一人稱生存實驗。",
@@ -139,6 +158,7 @@ export const demos: Demo[] = [
     tags: ["WebGL", "FPS", "Web Audio"],
   },
   {
+    category: "遊戲",
     title: "Hell Rider",
     description:
       "復古公路上的 2D 競速小品，閃避車流，在音樂裡維持速度。",
@@ -148,6 +168,7 @@ export const demos: Demo[] = [
     imagePosition: "center 32%",
   },
   {
+    category: "工具與產品",
     title: "Selfie Cat",
     description:
       "讓貓咪追著螢幕玩具、自己按下快門，把玩耍的瞬間變成照片。",
@@ -157,6 +178,7 @@ export const demos: Demo[] = [
     imagePosition: "center",
   },
   {
+    category: "遊戲",
     title: "Hell Rider Taipei II",
     description: "雨後的信義路映著店招和車燈。騎進尖峰車陣，從阿桂排骨飯送到台北 101。標題畫面可選二代寫實街景或一代經典方塊。",
     image: "/showcase/hell-rider-taipei/real/xinyi-ii.webp",
