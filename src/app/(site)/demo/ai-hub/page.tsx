@@ -23,6 +23,10 @@ export default function AiHubPage() {
         <ArrowLeft aria-hidden="true" />
         回到 Demo
       </Link>
+      <a href="https://www.thelonesomeera.com/" className="ai-hub-back" style={{ marginInlineStart: "1.5rem" }}>
+        <ArrowLeft aria-hidden="true" />
+        回首頁
+      </a>
 
       <header className="ai-hub-hero">
         <div className="ai-hub-hero__copy">

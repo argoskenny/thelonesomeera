@@ -4,31 +4,17 @@ import { ArrowRight, Mail } from "lucide-react";
 import { createPageMetadata } from "@/lib/site-metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "About",
-  description: "關於 The Lonesome Era，以及程式、遊戲、產品與生活觀察。",
+  title: "關於林中一",
+  description: "林中一，資深全端工程師，擁有逾 13 年軟體開發經驗。認識我在 The Weekend Club、巴哈姆特與自由電子報的工作，以及企業 AI 導入經驗。",
   path: "/about",
 });
 
-const principles = [
-  {
-    title: "做能被使用的東西",
-    description: "從真實需求出發，設計有用、好用，也值得持續優化的產品與體驗。",
-  },
-  {
-    title: "寫能回頭理解的文字",
-    description: "把複雜概念拆成清楚脈絡，讓未來的自己也能快速回到狀態。",
-  },
-  {
-    title: "留一點空間給好奇心",
-    description: "保持探索的彈性，讓跨領域的靈感在日常裡自然發生。",
-  },
-];
-
-const practices = [
-  ["01", "Web & Product", "網站與產品設計、前後端開發、使用者體驗與系統化思考。"],
-  ["02", "Interactive & Games", "互動體驗設計、遊戲原型開發、玩法機制與內容樂趣的探索。"],
-  ["03", "Mobile Experiences", "行動應用設計與開發，打造流暢、直覺且有意義的使用情境。"],
-  ["04", "Writing & Research", "技術與生活觀察寫作、資料整理與研究，建立屬於自己的知識脈絡。"],
+const experience = [
+  ["2024 – 至今", "The Weekend Club", "ZIMA Inc. 全端工程師", "開發與維護 iOS、Android、Web 和管理後台。"],
+  ["2018 – 2024", "巴哈姆特", "iOS 工程師", "與跨部門團隊翻新 App，推動模組化，改善產品穩定性。"],
+  ["2017 – 2018", "第一美卡", "iOS 工程師", "開發 iOS App，整合硬體裝置。"],
+  ["2014 – 2017", "自由電子報", "後端與 iOS 工程師", "開發新聞 App、後端 API 和網站系統。"],
+  ["2013 – 2014", "數字科技・出任務", "後端工程師", "開發出任務平台的後端功能。"],
 ];
 
 export default function AboutPage() {
@@ -36,55 +22,38 @@ export default function AboutPage() {
     <main>
       <Portal scene="spire">
         <header className="page-container page-intro">
-          <h1 className="display-title">STAY<br />CURIOUS<span>.</span></h1>
-          <p className="about-tagline">在快速變動的科技裡，保留一點自己的節奏。</p>
+          <h1 className="display-title">林中一<span>.</span></h1>
+          <p className="about-tagline">資深全端工程師｜逾 13 年軟體開發經驗</p>
           <p>
-            The Lonesome Era 是一個關於程式、遊戲、產品與生活觀察的個人數位空間。
-            技術是工具，創作是過程，思考才是核心。
+            我從後端開發起步，曾在自由電子報開發新聞 App，也參與巴哈姆特的 App 翻新。現在我在 The Weekend Club 負責手機 App、網站與管理後台。
           </p>
         </header>
       </Portal>
 
       <section className="manifesto page-container reveal-section">
         <div className="section-label">
-          <span>我的創作觀</span>
-          <span>／ MANIFESTO</span>
+          <span>企業 AI 導入</span>
+          <span>／ AI</span>
         </div>
         <div className="manifesto__content">
-          <blockquote>如果你也喜歡思考、創造、分享，那麼你並不孤單。</blockquote>
+          <blockquote>團隊每天重複做的事，哪些可以交給 AI？</blockquote>
           <p>
-            我相信，好作品來自真實問題意識與長時間琢磨。在這裡，我記錄學習、打造實驗、分享想法，也試著把複雜的東西說清楚。
+            我會和團隊一起盤點日常工作，選出適合交給 AI 的步驟，再設定 AI 員工、串接既有系統。我們也會約定哪些結果需要人工複核，用實際案件檢驗成效。
           </p>
         </div>
       </section>
 
       <section className="about-list page-container reveal-section">
         <div className="section-label">
-          <span>三個原則</span>
-          <span>／ PRINCIPLES</span>
+          <span>工作經歷</span>
+          <span>／ CAREER</span>
         </div>
         <div>
-          {principles.map((principle) => (
-            <article className="principle-row" key={principle.title}>
+          {experience.map(([years, company, role, description]) => (
+            <article className="practice-row" key={company}>
               <ArrowRight aria-hidden="true" />
-              <h2>{principle.title}</h2>
-              <p>{principle.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="about-list page-container reveal-section">
-        <div className="section-label">
-          <span>我正在做的事</span>
-          <span>／ WORKING WITH</span>
-        </div>
-        <div>
-          {practices.map(([number, title, description]) => (
-            <article className="practice-row" key={number}>
-              <span>{number}</span>
-              <h2>{title}</h2>
-              <p>{description}</p>
+              <h2>{company}</h2>
+              <p>{years} · {role}<br />{description}</p>
             </article>
           ))}
         </div>
