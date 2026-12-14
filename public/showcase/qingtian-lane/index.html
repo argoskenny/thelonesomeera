@@ -11,6 +11,10 @@
 body{margin:0;background:#101319;color:#fff;font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100%;height:100%;position:fixed;inset:0;touch-action:none;cursor:grab}
 canvas.held{cursor:grabbing}
+#trailer{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;color:#fff3da;background:#15151dcc;border:1px solid #ffffff38;border-radius:18px;backdrop-filter:blur(12px);font-size:13px;font-weight:500;text-decoration:none;transition:opacity .38s}
+#trailer svg{color:#ffda97;width:14px;height:14px}
+#trailer:is(:hover,:focus-visible){background:#11131d;border-color:#ffda97}
+.still #trailer:not(:focus-visible),body:has(dialog[open]) #trailer{opacity:0;pointer-events:none}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;background:radial-gradient(ellipse 70% 110% at 50% 127%,#bc6741,#603e45 31%,#2a2738 61%,#0e1721 96%);transition:opacity .72s;pointer-events:auto}
 #mark{color:#f9d49d;width:56px;height:56px;stroke-width:1;stroke-linecap:round;margin-bottom:12px}
 #mark path{animation:rain 2.2s ease-in infinite}
@@ -115,6 +119,9 @@ THE SOFTWARE.
 Environment derived from Greg Zaal's The Sky Is On Fire, Poly Haven, CC0.
 https://polyhaven.com/a/the_sky_is_on_fire
 -->
+<a id="trailer" href="https://www.youtube.com/watch?v=iLLMjTZwihs" target="_blank" rel="noopener noreferrer" aria-label="觀看 30 秒宣傳片（另開 YouTube）">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></svg>30 秒宣傳片
+</a>
 <script defer src="/demo-home.js?v=qingtian-1"></script>
 <script defer src="/showcase/qingtian-lane/assets/main-AADSVTKO.js"></script>
 </body></html>
