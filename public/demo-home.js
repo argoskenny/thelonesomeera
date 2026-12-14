@@ -22,6 +22,7 @@
     "androidtest/bridge-test": dock(".container", "color:#0064c8;font-weight:600", true),
     androidtest: dock(".card", "color:#1767b5;border-bottom:1px solid #d7e3ed", true),
 
+    "qingtian-lane": overlay(topLeft, "color:#fff3da;background:#15151db8;border:1px solid #ffffff38;border-radius:18px;backdrop-filter:blur(12px)"),
     ashfall: dock("#home nav", "color:#ffbe68;background:#161615cc;border-left:3px solid #ee9133;font-weight:800;letter-spacing:2px;justify-self:start"),
     bpd: overlay(topLeft, "color:#f8deaa;border:1px double #af9665;background:#0d1923;font-family:serif"),
     "callofduty/codex53": dock(".panel", "color:#bbddff;border-left:2px solid #7090ad;font-family:monospace"),

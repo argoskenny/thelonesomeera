@@ -147,6 +147,8 @@ async function waitUntilReady() {
 }
 
 const checks = [
+  ["/showcase/qingtian-lane/index.html", "雨歇"],
+  ["/demo", "/showcase/qingtian-lane/index.html"],
   ["/showcase/ashfall/index.html", "ASHFALL"],
   ["/showcase/hell-rider-3/index.html", "Hell Rider 3"],
   ["/showcase/hell-rider-2/index.html", "Hell Rider 2"],

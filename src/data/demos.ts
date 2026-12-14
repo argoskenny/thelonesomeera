@@ -13,6 +13,15 @@ export type Demo = {
 
 export const demos: Demo[] = [
   {
+    category: "互動體驗",
+    title: "雨歇｜青田十二巷",
+    description:
+      "雨停了，跟著水窪裡的燈影穿過青田十二巷，沿途逛逛雜貨店，轉進掛滿紅燈籠的廟埕，抬頭看最後一抹晚霞。",
+    image: "/showcase/qingtian-lane/cover.webp",
+    href: "/showcase/qingtian-lane/index.html",
+    tags: ["Three.js", "台灣街景", "第一人稱漫遊"],
+  },
+  {
     category: "遊戲",
     title: "ASHFALL｜灰燼行動",
     description:
