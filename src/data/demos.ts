@@ -18,6 +18,14 @@ export const demos: Demo[] = [
     tags: ["Three.js", "台灣街景", "第一人稱漫遊"],
   },
   {
+    title: "霧棲｜雨後山林",
+    description:
+      "沿著雨後的溪流走進蕨林，聽水滴落在葉間。穿過巨木，登上稜線，看最後一束夕陽慢慢沉入山霧。",
+    image: "/showcase/mistwood/cover.webp",
+    href: "/showcase/mistwood/index.html",
+    tags: ["Three.js", "台灣山林", "第一人稱漫遊"],
+  },
+  {
     title: "ASHFALL｜灰燼行動",
     description:
       "穿過戰火摧毀的法國小鎮，借助車骸和斷牆掩護，推進至鐘樓廣場。撤離訊號升起後，轉身守住教堂前的最後 21 秒。",

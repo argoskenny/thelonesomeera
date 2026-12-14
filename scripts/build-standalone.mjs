@@ -24,6 +24,11 @@ const tasks = [
     command: ["npm", "run", "build:qingtian-lane"],
   },
   {
+    name: "mistwood",
+    checkPath: "showcase/mistwood/package.json",
+    command: ["npm", "run", "build:mistwood"],
+  },
+  {
     name: "ashfall",
     checkPath: "showcase/ashfall/package.json",
     command: ["npm", "run", "build:ashfall"],
