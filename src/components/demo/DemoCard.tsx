@@ -1,7 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 import type { Demo } from "@/data/demos";
+import trailers from "@/data/demo-trailers.json";
+import styles from "./Trailer.module.css";
+
+const byDemo: Record<string, { url: string; seconds: number }> = trailers;
 
 type DemoCardProps = {
   demo: Demo;
@@ -56,7 +60,7 @@ export default function DemoCard({
     );
   }
 
-  return (
+  const card = (
     <a
       href={demo.href}
       className={className}
@@ -66,5 +70,23 @@ export default function DemoCard({
     >
       {content}
     </a>
+  );
+  const trailer = byDemo[demo.href];
+  if (!trailer || headingLevel !== 2) return card;
+
+  return (
+    <div className={styles.card}>
+      {card}
+      <a
+        className={styles.link}
+        href={trailer.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`觀看《${demo.title}》${trailer.seconds} 秒宣傳片（另開 YouTube）`}
+      >
+        <Play size={15} fill="currentColor" aria-hidden="true" />
+        {trailer.seconds} 秒宣傳片
+      </a>
+    </div>
   );
 }

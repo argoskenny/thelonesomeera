@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const root = "/showcase/qingtian-lane/";
+const trailers = JSON.parse(readFileSync("../../src/data/demo-trailers.json", "utf8"));
+const trailer = trailers[root + "index.html"];
 const outdir = "../../public" + root;
 const result = await build({
   entryPoints: ["src/main.js"],
@@ -23,6 +25,9 @@ const result = await build({
 });
 const script = result.outputFiles.find(file => file.path.endsWith(".js"));
 const page = readFileSync("src/page.html", "utf8")
+  .replace("<!-- TRAILER -->", `<a id="trailer" href="${trailer.url}" target="_blank" rel="noopener noreferrer" aria-label="觀看 ${trailer.seconds} 秒宣傳片（另開 YouTube）">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></svg>${trailer.seconds} 秒宣傳片
+</a>`)
   .replace("<!-- LICENSE -->", () => "<!--\n" + readFileSync("THREE-LICENSE.txt", "utf8") + "\n-->")
   .replace("</head>", `<meta name="description" content="走進雨後的台灣住宅巷弄，從雜貨店漫步到松風福德祠。">
 <meta property="og:title" content="雨歇 · 青田十二巷">
