@@ -1,0 +1,138 @@
+{
+  "browser": "Google Chrome 158.0.8127.108",
+  "mode": "headless",
+  "size": {
+    "width": 1920,
+    "height": 1080
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+  "sensor": "requestAnimationFrame",
+  "dynamicResolution": false,
+  "samples": [
+    {
+      "quality": 0,
+      "resolution": [
+        1251,
+        704
+      ],
+      "start": [
+        -3.885008897829577,
+        10
+      ],
+      "end": [
+        -4.1016856115020355,
+        2.619582293927418
+      ],
+      "frames": 367,
+      "durationMs": 6116.4,
+      "avgFps": 60,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "p99ms": 16.8,
+      "maxMs": 16.8,
+      "framesAbove25ms": 0,
+      "meanTrianglesAllPasses": 1337562,
+      "meanCallsAllPasses": 184
+    },
+    {
+      "quality": 1,
+      "resolution": [
+        1574,
+        886
+      ],
+      "start": [
+        -3.885008897829577,
+        10
+      ],
+      "end": [
+        -4.101674346436488,
+        2.619709500855756
+      ],
+      "frames": 367,
+      "durationMs": 6116.3,
+      "avgFps": 60,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "p99ms": 16.8,
+      "maxMs": 16.8,
+      "framesAbove25ms": 0,
+      "meanTrianglesAllPasses": 1492191,
+      "meanCallsAllPasses": 204
+    },
+    {
+      "quality": 2,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "start": [
+        -3.885008897829577,
+        10
+      ],
+      "end": [
+        -4.101685383536874,
+        2.6195849694824194
+      ],
+      "frames": 367,
+      "durationMs": 6116.4,
+      "avgFps": 60,
+      "p50ms": 16.7,
+      "p95ms": 16.7,
+      "p99ms": 16.8,
+      "maxMs": 16.8,
+      "framesAbove25ms": 0,
+      "meanTrianglesAllPasses": 2052214,
+      "meanCallsAllPasses": 272
+    },
+    {
+      "quality": 3,
+      "resolution": [
+        2419,
+        1361
+      ],
+      "start": [
+        -3.885008897829577,
+        10
+      ],
+      "end": [
+        -4.101685696988439,
+        2.6195813873127234
+      ],
+      "frames": 367,
+      "durationMs": 6116.4,
+      "avgFps": 60,
+      "p50ms": 16.7,
+      "p95ms": 16.7,
+      "p99ms": 16.8,
+      "maxMs": 16.8,
+      "framesAbove25ms": 0,
+      "meanTrianglesAllPasses": 2557949,
+      "meanCallsAllPasses": 353
+    },
+    {
+      "quality": 4,
+      "resolution": [
+        2976,
+        1674
+      ],
+      "start": [
+        -3.885008897829577,
+        10
+      ],
+      "end": [
+        -4.102433985267561,
+        2.616213652049433
+      ],
+      "frames": 321,
+      "durationMs": 6116.4,
+      "avgFps": 52.48,
+      "p50ms": 16.7,
+      "p95ms": 33.3,
+      "p99ms": 33.4,
+      "maxMs": 33.4,
+      "framesAbove25ms": 46,
+      "meanTrianglesAllPasses": 3418508,
+      "meanCallsAllPasses": 493
+    }
+  ]
+}

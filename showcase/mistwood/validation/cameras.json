@@ -1,0 +1,254 @@
+[
+  {
+    "name": "01-ravine",
+    "view": {
+      "x": -3.885008897829577,
+      "z": 10,
+      "yaw": 0.084,
+      "pitch": -0.10200000000000001,
+      "speed": 0,
+      "bob": 1,
+      "crouch": false,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      -3.885008897829577,
+      1.8347894447395041,
+      10
+    ],
+    "quality": 4,
+    "dusk": 0.02
+  },
+  {
+    "name": "02-water",
+    "view": {
+      "x": -1.53,
+      "z": -13.35,
+      "yaw": 0.36,
+      "pitch": -0.191,
+      "speed": 0,
+      "bob": 1,
+      "crouch": true,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      -1.53,
+      1.1724504817973158,
+      -13.35
+    ],
+    "quality": 4,
+    "dusk": 0.21
+  },
+  {
+    "name": "03-mist",
+    "view": {
+      "x": 1.5548199461913323,
+      "z": 21.6,
+      "yaw": -0.043,
+      "pitch": -0.095,
+      "speed": 0,
+      "bob": 1,
+      "crouch": false,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      1.5548199461913323,
+      1.9281581492379736,
+      21.6
+    ],
+    "quality": 4,
+    "dusk": 0.18
+  },
+  {
+    "name": "04-sunlight",
+    "view": {
+      "x": 2.32850709488725,
+      "z": -54,
+      "yaw": -0.015,
+      "pitch": -0.084,
+      "speed": 0,
+      "bob": 1,
+      "crouch": false,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      2.32850709488725,
+      3.059193968241105,
+      -54
+    ],
+    "quality": 4,
+    "dusk": 0.04
+  },
+  {
+    "name": "05-crown",
+    "view": {
+      "x": -0.85,
+      "z": -1,
+      "yaw": 0.45999999999999996,
+      "pitch": 0.9100000000000001,
+      "speed": 0,
+      "bob": 1,
+      "crouch": false,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      -0.85,
+      1.4397731898152872,
+      -1
+    ],
+    "quality": 4,
+    "dusk": 0.72
+  },
+  {
+    "name": "06-ridge",
+    "view": {
+      "x": -47,
+      "z": 16,
+      "yaw": 0.2,
+      "pitch": 0.10500000000000001,
+      "speed": 0,
+      "bob": 1,
+      "crouch": false,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      -47,
+      34.049480448187076,
+      16
+    ],
+    "quality": 4,
+    "dusk": 0.61
+  },
+  {
+    "name": "07-twilight",
+    "view": {
+      "x": -4.18,
+      "z": 6.8,
+      "yaw": 0.1,
+      "pitch": -0.134,
+      "speed": 0,
+      "bob": 1,
+      "crouch": false,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      -4.18,
+      1.7948747140816468,
+      6.8
+    ],
+    "quality": 4,
+    "dusk": 0.95
+  },
+  {
+    "name": "08-close",
+    "view": {
+      "x": 1.7,
+      "z": 22.53,
+      "yaw": 0.18,
+      "pitch": -0.48,
+      "speed": 0,
+      "bob": 1,
+      "crouch": true,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      1.7,
+      1.4607246809700187,
+      22.53
+    ],
+    "quality": 4,
+    "dusk": 0.07
+  },
+  {
+    "name": "09-deep",
+    "view": {
+      "x": 22.262231804958407,
+      "z": -31.771133175960905,
+      "yaw": 0.39,
+      "pitch": -0.15,
+      "speed": 0,
+      "bob": 1,
+      "crouch": false,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      22.262231804958407,
+      5.0329480737957795,
+      -31.771133175960905
+    ],
+    "quality": 4,
+    "dusk": 0.12
+  },
+  {
+    "name": "10-sunset",
+    "view": {
+      "x": -47,
+      "z": 16,
+      "yaw": 0.45000000000000007,
+      "pitch": 0.095,
+      "speed": 0,
+      "bob": 1,
+      "crouch": false,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      -47,
+      34.04920223617977,
+      16
+    ],
+    "quality": 4,
+    "dusk": 0.91
+  },
+  {
+    "name": "11-creek",
+    "view": {
+      "x": -4,
+      "z": 0.3,
+      "yaw": 0.045,
+      "pitch": -0.132,
+      "speed": 0,
+      "bob": 1,
+      "crouch": false,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      -4,
+      2.005205845567661,
+      0.3
+    ],
+    "quality": 4,
+    "dusk": 0.12
+  },
+  {
+    "name": "12-pebbles",
+    "view": {
+      "x": 5.88,
+      "z": -39.16,
+      "yaw": 0.55,
+      "pitch": -0.18,
+      "speed": 0,
+      "bob": 1,
+      "crouch": false,
+      "sensitivity": 1,
+      "cruise": false
+    },
+    "position": [
+      5.88,
+      2.7548197046972454,
+      -39.16
+    ],
+    "quality": 4,
+    "dusk": 0.12
+  }
+]

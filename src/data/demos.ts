@@ -22,6 +22,15 @@ export const demos: Demo[] = [
     tags: ["Three.js", "台灣街景", "第一人稱漫遊"],
   },
   {
+    category: "互動體驗",
+    title: "霧棲｜雨後山林",
+    description:
+      "沿著雨後的溪流走進蕨林，聽水滴落在葉間。穿過巨木，登上稜線，看最後一束夕陽慢慢沉入山霧。",
+    image: "/showcase/mistwood/cover.webp",
+    href: "/showcase/mistwood/index.html",
+    tags: ["Three.js", "台灣山林", "第一人稱漫遊"],
+  },
+  {
     category: "遊戲",
     title: "ASHFALL｜灰燼行動",
     description:

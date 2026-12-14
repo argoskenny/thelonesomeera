@@ -1,0 +1,19 @@
+{
+  "name": "mistwood",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --base=/showcase/mistwood/ --outDir ../../public/showcase/mistwood --emptyOutDir",
+    "preview": "vite preview --host 127.0.0.1",
+    "offline": "node pack.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.0",
+    "esbuild": "0.28.2"
+  }
+}
