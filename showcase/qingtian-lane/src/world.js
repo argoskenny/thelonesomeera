@@ -116,7 +116,7 @@ export function halos(ctx){
   for(const l of ctx.lights){
     if(l.type==='window')continue
     const head=l.type==='headlight',street=l.type==='lamp'
-    const size=head?2.24:street?3.52:1.15
+    const size=head?2.14:street?3.52:1.15
     const mat=new T.ShaderMaterial({
       uniforms:{uTint:{value:new T.Color(l.color).multiplyScalar(head?1.72:street?1.42:.51)},size:{value:size}},
       transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,
@@ -124,7 +124,10 @@ export function halos(ctx){
         void main(){
           vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);
           p.xyz-=normalize(p.xyz)*.085;
-          p.xy+=position.xy*size;
+          // Resolve individual projectors at walking distance.
+          float extent=size;
+          ${head?'extent*=mix(.24,1.,smoothstep(1.2,8.,length(p.xyz)));':''}
+          p.xy+=position.xy*extent;
           v=uv-.5;gl_Position=projectionMatrix*p;
         }`,
       fragmentShader:`uniform vec3 uTint;varying vec2 v;
