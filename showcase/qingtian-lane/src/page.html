@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>雨歇 · 青田十二巷</title>
+<meta name="theme-color" content="#101319">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#101319;color:#fff;font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;position:fixed;inset:0;touch-action:none;cursor:grab}
+canvas.held{cursor:grabbing}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;background:radial-gradient(ellipse 70% 110% at 50% 127%,#bc6741,#603e45 31%,#2a2738 61%,#0e1721 96%);transition:opacity .72s;pointer-events:auto}
+#mark{color:#f9d49d;width:56px;height:56px;stroke-width:1;stroke-linecap:round;margin-bottom:12px}
+#mark path{animation:rain 2.2s ease-in infinite}
+@keyframes rain{0%{opacity:0;transform:translateY(-5px)}40%,60%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(4px)}}
+h1{font:400 54px "Songti TC","Noto Serif TC",serif;letter-spacing:.28em;text-indent:.28em;margin:0}
+#load p{font-size:13px;letter-spacing:.46em;text-indent:.46em;opacity:.83;margin:15px 0 52px}
+#progress{font-size:12px;letter-spacing:.18em;opacity:.65;max-width:86vw;text-align:center}
+.ready #load{opacity:0;pointer-events:none}
+#drawer{position:fixed;display:flex;align-items:center;justify-content:center;gap:17px;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,0);white-space:nowrap;
+border:1px solid #ffffff35;box-shadow:0 2px 16px #0002;background:#11131ca1;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:40px;padding:6px 10px 6px 18px;font-size:12px;font-weight:500;letter-spacing:.06em;transition:opacity .38s,transform .38s}
+body:not(.ready) #drawer,.still #drawer,body:has(dialog[open]) #drawer{opacity:0;pointer-events:none;transform:translate(-50%,6px)}
+.key,.part,button{display:flex;align-items:center;gap:7px}
+.key{gap:2px}
+kbd{display:inline-grid;place-content:center;line-height:1;font:500 10px system-ui;width:18px;height:19px;border:1px solid #ffffff6b;border-radius:4px}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:1.55;stroke-linecap:round}
+i{height:15px;border-left:1px solid #fff4}
+button{border:0;color:inherit;background:none;font:inherit;letter-spacing:inherit;cursor:pointer;border-radius:30px;height:32px;padding:0 8px}
+button[hidden],.touch,.moving #play,body:not(.moving) #pause{display:none}
+button:hover,button:focus-visible,button[aria-pressed=true]{background:#fff2;color:#ffe5b8}
+#home,#full,#map{width:32px;justify-content:center}
+.actions{display:flex;gap:2px}
+#stick{display:none;pointer-events:none;position:fixed;margin:-47px;border:1px solid #fff5;background:#0002;width:94px;height:94px;border-radius:50%;place-items:center}
+#stick.active{display:grid}
+#knob{border:1px solid #fffa;background:#fff6;border-radius:50%;width:40px;height:40px}
+@media(max-width:790px){.secondary{display:none}#drawer{gap:9px;padding-left:13px}}
+@media(pointer:coarse),(max-width:540px){.part{display:none}.touch{display:flex;gap:10px}button{height:34px}#drawer{bottom:max(17px,env(safe-area-inset-bottom));font-size:11px}}
+@media(max-width:370px){.touch{letter-spacing:0}.actions{gap:0}#drawer{gap:4px;padding:4px 5px 4px 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#district{width:min(96vw,376px);padding:0;border-radius:22px;color:#f7f3ed;background:#131821ee;border:1px solid #fff3;box-shadow:0 24px 90px #09091788;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+#district::backdrop{background:#08091745}
+#district header,#district footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#district header{margin:12px 12px 0 19px;font:500 16px system-ui;letter-spacing:.12em}
+#district header button{width:34px;justify-content:center}
+#district footer{margin:0 19px 16px;font-size:12px;color:#cfccd2}
+#district footer span{display:flex;align-items:center;gap:6px}
+#district footer svg{width:14px;height:14px;stroke:#ddfbff;fill:#57d2d7}
+.plan{width:min(100%,calc((98svh - 82px) * .92896));margin:0 auto;aspect-ratio:340 / 366;position:relative}
+.plan svg{display:block;width:100%;height:100%}
+.plan button{position:absolute;transform:translate(-50%,-50%);background:#292d34;border:1px solid #786854;color:#ffdfb0;font:500 13px system-ui;white-space:nowrap;padding:0 10px;height:34px;gap:6px}
+.plan button:is(:hover,:focus-visible){border-color:#ffdda4;color:#fff3d8;background:#463d36}
+.plan kbd{color:#e2c295;border-color:#cfae7877;width:16px;height:17px}
+@media(max-width:405px){.touch{font-size:0;gap:0}.touch::after{content:"左移動　右環視";font-size:11px}}
+@media(max-height:510px) and (min-width:450px){#district{max-height:98svh;width:min(98vw,400px)}.plan{height:calc(98svh - 66px);width:auto;max-width:100%}#district header{margin:2px 9px 0 15px}#district footer{margin:0 15px 6px}.plan button{font-size:12px;padding:0 8px;height:28px}}
+@media(max-width:355px),(max-height:375px){.plan button{padding:0 6px;font-size:12px;gap:4px;height:28px}.plan kbd{display:none}}
+</style></head><body>
+<canvas aria-label="青田十二巷雨後黃昏，WASD 移動，拖曳環視，M 查看街區地圖，G 切換自動漫步"></canvas>
+<div id="stick"><div id="knob"></div></div>
+<nav id="drawer" aria-label="鏡頭與步行控制">
+  <span class="part"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>拖曳環視</span>
+  <span class="part"><span class="key"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>步行</span>
+  <span class="part secondary"><kbd style="width:38px">Shift</kbd>快走</span>
+  <span class="touch">左側移動　右側環視</span>
+  <i></i>
+  <div class="actions">
+    <button id="guide" title="自動漫步 (G)" aria-pressed="false"><svg viewBox="0 0 24 24"><path id="play" d="M6 4L20 12L6 20Z" fill="currentColor"/><path id="pause" d="M8 5V19 M16 5V19" stroke-width="3"/></svg><span>自動漫步</span></button>
+    <button id="map" aria-label="街區地圖" title="街區地圖 (M)" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16m6-14v16"/></svg></button>
+    <button id="home" aria-label="回到起點" title="回到起點 (R)"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 10A8 8 0 1 1 6 17"/></svg></button>
+    <button id="full" aria-label="全螢幕" title="全螢幕 (F)"><svg viewBox="0 0 24 24"><path d="M3 9V4h5M16 4h5v5M3 15v5h5M16 20h5v-5"/></svg></button>
+  </div>
+</nav>
+<dialog id="district" aria-labelledby="districtTitle">
+  <section>
+    <header><span id="districtTitle">青田街區</span><button aria-label="關閉地圖"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></header>
+    <div class="plan"></div>
+    <footer><span><svg viewBox="0 0 24 24"><path d="M12 2L5 21l7-4 7 4z"/></svg>目前位置</span>點選地名移動</footer>
+  </section>
+</dialog>
+<div id="load">
+  <svg id="mark" viewBox="0 0 60 60"><path d="M14 16l-4 8M41 5l-5 10M30 19l-6 12M53 20l-3 6"/><ellipse cx="30" cy="42" rx="26" ry="7"/><ellipse cx="30" cy="41" rx="12" ry="3"/></svg>
+  <h1>雨歇</h1><p>青田十二巷</p>
+  <div id="progress" role="status">準備鏡頭</div>
+  <noscript>請開啟 JavaScript 以進入巷弄。</noscript>
+</div>
+<!-- LICENSE -->
+<!--
+Environment derived from Greg Zaal's The Sky Is On Fire, Poly Haven, CC0.
+https://polyhaven.com/a/the_sky_is_on_fire
+-->
+<!-- APP -->
+</body></html>

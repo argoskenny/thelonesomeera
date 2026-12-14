@@ -10,6 +10,14 @@ export type Demo = {
 
 export const demos: Demo[] = [
   {
+    title: "雨歇｜青田十二巷",
+    description:
+      "雨停了，跟著水窪裡的燈影穿過青田十二巷，沿途逛逛雜貨店，轉進掛滿紅燈籠的廟埕，抬頭看最後一抹晚霞。",
+    image: "/showcase/qingtian-lane/cover.webp",
+    href: "/showcase/qingtian-lane/index.html",
+    tags: ["Three.js", "台灣街景", "第一人稱漫遊"],
+  },
+  {
     title: "ASHFALL｜灰燼行動",
     description:
       "穿過戰火摧毀的法國小鎮，借助車骸和斷牆掩護，推進至鐘樓廣場。撤離訊號升起後，轉身守住教堂前的最後 21 秒。",
