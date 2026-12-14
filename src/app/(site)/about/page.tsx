@@ -22,7 +22,7 @@ export default function AboutPage() {
     <main>
       <Portal scene="spire">
         <header className="page-container page-intro">
-          <h1 className="display-title">林中一<span>.</span></h1>
+          <h1 className="display-title">Kenny Lin<span>.</span></h1>
           <p className="about-tagline">資深全端工程師｜逾 13 年軟體開發經驗</p>
           <p>
             我從後端開發起步，曾在自由電子報開發新聞 App，也參與巴哈姆特的 App 翻新。現在我在 The Weekend Club 負責手機 App、網站與管理後台。
