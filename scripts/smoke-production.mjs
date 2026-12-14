@@ -169,7 +169,7 @@ const checks = [
   ["/demo", "/showcase/ashfall/index.html"],
   ["/demo", "/showcase/hell-rider-3/index.html"],
   ["/blog", "寫給未來的自己"],
-  ["/about", "做能被使用的東西"],
+  ["/about", "團隊每天重複做的事，哪些可以交給 AI？"],
   ["/demo/ai-hub", "AI Hub"],
   ["/blog/selfie-cat-development.html", "Selfie Cat"],
   ["/showcase/mini_fantasy/", "迷你奇境"],
