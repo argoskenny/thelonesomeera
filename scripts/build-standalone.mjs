@@ -24,6 +24,16 @@ const tasks = [
     command: ["npm", "run", "build:qingtian-lane"],
   },
   {
+    name: "monsoon-run",
+    checkPath: "showcase/monsoon-run/package.json",
+    command: ["npm", "run", "build:monsoon-run"],
+  },
+  {
+    name: "taipei-titans",
+    checkPath: "showcase/taipei-titans/package.json",
+    command: ["npm", "run", "build:taipei-titans"],
+  },
+  {
     name: "mistwood",
     checkPath: "showcase/mistwood/package.json",
     command: ["npm", "run", "build:mistwood"],

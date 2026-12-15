@@ -7,6 +7,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_ORIGIN}/`, changeFrequency: "monthly", priority: 1 },
     { url: `${SITE_ORIGIN}/demo`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_ORIGIN}/showcase/qingtian-lane/index.html`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_ORIGIN}/showcase/monsoon-run/index.html`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_ORIGIN}/showcase/taipei-titans/index.html`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_ORIGIN}/showcase/mistwood/index.html`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_ORIGIN}/showcase/ashfall/index.html`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_ORIGIN}/showcase/ice-guard/index.html`, changeFrequency: "monthly", priority: 0.8 },

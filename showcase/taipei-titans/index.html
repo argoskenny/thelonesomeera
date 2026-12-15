@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iNyIgZmlsbD0iIzBiMTIxOCIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQsMTApc2NhbGUoLjg3NSkiIGZpbGw9IiNmZjUyMmEiIGQ9Ik0wIDNoNjRsLTggOUgzN3YzMWwtNSA1LTUtNVYxMkg4em05IDEzaDE0djIzbC04LTh2LTh6TTU1IDE2SDQxdjIzbDgtOHYtOHoiLz48L3N2Zz4=">
+<title>TAIPEI TITANS ｜ 台北巨神之戰</title>
+<style>/*CSS*/</style></head>
+<body data-page="loading">
+<canvas id="world"></canvas>
+<svg class="library" xmlns="http://www.w3.org/2000/svg">
+<symbol id="logo" viewBox="0 0 64 48"><path fill="currentColor" d="M0 3h64l-8 9H37v31l-5 5-5-5V12H8zm9 13h14v23l-8-8v-8zM55 16H41v23l8-8v-8z"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q6 6 0 12"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 10l5 5m0-5-5 5"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M3 6h10m4 0h4M3 12h4m4 0h10M3 18h11m4 0h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+<symbol id="controller" viewBox="0 0 24 24"><path d="M9 6h6c4-1 6 2 7 10q0 5-6-1H8Q2 21 2 16C3 8 5 5 9 6ZM5 10.5h5M7.5 8v5m7-2h1m2-2h1"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+</svg>
+<div id="loading"><svg class="logo"><use href="#logo"/></svg> TAIPEI TITANS <i></i><span>正在啟動巨神系統</span></div>
+<main id="home" class="page">
+ <div class="branding">
+ <div class="home-label"><svg class="logo"><use href="#logo"/></svg><span>台北巨神之戰</span></div>
+ <h1><span>TAIPEI</span><span>TITANS</span></h1>
+ <div class="links">
+  <button data-go="select" class="primary">開始對戰 <svg><use href="#arrow"/></svg></button>
+  <button data-go="guide"><svg><use href="#controller"/></svg>操作指南</button>
+  <button data-go="settings"><svg><use href="#settings"/></svg>遊戲設定</button>
+ </div>
+ </div>
+ <div class="place"><b></b> XINYI DISTRICT <em>/</em> TAIPEI, TW</div>
+ <div class="coordinate">25°02′ N &nbsp; 121°33′ E</div>
+</main>
+<div class="tools"><button data-go="sound" aria-label="切換音效"><svg><use id="speaker" href="#audio"/></svg></button><button data-go="full" aria-label="全螢幕"><svg><use href="#full"/></svg></button></div>
+<main id="select" class="page">
+ <button data-go="home" class="back">‹ &nbsp; 返回</button>
+ <div class="heading"><span>SELECT TITAN</span><h2>選擇巨神</h2></div>
+ <div class="positions">
+ <button class="pick dome" data-go="pick1"></button>
+ <button class="pick spire" data-go="pick0"></button></div>
+ <div class="prepare"><button data-go="difficulty" id="difficulty"></button><button data-go="fight" class="primary">出擊 <svg><use href="#arrow"/></svg></button></div>
+</main>
+<main id="intro" class="page"><div id="shot"></div><button data-go="skip" class="skip">略過演出 &nbsp; ❯❯</button></main>
+<main id="battle" class="page">
+ <header id="hud"><div id="bars1" class="bars dome"></div><span id="clock">99</span><div id="bars0" class="bars spire"></div></header>
+ <div id="msg"></div><div id="combo1" class="combo dome"></div><div id="combo0" class="combo spire"></div>
+ <div class="bottom"><div id="hints"></div><div id="powers"></div></div>
+ <button data-go="pause" id="pause" aria-label="暫停">Ⅱ</button>
+ <div id="touch"><div class="stick"><i></i></div><div id="buttons"><button data-hold="guard">防</button><button data-hold="dodge">閃</button><button data-hold="heavy">重</button><button data-hold="light">拳</button></div></div>
+</main>
+<main id="result" class="page"><div class="finish">
+ <div class="home-label" id="outcome"></div><h2 id="ending"></h2><div id="stats"></div>
+ <div class="links">
+ <button data-go="again" class="primary">再戰一場<svg><use href="#arrow"/></svg></button>
+ <button data-go="select">重新選角</button><button data-go="home">返回標題</button></div>
+</div></main>
+<aside id="overlay" hidden><section><button data-go="close" aria-label="關閉" class="close">×</button><div id="content"></div></section></aside>
+<script>/*JS*/</script></body></html>

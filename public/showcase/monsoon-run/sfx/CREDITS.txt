@@ -1,0 +1,9 @@
+暴雨林道 ‧ 自然環境錄音
+rain.wav 和 thunder.wav 使用 Antoinemax（Antoine Goumain）作品 Nature Sounds Pack。
+https://opengameart.org/content/nature-sounds-pack
+https://antoinegoumain.fr/
+原作及這兩個改編錄音採用 Creative Commons 姓名標示 4.0 國際授權。
+https://creativecommons.org/licenses/by/4.0/
+rain.wav 取自 AmbientNatureNightRainy，交叉淡化首尾並調整取樣率與音量。
+thunder.wav 取自 AmbientNatureStormRainThunder，節錄雷鳴並調整取樣率與音量。
+遊戲依天氣與距離混音、濾波並調整速度。其餘音效由程式合成。
