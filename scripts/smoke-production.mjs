@@ -147,6 +147,10 @@ async function waitUntilReady() {
 }
 
 const checks = [
+  ["/showcase/monsoon-run/index.html", "MONSOON RUN"],
+  ["/showcase/taipei-titans/index.html", "TAIPEI TITANS"],
+  ["/demo", "/showcase/monsoon-run/index.html"],
+  ["/demo", "/showcase/taipei-titans/index.html"],
   ["/showcase/qingtian-lane/index.html", "雨歇"],
   ["/showcase/mistwood/index.html", "霧棲"],
   ["/demo", "/showcase/qingtian-lane/index.html"],

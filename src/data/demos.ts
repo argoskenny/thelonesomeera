@@ -18,6 +18,22 @@ export const demos: Demo[] = [
     tags: ["Three.js", "台灣街景", "第一人稱漫遊"],
   },
   {
+    title: "MONSOON RUN｜暴雨林道",
+    description:
+      "駕著四輪驅動拉力賽車穿越暴雨林道。閃電照亮龍瀑橋，右前輪捲起泥水，趕在撞上橋欄前穩住車身，挑戰 2.94 公里的最佳紀錄。",
+    image: "/showcase/monsoon-run/cover.webp",
+    href: "/showcase/monsoon-run/index.html",
+    tags: ["Three.js", "越野拉力", "單人計時"],
+  },
+  {
+    title: "TAIPEI TITANS｜台北巨神之戰",
+    description:
+      "台北 101 與大巨蛋在雨後的信義區化身巨型機器人。選擇天穹或大地巨神，在 99 秒內抓準對手的破綻，打出決勝一擊。",
+    image: "/showcase/taipei-titans/cover.webp",
+    href: "/showcase/taipei-titans/index.html",
+    tags: ["Three.js", "機甲對戰", "台北信義區"],
+  },
+  {
     title: "霧棲｜雨後山林",
     description:
       "沿著雨後的溪流走進蕨林，聽水滴落在葉間。穿過巨木，登上稜線，看最後一束夕陽慢慢沉入山霧。",
