@@ -21,15 +21,17 @@ export default function Header() {
 
   useEffect(() => {
     const onScroll = () => header.current?.toggleAttribute("data-scrolled", window.scrollY > 20);
-    const dismiss = (event: PointerEvent) => {
-      if (menu.current && !menu.current.contains(event.target as Node)) menu.current.open = false;
+    const dismiss = (event: Event) => {
+      if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false;
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
     return () => {
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
     };
   }, []);
 
@@ -63,9 +65,6 @@ export default function Header() {
           ref={menu}
           key={pathname}
           className="mobile-navigation"
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-          }}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.currentTarget.open = false;

@@ -276,7 +276,7 @@ svg { width: 1.35em; height: 1.35em; flex-shrink: 0; stroke-width: 1.8; }
   .motion-toggle { margin: 0 0 0 auto; }
   .mobile-navigation { display: block; margin-right: -10px; }
   .menu-button { cursor: pointer; }
-  .menu-button svg { width: 25px; height: 25px; }
+  .menu-button svg { pointer-events: none; width: 25px; height: 25px; }
   .menu-button::-webkit-details-marker,
   .mobile-navigation[open] .menu-icon--open,
   .mobile-navigation:not([open]) .menu-icon--close { display: none; }
