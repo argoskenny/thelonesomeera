@@ -249,11 +249,14 @@ svg { flex: none; width: 22px; height: 22px; stroke-width: 1.5; }
     height: 44px;
     list-style: none;
   }
+  .mobile-nav summary svg { pointer-events: none; }
   .mobile-nav summary::-webkit-details-marker { display: none; }
   .mobile-nav:not([open]) svg:last-child, .mobile-nav[open] svg:first-child { display: none; }
   .mobile-nav nav {
     position: absolute;
     inset: 100% 0 auto;
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
     display: grid;
     padding: 10px var(--gutter) 28px;
     background: var(--ink);
