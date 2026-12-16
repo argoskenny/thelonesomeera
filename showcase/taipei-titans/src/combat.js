@@ -1,3 +1,4 @@
+import {suspension} from './stance.js'
 // Fixed-step combat. Coordinates are in arena space; damage is expressed in armour points.
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
@@ -9,7 +10,7 @@ export const kits=[
   light1:move('斜月',.62,44,5.8,1.05,1.3),
   light2:move('回鋒',.58,48,5.7,1.25,1.4),
   light3:move('破空',.89,76,6.1,1.6,7),
-  heavy:move('斷層斬',1.3,122,6.6,2,11,0,{down:true}),
+  heavy:move('斷層斬',1.48,122,6.6,2,11,0,{down:true}),
   special1:move('逐光突刺',.96,91,6,7.8,7,4.3,{desc:'高速突進，穿越中距離'}),
   special2:move('天際脈衝',1.34,101,24,0,6,7.5,{beam:true,desc:'掌心發射遠程光束'}),
   special3:move('八方輪斬',1.62,54,6.9,2.2,10,8.5,{beats:[.31,.48,.65],area:true,down:true,desc:'旋身橫掃，連斬三次'}),
@@ -18,16 +19,17 @@ export const kits=[
   light1:move('鋼拳',.77,59,5.25,1.15,1.6),
   light2:move('鉤拳',.79,65,5.35,1.4,1.6),
   light3:move('崩山',1.04,88,5.6,1.4,8),
-  heavy:move('隕石重錘',1.46,152,5.6,2.2,13,0,{down:true,armour:true}),
+  heavy:move('隕石重錘',1.73,152,5.6,2.2,13,0,{down:true,armour:true}),
   special1:move('巨壁衝鋒',1.28,118,5.4,8.4,12,5.4,{armour:true,down:true,desc:'霸體衝撞，擊倒對手'}),
-  special2:move('震地波',1.6,126,11,0,9,7.4,{area:true,down:true,desc:'重捶地表，範圍震波'}),
-  special3:move('擎天摔',1.78,164,4.9,1.5,10,8.2,{grab:true,beats:[.37,.68],down:true,desc:'近身抓取，無視格擋'}),
+  special2:move('震地波',1.83,126,11,0,9,7.4,{area:true,down:true,desc:'重捶地表，範圍震波'}),
+  special3:move('擎天摔',2.04,164,4.9,1.5,10,8.2,{grab:true,beats:[.37,.68],down:true,desc:'近身抓取，無視格擋'}),
   ult:move('地殼終焉',2.78,348,15,4,18,0,{area:true,armour:true,down:true,desc:'引爆地脈，大範圍重創'})}
 ]
 export const skills=['special1','special2','special3','ult']
 export const step=1/120
 function actor(i) {
  return {id:i,kit:kits[i],x:i?-7.8:7.8,y:0,z:0,vx:0,vz:0,fx:i?1:-1,fz:0,yaw:i?Math.PI/2:-Math.PI/2,
+ shock:0,shockV:0,rock:0,rockV:0,stagger:0,staggerV:0,
  hp:kits[i].hp,charge:8,guard:100,action:'idle',t:0,duration:0,phase:0,walk:0,speed:0,strafe:0,
  cd:{special1:0,special2:0,special3:0,dodge:0},queue:null,combo:0,comboTime:0,damage:0,hits:0,inv:0,
  transform:1,brain:{think:0,guard:0,x:0,z:0},flash:0,lagHP:1,hitCount:0,guardLock:0}
@@ -37,7 +39,8 @@ export function match(player=0,difficulty=1,random=Math.random){
 }
 function event(g,type,a,b,data={}){g.events.push({type,i:a.id,j:b?.id,action:a.action,...data})}
 function begin(a,k,d=0){
- a.t=a.phase=a.hitCount=0;a.action=k;a.duration=d;a.connected=false
+ if(k!=='loss')a.slammed=false
+ a.landed=a.striding=false;a.t=a.phase=a.hitCount=0;a.action=k;a.duration=d;a.connected=false
 }
 function steer(a,b,dt) {
  const [dx,dz]=unit(b.x-a.x,b.z-a.z)
@@ -130,27 +133,33 @@ function advance(g,a,b,u,dt){
   const [x,z]=unit(u.x||0,u.z||0);const speed=a.kit.speed*(x*a.fx+z*a.fz<-.2?.73:1)
   moveX=x*speed;moveZ=z*speed
  }
- let friction=['hit','down'].includes(a.action)?3.5:a.id?7.6:10.4
+ let friction=['hit','down'].includes(a.action)?3.97:a.id?6.34:8.65
  const damping=1-Math.exp(-friction*dt)
  a.vx+=(moveX-a.vx)*damping;a.vz+=(moveZ-a.vz)*damping
  a.x+=a.vx*dt;a.z+=a.vz*dt
  const amt=Math.hypot(a.vx,a.vz)/a.kit.speed
  a.speed=clamp((a.vx*a.fx+a.vz*a.fz)/a.kit.speed,-1,1)
  a.strafe=clamp((a.vx*a.fz-a.vz*a.fx)/a.kit.speed,-1,1)
- const pre=a.walk
- if(a.action==='move'||a.action==='idle')a.walk+=amt*dt*(a.id?6.35:8.1)
- if(Math.floor(a.walk/Math.PI)!==Math.floor(pre/Math.PI)&&amt>.22)event(g,'step',a,b)
+ if(a.action==='move'||a.action==='idle')a.walk+=amt*dt*Math.PI/(a.id?.483:.365)
  const travel=(f,t)=>ease((a.phase-f)/(t-f))-ease((a.phase-dt/a.duration-f)/(t-f))
  if(a.action==='dodge'){
   const h=travel(.01,.89)*(a.id?3.55:4.65)
   a.x+=a.dash[0]*h;a.z+=a.dash[1]*h
  }else if(m){
-  const h=Math.max(0,Math.min(dist(a,b)-4.68,m.travel*travel(.12,.46)))
+  const h=Math.max(0,Math.min(dist(a,b)-4.68,m.travel*travel(a.action==='special1'?.112:.176,.459)))
   a.x+=a.fx*h;a.z+=a.fz*h
   if(m.grab&&b.held){
    const p=a.phase
-   b.y=4.65*ease((p-.37)/.18)*(1-ease((p-.55)/.13));b.phase=ease((p-.37)/.28)
-   b.x=a.x+a.fx*(4.0-.5*b.y/4.65);b.z=a.z+a.fz*(4.0-.5*b.y/4.65)
+   // Match the rising waist to the path of the heavy rig's forearms.
+   // Keep the initial separation through the catch, then cast out at release.
+   const lift=ease((p-.37)/.177),drop=ease((p-.548)/.132)
+   const arc=lift*(1-drop)
+   b.y=5.67*arc
+   b.phase=clamp((p-.37)/.31,0,1)
+   const reach=b.catchDistance+(4.67-b.catchDistance)*lift-1.47*arc
+   const align=ease((p-.37)/.084)
+   b.x=a.x+(b.catchX+(a.fx*reach-b.catchX)*align)
+   b.z=a.z+(b.catchZ+(a.fz*reach-b.catchZ)*align)
   }
  }
 }
@@ -164,6 +173,7 @@ function hit(g,a,b){
  if(!b.held&&(b.inv>0||b.action==='down'||d>m.range||(!m.area&&aim<(m.beam?.973:.58))))return
  if(m.grab&&!n) {
    if(b.action==='ult')return
+   b.catchX=b.x-a.x;b.catchZ=b.z-a.z;b.catchDistance=d
    b.held=true;begin(b,'hit',.5);b.vx=b.vz=0;event(g,'grab',a,b);return
  }
  if(b.held){b.held=false;b.y=0}
@@ -187,15 +197,19 @@ function hit(g,a,b){
  const knock=(last?m.force:1.1)*(blocked?.36:armoured?.1:1)
  b.vx=a.fx*knock;b.vz=a.fz*knock
  if(!blocked&&!armoured) {
-  if(m.down&&last||b.hp<=0){begin(b,'down',1.08);b.inv=1.05}
+  if(m.down&&last||b.hp<=0){begin(b,'down',1.08);b.inv=1.05;b.slammed=!!m.grab}
   else begin(b,'hit',broken?.94:!last?.42:a.action.startsWith('light')?.43:.58)
  }
  const power=superMove?3:m.force>=8&&last?2:1
+ b.staggerV+=(blocked?1.6:armoured?2.42:4.5)*power*(b.id?.82:1)
+ a.staggerV+=(blocked?3.31:1.28)*power
+ b.shockV+=power*(blocked?1.6:2.38)
+ a.shockV+=power*.85
  g.stop=blocked?.055:power===3?.19:power===2?.114:.072
  event(g,'impact',a,b,{power,dmg,blocked,broken,counter:!!counter&&!armoured&&!blocked})
 }
 export function tick(g,u={},dt=step){
- if(g.winner!==null){g.finalTime+=dt;for(const a of g.actors){a.phase=clamp(g.finalTime/(a.action==='win'?2.1:1.25),0,1);a.flash=Math.max(0,a.flash-dt)}return}
+ if(g.winner!==null){g.finalTime+=dt;for(const a of g.actors){a.phase=clamp(g.finalTime/(a.action==='win'?2.1:1.25),0,1);a.flash=Math.max(0,a.flash-dt);suspension(g,a,dt)}return}
  if(g.stop>0){
   g.stop-=dt;if(u.press)g.actors[g.player].queue={cmd:u.press,ttl:.34};return
  }
@@ -212,6 +226,7 @@ export function tick(g,u={},dt=step){
    b.x=left;a.x=left+Math.max(2.91,min)
   }
  }
+ for(const actor of g.actors)suspension(g,actor,dt)
  // On a coincident frame resolve the more advanced startup first.
  const startA=a.t-(a.kit[a.action]?.beats?.[a.hitCount]??1)*a.duration
  const startB=b.t-(b.kit[b.action]?.beats?.[b.hitCount]??1)*b.duration

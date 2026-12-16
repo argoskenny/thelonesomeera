@@ -91,6 +91,40 @@ try{
    }
   }
  }
+ if(mode==='sound'){
+   await key('Enter')
+   await wait(520)
+   const result=await ev(async()=>{
+    qa.pause()
+    const ctx=new AudioContext()
+    await ctx.resume()
+    const input=ctx.createMediaStreamSource(qa.audio.stream())
+    const analyser=ctx.createAnalyser()
+    analyser.fftSize=2048
+    input.connect(analyser)
+    const trace=new Float32Array(analyser.fftSize)
+    async function level(muted,volume){
+      Object.assign(qa.config,{muted,volume,music:0})
+      qa.audio.volume()
+      await new Promise(r=>setTimeout(r,330))
+      qa.audio.play('impact',3,1,'ult',-.32)
+      let max=0,energy=0,n=0
+      for(let i=0;i<44;i++){
+       await new Promise(r=>setTimeout(r,18))
+       analyser.getFloatTimeDomainData(trace)
+       for(const v of trace){max=Math.max(max,Math.abs(v));energy+=v*v;n++}
+      }
+      return {peak:max,rms:Math.sqrt(energy/n)}
+    }
+    const a=[await level(false,1),await level(false,.2),await level(true,1)]
+    await ctx.close()
+    return a
+   })
+   console.log('Full / 20% / mute',result)
+   assert.ok(result[0].peak<.99&&result[0].rms>.065)
+   assert.ok(result[1].rms>0&&result[1].rms<result[0].rms*.6)
+   assert.ok(result[2].peak<1e-5)
+ }
  if(mode==='perf'){
   const result=[]
   for(const q of [1,0,2]){

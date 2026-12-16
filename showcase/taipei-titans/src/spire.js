@@ -1,3 +1,4 @@
+import {actuators} from './actuators.js'
 // 101 / 天穹巨神. Local +Z forward. The animation never exchanges model data:
 // every leaf has a tower-space berth, an FK socket, and a timed latch travel.
 import * as T from 'three'
@@ -19,7 +20,7 @@ function polar(face,x,y,z,rx=0,rz=0){
  return [cos(a)*x+sin(a)*z,y,-sin(a)*x+cos(a)*z,rx,a,rz]
 }
 export function createSpire(){
- const root=node(),rig=node(),pelvis=node(rig),chest=node(pelvis,0,2.54,0),helmPivot=node(chest,0,1.72,0)
+ const root=node(),rig=node(),pelvis=node(rig),chest=node(pelvis,0,2.54,0),helmPivot=node(chest,0,1.836,.185)
  root.name='TAIPEI 101 • 天穹巨神'
  const link={},batches=new Map(),hydraulics=new Map()
  const paint=alloy()
@@ -60,22 +61,29 @@ export function createSpire(){
     f.tube(0,h*.5,0,r,h,steel,10,r*.75)
     for(let k=0;k<5;k++)f.tube(0,(.1+.19*k)*h,0,r*(1.12-.035*k),.067,k===4?gold:iron,10)
     f.tube(0,h-.018,0,r*.85,.04,j===2?red:flux,10)
-  },helmPivot,[0,.204+.13*j,-.114],[0,base,0],.36,.79,[0,.641,0])
+  },helmPivot,[0,-.012+.16*j,-.408],[0,base,0],.36,.79,[0,.641,0])
  }
+ const lines=actuators(root,false)
  let tip
  for(const s of sides){
   const thigh=node(rig),shin=node(rig),foot=node(rig)
-  const shoulder=node(chest,s*1.88,.441,0),elbow=node(shoulder,0,-1.54,0),wrist=node(elbow,0,-1.65,0)
+  const shoulder=node(chest,s*1.88,.295,-.084),elbow=node(shoulder,0,-1.54,0),wrist=node(elbow,0,-1.65,0)
   const wing=node(chest,s*1.09,.027,-1.065)
   const toe=mount('shoe '+s,f=>shoe(f,s),foot,[],[s*.698,.48,0],.09,.421,[s*.145,.248,0])
-  mount('femur '+s,f=>leg(f,s,false),thigh,[],[s*.692,4.811,0],.09,.48,[s*.15,.27,0])
-  mount('shin '+s,f=>leg(f,s,true),shin,[],[s*.689,2.709,0],.09,.45,[s*.132,.24,0])
-  const clavicle=mount('clavicle '+s,f=>arm(f,s,false),shoulder,[],[s*.657,14.172,0],.225,.662,[s*1.65,.762,-.42],-s*.8)
-  mount('ulna '+s,f=>arm(f,s,true),elbow,[],[s*.714,12.632,0],.214,.677,[s*1.77,.603,-.593],-s*.67)
-  mount('forearm latch '+s,f=>skid(f,s,true),elbow,[s*.595,-.672,-.021,-.191,s*Q],[s*1.122,13.595,0,0,s*Q],.204,.697,[s*2.332,.671,-.285],-s*.371)
-  mount('shin latch '+s,f=>skid(f,s,false),shin,[s*.789,-.914,-.15,-.251,s*Q],[s*1.168,6.528,0,0,s*Q],.088,.462,[s*1.811,.349,.228],s*.137)
-  mount('calf latch '+s,f=>skid(f,s,false),thigh,[s*.769,-.91,-.083,-.343,s*Q],[s*1.159,8.213,0,0,s*Q],.131,.533,[s*1.721,.393,-.039],s*.113)
+  const femur=mount('femur '+s,f=>leg(f,s,false),thigh,[],[s*.692,4.811,0],.09,.48,[s*.15,.27,0])
+  const lower=mount('shin '+s,f=>leg(f,s,true),shin,[],[s*.689,2.709,0],.09,.45,[s*.132,.24,0])
+  const clavicle=mount('clavicle '+s,f=>arm(f,s,false),shoulder,[],[s*.483,14.172,0],.225,.662,[s*1.65,.762,-.42],-s*.8)
+  const radius=mount('ulna '+s,f=>arm(f,s,true),elbow,[],[s*.488,12.632,0],.214,.677,[s*1.77,.603,-.593],-s*.67)
+  mount('forearm latch '+s,f=>skid(f,s,true),elbow,[s*.595,-.672,-.021,-.191,s*Q],[s*1.027,13.595,0,0,s*Q],.204,.697,[s*2.332,.671,-.285],-s*.371)
+  mount('shin latch '+s,f=>skid(f,s,false),shin,[s*.789,-.914,-.15,-.251,s*Q],[s*.929,6.528,0,0,s*Q],.088,.462,[s*1.811,.349,.228],s*.137)
+  mount('calf latch '+s,f=>skid(f,s,false),thigh,[s*.769,-.91,-.083,-.343,s*Q],[s*.929,8.213,0,0,s*Q],.131,.533,[s*1.721,.393,-.039],s*.113)
   const glove=mount('hand '+s,f=>fist(f,s),wrist,[],[s*.731,10.982,0],.2,.681,[s*1.93,.351,-.795],-s*.591)
+  lines.pin(clavicle,[s*.612,-.415,-.24],radius,[s*.641,-.658,-.353],s,.088,.966,.483)
+  lines.pin(clavicle,[s*.608,-.458,.19],radius,[s*.601,-.552,.22],s,.075,.718,.228)
+  lines.pin(femur,[s*.617,-.846,-.38],lower,[s*.679,-.623,-.434],s,.103,.957,.28)
+  lines.pin(femur,[s*.582,-1.069,.265],lower,[s*.664,-.666,.312],s,.094,.971,.283)
+  lines.pin(lower,[s*.403,-.838,-.514],toe,[s*.371,.077,-.546],s,.085,.619,.256)
+  lines.pin(bridge,[s*.415,1.018,.451],helmet,[s*.42,-.131,.29],s,.065,.48,.156)
   const blade=node(wrist,0,-.257,0)
   if(s===-1){
     const bladeUnit=mount('honed edge',edge,blade,[],[-.731,10.731,0],.20,.681,[-1.93,.351,-.795],.24)
@@ -106,7 +114,7 @@ export function createSpire(){
       at=[[0,.13,.227,-1.62,side],[s*.587,.148,.234,-.162,side],[0,.046,.18,-1.57,-side],[-s*.461,.223,.128,-.326,-side]][q]
     }else if(row===1){
       bone=b.shin
-      at=[[s*.143,-.909,.459,.088,s*.228],[s*.557,-.883,-.074,-.104,side],[0,-.96,-.424,-.096,PI],[-s*.481,-.805,-.063,-.079,-side]][q]
+      at=[[s*.143,-.909,.459,.088,s*.228],[s*.557,-.883,-.074,-.104,side],[0,-.96,-.424,-.096,PI],[-s*.481,-.692,-.235,-.085,-side]][q]
     }else if(row===2){
       bone=b.thigh
       at=[[s*.031,-.824,.387,.048,s*.164],[s*.455,-.986,.016,.044,side],[0,-.891,-.36,.078,PI],[-s*.417,-.876,-.032,.114,-side]][q]
@@ -133,12 +141,12 @@ export function createSpire(){
    const side=s*Q
    const owner=[b.shin,b.thigh,pelvis,chest,b.elbow,b.shoulder,b.wing,b.wing][k]
    const sockets=[
-    [[s*.143,-.923,.597,-.019,s*.214],[s*.663,-.865,-.134,-.118,side],[s*.183,-.817,-.665,.102,PI],[-s*.443,-.984,-.023,.105,-side]],
-    [[s*.123,-.912,.517,.091,s*.159],[s*.598,-.792,-.025,-.208,side],[0,-.885,-.491,.036,PI],[-s*.401,-.932,-.026,.065,-side]],
+    [[s*.135,-1.094,.468,.156,s*.361],[s*.663,-.865,-.134,-.118,side],[s*.183,-.817,-.665,.102,PI],[-s*.443,-.984,-.023,.105,-side]],
+    [[s*.204,-.946,.381,.114,s*.312],[s*.598,-.792,-.025,-.208,side],[0,-.885,-.491,.036,PI],[-s*.401,-.932,-.026,.065,-side]],
     [[s*.825,-.247,.67,.21,s*.312,s*.197],[s*1.189,-.11,-.049,.232,side],[s*.758,-.318,-.648,.234,PI,-s*.107], [s*1.047,.653,-.06,-.111,side]],
     [[s*1.211,.213,.621,-.085,s*.734,s*.329],[s*1.357,.096,-.395,-.052,side],[s*.822,.054,-1.169,.065,PI], [s*.868,-.27,-.893,.116,s*2.553,s*.247]],
-    [[s*.018,-.718,.521,-.048,s*.088],[s*.531,-.652,-.008,-.065,side],[s*.035,-.705,-.55,-.098,PI],[-s*.491,-.72,-.045,-.108,-side]],
-    [[s*.303,.24,.568,.024,s*.185,s*.264],[s*.826,.213,-.148,-.117,side], [s*.221,.232,-.549,-.178,PI,-s*.218],[s*.319,.697,-.026,-1.21,s*.132,s*.129]],
+    [[s*.051,-.808,.399,-.153,s*.319],[s*.531,-.652,-.008,-.065,side],[s*.035,-.705,-.55,-.098,PI],[-s*.491,-.72,-.045,-.108,-side]],
+    [[s*.383,.165,.401,.143,s*.32,s*.443],[s*.873,.146,-.232,-.338,side], [s*.242,.232,-.651,-.234,PI,-s*.31],[s*.319,.697,-.026,-1.21,s*.132,s*.129]],
     [[s*.217,.322,.243,.028,s*.554],[s*.514,.335,-.21,-.084,side],[s*.142,.234,-.594,-.185,PI],[-s*.336,.292,-.068,-.057,-side]],
     [[s*.215,1.69,.153,.094,s*.328],[s*.503,1.62,-.368,-.15,side], [s*.136,1.62,-.704,-.262,PI],[-s*.326,1.693,-.19,-.14,-side]]
    ]
@@ -174,6 +182,13 @@ export function createSpire(){
  for(const s of sides){
   const hinge=mount('shutter axle',f=>{
    f.tube(0,.86,-.11,.314,2.771,iron,10)
+   // Louvered exhaust cap closes the dorsal tower and feeds the back ducts.
+   f.box(s*.093,2.395,-.218,1.074,.296,.824,[iron,steel],.176,.946)
+   f.box(s*.093,2.557,-.219,.961,.114,.748,[black,bronze],.097)
+   for(let k=0;k<8;k++){
+     const x=s*(.114+(k-3.5)*.102)
+     f.box(x,2.626,-.217,.043,.051,.567,k===1?bronze:steel,.012)
+   }
    for(let j=0;j<9;j++)f.tube(0,j*.286-.334,-.11,.356,.073,j%2?steel:bronze,10)
    f.tube(0,-.634,-.11,.289,.244,steel,10,.355,.217)
    f.tube(0,-.697,-.11,.215,.077,flux,10)
@@ -182,6 +197,7 @@ export function createSpire(){
  }
  // Every hydraulic stage has a constant length and a successively smaller bore.
  // Only the insertion depth changes, from the tower to the locked fighting pose.
+ const pump=lines.seal()
  let pistonCount=0
  for(const h of hydraulics.values()){
   for(let k=0;k<h.count;k++){
@@ -238,6 +254,23 @@ export function createSpire(){
     joint.quaternion.slerp(exitPose[i].rotation,value)
    })
   }
+  if(s.feet&&t===1){
+   // Solve after blending, using absolute contacts, including on interruptions.
+   for(const i of sides){
+    const g=s.feet[i],l=link[i]
+    l.foot.position.set(g.x,.48+g.lift,g.z)
+    l.foot.rotation.set(-.22*g.lift,g.yaw+i*.134-.109,0,'YXZ')
+    A.set(i*.646,0,.001).applyQuaternion(pelvis.quaternion).add(pelvis.position)
+    const reach=4.314**2-(A.x-g.x)**2-(A.z-g.z)**2
+    pelvis.position.y-=max(0,A.y-.48-g.lift-sqrt(max(6.5,reach)))
+   }
+   for(const i of sides){
+    const l=link[i]
+    A.set(i*.646,0,.001).applyQuaternion(pelvis.quaternion).add(pelvis.position)
+    H.set(i*.231,0,1).applyQuaternion(pelvis.quaternion)
+    legIK(l,A,l.foot.position,H)
+   }
+  }
   rig.updateMatrixWorld(true)
   const live=.92+.29*(s.charge??0)+.085*sin((s.time??0)*4.5)
   paint.glow.value=(.57+range(t,.056,.231)*.43)*live+(s.action==='ult'?1.31*sin(s.phase*PI):0)
@@ -278,6 +311,7 @@ export function createSpire(){
    }
   }
   pistonBank.instanceMatrix.needsUpdate=true
+  pump(range(t,.265,.847))
  }
  update({transform:0,time:0,action:'idle',phase:0})
  return {root,update,handL:link[1].hand,handR:link[-1].hand,core,head,footL:link[1].sole,footR:link[-1].sole,tip}
@@ -305,14 +339,24 @@ const wristQ=new Quat(),wristR=new Quat(),wristE=new T.Euler()
 function pose(s,pelvis,chest,head,links){
  const p=s.phase??0,a=s.action,time=s.time??0,t=s.transform??1,walk=s.walk??0
  const active=range(t,.762,.965)
- const mood=sin(time*2.08),gait=s.speed??0,sidestep=s.strafe??0
+ const mood=sin(time*1.392),gait=s.speed??0,sidestep=s.strafe??0
  const stride=min(1,Math.hypot(gait,sidestep))
- const wind=range(p,0,.265)*(1-range(p,.27,.442))
- const strike=range(p,.252,.45)*(1-range(p,.534,.976))
- const follow=range(p,.446,.642)*(1-range(p,.657,1))
+ const hammer=a==='heavy'||a==='ult'
+ const wind=range(p,0,.246)*(1-range(p,hammer?.31:.254,.447))
+ const strike=range(p,hammer?.299:.253,.454)*(1-range(p,.575,.982))
+ const follow=range(p,.445,.596)*(1-range(p,.619,.964))
+ const drive=range(p,.203,.415)*(1-range(p,.56,.957))
+ const load=range(p,.019,.167)*(1-range(p,.174,.343))
+ const braking=range(p,.421,.537)*(1-range(p,.553,.836))
+ const movingArm=a.startsWith('light')||hammer||a==='special1'||a==='special2'
+ const shock=s.shock||0,stagger=s.stagger||0
  const punch=range(p,.25,.457)*(1-range(p,.678,.995))
- const fall=a==='down'||a==='loss'?range(p,.01,.576):a==='rise'?1-range(p,.016,.967):0
- const recoil=(a==='down'||a==='loss')?.103*sin(PI*range(p,.558,.785)):0
+ // The waist is caught first. Shoulders roll over the grip, knees trail,
+ // then a short chassis rebound replaces the usual standing fall.
+ const carry=s.held?sin(PI*p):0
+ const rollOver=.598*range(p,.016,.589)+.402*range(p,.583,.985)
+ const fall=s.held?rollOver:s.slammed?1:a==='down'||a==='loss'?range(p,.01,.576):a==='rise'?1-range(p,.016,.967):0
+ const recoil=s.slammed?.155*sin(PI*range(p,.0,.213)):(a==='down'||a==='loss')?.103*sin(PI*range(p,.558,.785)):0
  const rise=a==='rise'?sin(p*PI):0
  const hit=a==='hit'?range(p,0,.226)*(1-range(p,.28,1)):0
  const guard=a==='guard'?range(p,0,.44):0
@@ -325,9 +369,10 @@ function pose(s,pelvis,chest,head,links){
  const spin=turn-.294*wheel
  const open=(1-active)*range(t,.52,.739)
  const land=range(t,.769,.879)*(1-range(t,.885,.996))
- let yaw=-.294+.084*mood,pitch=.115+.016*mood,roll=-.046
- let crouch=.121*stride*(1-.54*cos(walk*2)),side=.086*mood+stride*.179*sin(walk)
+ let yaw=-.269+.037*mood,pitch=.14+.014*mood,roll=-.038
+ let crouch=.142*stride*(1+.416*cos(walk*2)),side=.045*mood+(s.feet?s.rock:stride*.179*sin(walk))
  let advance=0,swingR=.062,swingL=-.537,foldR=-.781,foldL=-.938,outR=-.183,outL=.211
+ if(s.lineup){swingL+=.492;foldL+=.099}
  let swordPitch=.516,swordYaw=-.416,swordRoll=-.14
  switch(a){
   case 'light1':
@@ -364,19 +409,19 @@ function pose(s,pelvis,chest,head,links){
   case 'ult': {
    const end=a==='ult'?punch:strike
    yaw+=-.443*wind+.659*end+.207*follow
-   swingR+=-2.846*wind-1.355*end-.55*follow
+   swingR+=-2.842*wind-1.37*end+.476*follow
    foldR+=.428*wind+.605*end
    swingL+=-1.047*wind+.278*end
-   pitch+=-.287*wind+.283*end
+   pitch+=-.316*wind+.419*drive+.159*follow
    outR-=.274*wind
-   swordPitch+=-2.329*wind-.371*end+.278*follow
+   swordPitch+=-2.369*wind-.46*end+.812*follow
    swordYaw+=.479*wind+.587*end
-   crouch+=-.086*wind+.797*end
+   crouch+=-.058*wind+.505*drive+.414*braking
    advance=.306*end
    break
   }
   case 'special1':
-   crouch+=.633*wind+.783*strike
+   crouch+=.605*wind+.672*strike
    yaw+=-.578*wind+.773*strike
    pitch+=.276*wind+.464*strike
    swingR+=.786*wind-2.098*strike
@@ -410,6 +455,20 @@ function pose(s,pelvis,chest,head,links){
    roll+=.144*wheel*sin(PI*6*p)
    break
  }
+ if(movingArm){
+  const sign=a==='light2'?-1:1
+  // Load the trailing hip first, then pass the turning moment to the chest.
+  advance+=-.327*load+.146*drive
+  side+=sign*(-.229*load+.184*drive)
+  roll+=sign*(.114*load-.132*braking)
+  crouch+=(hammer?.432:.183)*load+.104*braking
+  foldR-=.308*braking
+ }
+ crouch+=shock
+ pitch+=.29*shock-.73*stagger
+ advance-=stagger*.638
+ swingL-=.36*stagger
+ swingR-=.46*stagger
  pitch+=.184*guard-.396*hit+.331*evade-.099*victory+.211*gait
  yaw+=-.296*guard+.473*hit-.731*evade+.222*victory+.138*stride*sin(walk)
  roll+=-.175*hit+.223*evade-.15*sidestep
@@ -421,12 +480,14 @@ function pose(s,pelvis,chest,head,links){
  swordPitch+=-1.726*guard+.384*hit-.503*evade-1.942*victory
  swordYaw+=1.292*guard-1.623*evade+.377*victory
  swordRoll+=-.711*guard+.811*evade
- const h=4.581+.049*mood-crouch
+ const h=4.546+.031*mood-crouch
  pelvis.position.set(side*(1-fall),mix(h,1.255,fall)+recoil,mix(advance,-.629,fall))
- pelvis.rotation.set(0,spin+yaw*.389*(1-fall),roll*.225*(1-fall),'YXZ')
- chest.rotation.set(mix(pitch,-1.395,fall),yaw*.611*(1-fall),roll*.762*(1-fall),'YXZ')
+ const pivot=movingArm?(a==='light2'?-1:1)*(.324*drive-.183*load-.22*braking):0
+ const twist=s.twist||0
+ pelvis.rotation.set(0,spin+(yaw*.389+pivot+.24*twist)*(1-fall),roll*.225*(1-fall),'YXZ')
+ chest.rotation.set(mix(pitch,-1.395,fall),(yaw*.611-.58*pivot+.76*twist)*(1-fall),roll*.762*(1-fall),'YXZ')
  chest.position.set(0,mix(2.55,.52,fall)+recoil*.65,mix(.015,-2.434,fall))
- head.rotation.set(-pitch*.681+.052-.141*victory+.21*fall,-yaw*.701+.044*sin(time),-roll*.787,'YXZ')
+ head.rotation.set(-pitch*.68+.044-.141*victory+.21*fall-.19*stagger,-yaw*.708+.034*sin(time)-twist*.66,-roll*.79,'YXZ')
  for(const i of sides){
   const l=links[i]
   const lift=max(0,sin(walk)*i)*stride
@@ -435,17 +496,19 @@ function pose(s,pelvis,chest,head,links){
   const ang=spin
   const foot=l.foot.position
   foot.set(cos(ang)*fx+sin(ang)*fz,.48+.414*lift+fall*.285+.021*sin(PI*fall),mix(-sin(ang)*fx+cos(ang)*fz,3.096,fall))
-  l.foot.rotation.set(-.219*lift-.46*fall,ang+i*.134-.109,0,'YXZ')
+  foot.z-=carry*(.71+.59*i)
+  foot.y+=carry*(.61-.362*i)
+  l.foot.rotation.set(-.292*carry-.219*lift-.46*fall,ang+i*.134-.109,0,'YXZ')
   A.set(i*.646,0,.001).applyQuaternion(pelvis.quaternion).add(pelvis.position)
   H.set(i*.231,0,1).applyQuaternion(pelvis.quaternion)
   H.y+=3.8*fall
   legIK(l,A,foot,H)
   const swing=mix(i<0?swingR:swingL,.326,fall)
-  const spread=mix(i<0?outR:outL,i*.663,fall)
+  const spread=mix(i<0?outR:outL,i*.663,fall)+i*.416*carry
   l.shoulder.rotation.set(swing-i*cos(walk)*gait*.414-.046*mood,i*.058,spread+i*.646*open,'ZXY')
   l.elbow.rotation.set(mix(i<0?foldR:foldL,-.411,fall),0,-i*.091,'XYZ')
   l.wing.position.z=-1.065+.339*fall
-  l.wing.rotation.set(-.356-.586*open-.374*wheel-.239*evade+.401*fall,0,-i*(.446+.025*mood+.433*open+.268*wheel),'YXZ')
+  l.wing.rotation.set(-.719+.324*stagger-.163*shock-.124*braking*(movingArm?1:0)-.32*open-.211*wheel-.154*evade+.764*fall,0,-i*(.409+.025*mood+.40*open+.24*wheel),'YXZ')
   if(i===-1||a==='special2'){
    // Parallel wrist linkage stabilises the blade and palm during torso rotations.
    wristQ.copy(pelvis.quaternion).multiply(chest.quaternion).multiply(l.shoulder.quaternion).multiply(l.elbow.quaternion).invert()
