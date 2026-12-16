@@ -26,7 +26,7 @@ for(const i of [0,1]){
    if(m.grab){simulate(g,.35);assert.ok(b.held&&b.y>0)}
    simulate(g,m.duration+.22)
    assert.equal(a.action,'idle');assert.ok(!b.held&&b.y===0)
-   assert.equal(b.kit.hp-b.hp,m.damage*(m.grab?1:m.beats.length))
+   assert.equal(b.kit.hp-b.hp,Math.round(m.damage*(i?.9:1))*(m.grab?1:m.beats.length))
    if(m.cool||action==='ult'){tick(g,{press:action});assert.equal(a.action,'idle')}
   })
  }
@@ -53,7 +53,7 @@ test('timed guard parries, held guard absorbs, grapple bypasses',()=>{
   b.brain.guard=3;simulate(g,1.64)
   if(age<0){assert.equal(a.damage,0);assert.ok(g.events.some(e=>e.type==='parry'))}
   else if(cmd==='light')assert.ok(a.damage>0&&a.damage<10)
-  else assert.equal(a.damage,a.kit.special3.damage)
+  else assert.equal(a.damage,148)
  }
 })
 test('guard break and rise grant distinct recovery windows',()=>{
@@ -67,5 +67,18 @@ test('time uses remaining armour fraction, KO and draw freeze input',()=>{
  for(const [a,b,w] of [[1,1,-1],[.89,.8,0],[0,.4,1]]){
   const {g}=spar(1);g.actors[0].hp*=a;g.actors[1].hp*=b;g.clock=step
   tick(g);assert.equal(g.winner,w);simulate(g,2,()=>({press:'heavy'}));assert.equal(g.winner,w)
+ }
+})
+test('Dome scales all eight moves by 90% before final player or CPU rounding',()=>{
+ for(const [cmd,base] of Object.entries({light1:59,light2:65,light3:88,heavy:152,special1:118,special2:126,special3:164,ult:348})){
+  for(const player of [0,1]){
+   const {g,a,b}=spar(1)
+   g.player=player
+   a.brain.think=200
+   a.action=cmd
+   a.duration=a.kit[cmd].duration
+   simulate(g,a.duration+.18)
+   assert.equal(b.kit.hp-b.hp,Math.round(base*.9*(player?1:.92)),cmd)
+  }
  }
 })
