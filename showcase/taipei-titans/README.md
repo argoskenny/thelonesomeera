@@ -62,6 +62,7 @@ npm run dev
 node build.mjs --qa
 node tests/browser.mjs verify
 node tests/browser.mjs release
+node tests/browser.mjs sound
 node tests/browser.mjs perf
 ```
 

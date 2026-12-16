@@ -1,5 +1,8 @@
+import {actuators} from './actuators.js'
 // TITAN 02 — TAIPEI DOME. Local +Z faces the opponent. Dimensions in 20 m units.
 // All moving shells use actual wedges cut out of the arena's double-curved surface.
+import {domeForge} from './dome-forge.js'
+import {plating,surfaceUV} from './foundry.js'
 import * as T from 'three';
 
 const PI=Math.PI, TAU=2*PI, H=PI/2, {sin,cos,abs,min,max,sqrt}=Math;
@@ -12,9 +15,9 @@ function bind(parent,name,x=0,y=0,z=0) {
 // Entries encode sRGB base, metal fraction, microfacet roughness, emission, coating.
 const gun=[0x25313c,.81,.36], carbon=[0x101b26,.65,.43], rubber=[0x0b1016,.34,.62],
       steel=[0x73838c,.87,.3], alloy=[0xb9c5c8,.89,.25], oxide=[0x485965,.74,.46],
-      chrome=[0xd4e0ec,.96,.165], brass=[0xcc8945,.8,.29], safety=[0xee5512,.55,.36],
-      pearl=[0xe1e5df,.54,.295], ceramic=[0xabbaba,.65,.35], glass=[0x1c3846,.58,.14],
-      vent=[0xff4a08,.2,.27,2.95], ember=[0xff9614,.35,.25,6.3], hot=[0xffce64,.21,.24,10.4],
+      chrome=[0xd4e0ec,.96,.165], brass=[0x987858,.83,.36], safety=[0x9e4826,.67,.44],
+      pearl=[0xb8b9b2,.77,.37], ceramic=[0x8a989b,.81,.39], glass=[0x1c3846,.58,.14],
+      vent=[0xdc4b16,.52,.32,.73], ember=[0xf28038,.34,.26,1.43], hot=[0xffc384,.2,.24,3.5],
       cabin=[0xffcb82,.2,.2,1.1], ice=[0xc4eeff,.2,.23,1.35];
 const coat=(color,v=1)=>[color[0],color[1],color[2],color[3]||0,v];
 const tintCache=new Map();
@@ -118,10 +121,10 @@ function material(state,rand){
         vec3 patina=texture2D(domeWear,shellUV).rgb;
         float damage=smoothstep(.52,.83,patina.g+.33*(1.-domeState.y))*(1.-domeState.y);
         float seam=0.;
-        float abrasion=smoothstep(.619,.75,patina.g)*.49+smoothstep(.734,.882,patina.r)*.32;
+        float abrasion=smoothstep(.619,.75,patina.g)*.33+smoothstep(.734,.882,patina.r)*.22;
         vec4 marking=vec4(0.);
         if(td.w>.5){
-          vec2 sheet=shellUV.xy*vec2(13.,16.);
+          vec2 sheet=shellUV.xy*vec2(11.,14.);
           vec2 uv2=vec2(shellUV.x,.25*(shellUV.y+td.w-1.));
           marking=texture2D(domeMarks,uv2)*smoothstep(.24,.74,domeState.z);
           marking*=1.-.74*abrasion;
@@ -133,7 +136,7 @@ function material(state,rand){
         float dirt=.71*abrasion+.197*smoothstep(.5,.776,patina.g);
         diffuseColor.rgb *= max(.073,1. + .59*(patina.r-.5)+.33*(patina.g-.5)-.72*damage-.51*seam-dirt);
         diffuseColor.rgb *= 1.-marking.r;
-        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.789,.129,.023),marking.g);
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.343,.094,.037),marking.g);
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.851,.872,.843),marking.b);
         diffuseColor.rgb += vec3(.065,.021,.007)*damage;
       `)
@@ -142,9 +145,10 @@ function material(state,rand){
       .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
          metalnessFactor=td.x*(1.-.46*damage-.22*marking.r);`)
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-         float power=td.z>2. ? domeState.x : mix(1.,.38,domeState.z);
+         float power=td.z>.1 && td.w<.5 && (td.z<1. || td.z>1.4) ? domeState.x : mix(1.,.38,domeState.z);
          totalEmissiveRadiance+=diffuseColor.rgb*td.z*power;
-         totalEmissiveRadiance+=vec3(2.66,.511,.042)*marking.a*domeState.x;`);
+         totalEmissiveRadiance+=vec3(.85,.21,.054)*marking.a*domeState.x;`);
+    plating(s,true);
   };
   return mat;
 }
@@ -152,11 +156,12 @@ function material(state,rand){
 // A rigid link is baked to one mesh, including all bolts, hydraulic cuffs and lights.
 // Chamfered plates retain hard machined edges and geometric specular bevels.
 function batch(parent,mat){
-  let a=[],normal=[],color=[],finish=[],uv=[],idx=[];
+  let a=[],normal=[],color=[],finish=[],uv=[],idx=[],st=[];
   let shift=vec(),q=rot();
   const v=(x,y,z)=>vec(x,y,z).applyQuaternion(q).add(shift);
   function face(points,m,tex=null){
     const p=points[0],nn=vec().subVectors(points[1],p).cross(vec().subVectors(points[2],p)).normalize();
+    surfaceUV(st,points,nn);
     const origin=a.length/3;
     if(!tintCache.has(m[0]))tintCache.set(m[0],new T.Color(m[0]));
     const c=tintCache.get(m[0]);
@@ -212,7 +217,7 @@ function batch(parent,mat){
   }
   function bake(){
     const g=new T.BufferGeometry();
-    for(let [key,src,size] of [['position',a,3],['normal',normal,3],['color',color,3],['finish',finish,4],['uv',uv,2]]){
+    for(let [key,src,size] of [['stockUV',st,4],['position',a,3],['normal',normal,3],['color',color,3],['finish',finish,4],['uv',uv,2]]){
       g.setAttribute(key,new T.Float32BufferAttribute(src,size));
     }
     g.setIndex(idx);g.computeBoundingSphere();
@@ -223,15 +228,6 @@ function batch(parent,mat){
 }
 
 const Y=[H,0,0],X=[0,H,0],B=[0,PI,0];
-function bearing(b,x,y,z,r,s=1){
-  let a=[0,H*s,0];
-  b.axle(rubber,x,y,z,r,.14,a,16);
-  b.axle(steel,x+s*.065,y,z,r*.93,.1,a,16,r*.68);
-  b.axle(vent,x+s*.121,y,z,r*.73,.03,a,16,r*.62);
-  b.axle(gun,x+s*.115,y,z,r*.6,.12,a,10);
-  b.axle(chrome,x+s*.177,y,z,r*.29,.09,a,8);
-  for(let i=0;i<8;i++) b.axle(i%4?carbon:brass,x+s*.13,y+r*.81*cos(i*PI/4),z+r*.81*sin(i*PI/4),r*.065,.045,a,6);
-}
 function piston(b,p,d,r) {
   const point=t=>vec().lerpVectors(p,d,t);
   b.rod(chrome,p,d,r*.69,9);
@@ -246,6 +242,7 @@ function grille(b,x,y,z,w,h,n,m=steel,back=false){
   for(let i=0;i<n;i++)b.panel(m,x,y+h*((i+.5)/n-.5),z+s*.063,w*.91,h/n*.44,.075,0,0,[s*.35,0,0]);
 }
 
+const forged=domeForge({gun,carbon,rubber,steel,alloy,oxide,chrome,brass,safety,pearl,ceramic,glass,vent,ember,hot,cabin,ice})
 function bodywork(base,spine,chest,head,rotor,mat) {
   let b=batch(base,mat);
   b.panel(gun,0,0,0,2.37,.94,1.48,.38,.11);
@@ -255,7 +252,7 @@ function bodywork(base,spine,chest,head,rotor,mat) {
   for(let s of [-1,1]){
     b.panel(safety,s*.785,.16,.705,.51,.21,.25,.045,.035);
     b.axle(gun,s*.85,-.06,0,.62,.84,X,12);
-    bearing(b,s*1.25,-.06,0,.47,s);
+    forged.pivot(b,s*1.25,-.06,0,.47,s);
   }
   b.bake();b=batch(spine,mat);
   for(let j=0;j<7;j++) b.axle(j%2?carbon:steel,0,j*.196,0,.86+.055*j,.195,Y,14);
@@ -296,66 +293,11 @@ function bodywork(base,spine,chest,head,rotor,mat) {
     grille(b,s*1.66,.51,-1.131,.51,1.43,8,steel,true);
     b.panel(pearl,s*1.17,1.073,.744,.58,.56,.94,.12,.058,[.24,s*.3,s*.21]);
   }
-  // Pressure vessel, stacked segmented flywheel and iris.
-  b.axle(carbon,0,.035,1.083,.935,.55,null,24);
-  b.axle(steel,0,.035,1.323,.854,.28,null,24,.685);
-  b.axle(safety,0,.035,1.42,.876,.056,null,24,.824);
-  b.axle(vent,0,.035,1.394,.697,.07,null,32,.527);
-  b.axle(gun,0,.035,1.414,.48,.17,null,24,.34);
-  b.axle(ember,0,.035,1.48,.326,.056,null,28);
-  b.axle(hot,0,.035,1.511,.211,.043,null,20);
-  for(let i=0;i<16;i++){
-    const t=TAU*i/16;
-    b.axle(carbon,.779*cos(t),.035+.779*sin(t),1.467,.047,.04,null,6);
-  }
+  forged.boiler(b);
   b.bake();b=batch(rotor,mat);
-  for(let i=0;i<12;i++) {
-    let t=TAU*i/12;
-    b.panel(i%3?alloy:brass,.59*sin(t),.59*cos(t),0,.101,.268,.112,.024,.016,[0,0,-t+.29]);
-    b.panel(steel,.36*sin(t),.36*cos(t),.004,.055,.173,.069,0,0,[0,0,-t+.36]);
-  }
+  forged.flywheel(b);
   b.bake();b=batch(head,mat);
-  b.panel(gun,0,.07,0,1.29,1.21,1.23,.29,.11);
-  b.panel(oxide,0,.029,.41,1.27,1.06,.74,.232,.13);
-  b.panel(rubber,0,.117,.76,1.05,.418,.193,.097,.034);
-  b.panel(ceramic,0,.44,.074,1.43,.67,1.44,.253,.11);
-  b.panel(pearl,0,.47,.46,.88,.693,.92,.19,.073,[.18,0,0]);
-  // An air intake, brass pressure lines and asymmetric telemetry crown.
-  b.panel(gun,0,.588,.779,.289,.516,.409,.057,.047,[.151,0,0]);
-  b.panel(oxide,0,.526,.966,.234,.389,.087,.053,.029,[.151,0,0]);
-  for(let j=0;j<3;j++) b.panel(j===0?vent:brass,0,.448+.071*j,1.026-j*.007,.137,.034,.034,.006,.004,[.136,0,0]);
-  b.panel(gun,0,.834,.013,.285,.102,.927,.037,.022);
-  for(let j=0;j<6;j++) b.panel(steel,0,.893,.362-.132*j,.248,.068,.049,.016,.013);
-  b.panel(oxide,0,-.117,.943,.141,.312,.119,.047,.029);
-  b.panel(brass,0,-.127,1.012,.092,.127,.045,.019,.013);
-  b.panel(alloy,0,-.31,.714,.68,.603,.424,.126,.075,[-.15,0,0]);
-  grille(b,0,-.333,.929,.414,.349,5,oxide);
-  for(let s of [-1,1]) {
-    b.panel(oxide,s*.348,.421,.797,.317,.266,.211,.063,.048,[.177,s*.219,s*.21]);
-    b.panel(gun,s*.351,.459,.898,.259,.107,.039,.019,.012,[.181,s*.219,s*.214]);
-    b.panel(vent,s*.352,.467,.917,.157,.034,.026,.008,0,[.181,s*.219,s*.214]);
-    b.panel(brass,s*.473,.712,.096,.079,.134,.812,.021,.026,[.023,s*.057,-s*.132]);
-    b.panel(oxide,s*.482,.643,.503,.106,.262,.154,.031,.029,[.268,s*.072,-s*.038]);
-    for(let j=0;j<4;j++){
-      b.panel(steel,s*.655,.477,-.267+j*.156,.194,.294,.126,.031,.029,[-.31,s*.069,s*.31]);
-      b.panel(gun,s*.414,-.039-j*.087,.845-j*.018,.147,.053,.046,.016,.006,[.212,s*.374,-s*.136]);
-    }
-    b.rod(brass,vec(s*.559,-.312,.658),vec(s*.465,-.618,.503),.038,7);
-    b.rod(steel,vec(s*.47,-.571,.496),vec(s*.266,-.571,.799),.049,8);
-    b.axle(oxide,s*.308,-.485,.886,.079,.08,null,8);
-    b.axle(brass,s*.308,-.485,.931,.037,.035,null,6);
-    b.panel(vent,s*.255,.108,.861,.514,.153,.079,.038,0,[0,s*.106,s*.187]);
-    b.panel(hot,s*.263,.104,.91,.401,.073,.035,.022,0,[0,s*.106,s*.187]);
-    b.panel(pearl,s*.281,.276,.8,.657,.173,.262,.051,.025,[.19,s*.184,s*.186]);
-    b.panel(gun,s*.252,.219,.922,.48,.034,.043,.011,.009,[.21,s*.178,s*.183]);
-    b.axle(carbon,s*.461,.316,.921,.044,.047,null,8);
-    b.axle(alloy,s*.461,.316,.948,.022,.023,null,6);
-    b.panel(steel,s*.427,-.19,.627,.291,.604,.45,.075,.053,[0,s*.412,-s*.275]);
-    b.panel(safety,s*.566,-.17,.559,.089,.431,.21,.036,.017,[0,s*.412,-s*.275]);
-    bearing(b,s*.647,.016,.043,.401,s);
-    b.panel(oxide,s*.723,.44,-.239,.179,.86,.36,.079,.058,[-.382,0,-s*.12]);
-    b.panel(ember,s*.716,.74,-.183,.073,.155,.096,0,0,[-.39,0,-s*.12]);
-  }
+  forged.bridge(b);
   b.bake();
 }
 
@@ -374,12 +316,13 @@ function limbs(s,chest,pelvis,mat) {
   b.panel(oxide,s*.104,.116,.922,1.39,.876,.324,.193,.049);
   grille(b,s*.13,.15,1.092,.946,.414,4,steel);
   b.panel(safety,s*.102,-.248,1.056,1.172,.112,.151,.023,.024);
-  bearing(b,s*.929,.121,.013,.714,s);
+  forged.pivot(b,s*.929,.121,.013,.714,s);
   for(let i=0;i<3;i++) {
     const h=.263+i*.224;
     b.panel(carbon,s*.98,h,-.178,.34,.125,1.241,.041,.04);
     b.panel(steel,s*1.141,h,-.17,.135,.093,1.049,.011,.02);
   }
+  forged.yoke(b,s);
   b.bake();b=batch(upper,mat);
   b.axle(gun,0,-.946,0,.477,1.344,Y,12);
   for(let j=0;j<5;j++) b.axle(j===2?brass:steel,0,-.82-.146*j,0,.514,.072,Y,12);
@@ -388,7 +331,8 @@ function limbs(s,chest,pelvis,mat) {
   }
   b.panel(oxide,s*.271,-.937,.438,.863,.773,.344,.107,.06,[.16,s*.3,-s*.073]);
   b.axle(steel,0,-1.772,0,.48,1.213,X,16);
-  bearing(b,s*.6,-1.772,0,.46,s);
+  forged.pivot(b,s*.6,-1.772,0,.46,s);
+  forged.arm(b,s);
   b.bake();b=batch(lower,mat);
   b.axle(carbon,0,-.959,0,.738,1.445,Y,12);
   b.panel(gun,0,-.916,0,1.514,1.404,1.226,.287,.145);
@@ -397,10 +341,11 @@ function limbs(s,chest,pelvis,mat) {
     b.axle(steel,u*.576,-.909,-.43,.193,1.31,Y,8);
     b.panel(safety,u*.591,-.758,.517,.158,.883,.273,.047,.043);
   }
-  for(let j=0;j<3;j++)b.axle(j===1?vent:chrome,0,-1.252-.143*j,0,.829,.083,Y,12);
+  for(let j=0;j<3;j++)b.axle(j===1?carbon:steel,0,-1.252-.143*j,0,.829,.083,Y,12);
   for(let j=0;j<6;j++){
     b.panel(j%2?steel:gun,0,-.523-.127*j,.732,.852,.082,.176,.018,.021,[-.305,0,0]);
   }
+  forged.gauntlet(b,s);
   b.bake(); b=batch(palm,mat);
   b.axle(oxide,0,.023,0,.63,.562,Y,10);
   b.axle(chrome,0,-.073,0,.709,.097,Y,12);
@@ -413,7 +358,12 @@ function limbs(s,chest,pelvis,mat) {
     b.panel(ceramic,x,y-.297,-.32,.39,.536,.76,.079,.039,[.162,0,0]);
     b.panel(gun,x,y-.394,.303,.382,.446,.444,.074,.05,[-.197,0,0]);
     b.axle(steel,x,y-.568,.267,.163,.13,Y,8);
-    b.axle(vent,x,y-.637,.267,.134,.024,Y,8,.078);
+    b.axle(steel,x,y-.637,.267,.134,.024,Y,12,.078);
+    b.axle(brass,x,y-.647,.267,.102,.025,Y,12,.069);
+    for(let j=0;j<3;j++){
+      b.panel(gun,x+.086*(j-1),y-.521,.53,.049,.182,.047,.008,.004);
+      b.panel(alloy,x+.086*(j-1),y-.536,.561,.028,.124,.031);
+    }
     b.axle(carbon,x,y-.652,.267,.066,.029,Y,6);
     b.panel(oxide,x,y-.562,-.287,.228,.097,.39,.037,.025,[.162,0,0]);
     b.panel(safety,x,y-.619,-.217,.133,.038,.226,.019,0,[.162,0,0]);
@@ -428,12 +378,13 @@ function limbs(s,chest,pelvis,mat) {
     b.axle(gun,x,-.937,-.746,.117,.183,null,8);
     b.axle(brass,x,-.937,-.846,.063,.033,null,8);
   }
-  bearing(b,s*.728,-.627,-.183,.412,s);
+  forged.pivot(b,s*.728,-.627,-.183,.412,s);
   b.panel(oxide,-s*.578,-.489,.416,.521,.562,.99,.163,.067,[.308,.274*s,-s*.1]);
   b.panel(steel,-s*.391,-.588,.727,.589,.47,.414,.145,.037,[.184,s*.173,-s*.334]);
   b.axle(gun,-s*.405,-.597,.932,.162,.063,null,10);
   b.axle(brass,-s*.405,-.597,.973,.11,.024,null,8);
   b.axle(oxide,-s*.405,-.597,.988,.062,.022,null,6);
+  forged.fist(b,s);
   b.bake(); b=batch(thigh,mat);
   b.axle(gun,0,-.909,0,.593,1.553,Y,12);
   for(let v of [-1,1]) for(let u of [-1,1]){
@@ -442,28 +393,24 @@ function limbs(s,chest,pelvis,mat) {
   b.panel(oxide,0,-.959,.257,1.285,1.241,.824,.235,.119,[.049,s*.081,-s*.173]);
   b.panel(gun,0,-.829,.618,1.063,1.228,.347,.163,.095,[.109,s*.151,-s*.166]);
   for(let j=0;j<4;j++)b.panel(j===0?safety:steel,0,-.639-.168*j,.791,.682,.095,.12,.027,.023,[.21,0,-s*.163]);
+  forged.thigh(b,s);
   b.axle(steel,0,-1.773,0,.5,1.349,X,14);
-  bearing(b,s*.665,-1.773,0,.512,s);b.bake();
+  forged.pivot(b,s*.665,-1.773,0,.512,s);b.bake();
   b=batch(shin,mat);
   b.panel(gun,0,-.831,0,1.328,1.224,1.187,.22,.127);
   b.axle(oxide,0,-1.217,0,.593,.445,Y,10);
-  b.panel(pearl,0,-.094,.563,1.215,1.105,.715,.287,.129,[-.25,s*.12,.062*s]);
-  b.panel(oxide,0,.017,.879,.792,.484,.196,.113,.051,[-.27,s*.081,.089*s]);
-  b.panel(ember,0,.076,.975,.473,.065,.055,0,0,[-.226,s*.067,.085*s]);
-  for(let u of [-1,1]){
-    b.panel(oxide,u*.445,-.11,.879,.128,.487,.149,.029,.023,[-.23,.107*s,-u*.124]);
-    b.axle(gun,u*.432,-.023,.947,.042,.049,null,6);
-    b.panel(brass,u*.301,-.295,.889,.113,.242,.087,.026,.014,[-.25,.118*s,-u*.243]);
-  }
+  b.panel(ceramic,0,-.094,.477,1.215,1.105,.688,.287,.129,[-.25,s*.12,.062*s]);
   grille(b,0,-.807,.704,.492,.423,4,steel);
   b.panel(oxide,0,-.887,.538,.87,.701,.337,.127,.075);
   for(let v of [-1,1]){
     piston(b,vec(v*.577,-.137,-.571),vec(v*.457,-1.632,-.654),.155);
     b.panel(safety,v*.486,-.704,.599,.124,.561,.159,.044,.026,[0,0,.174*v]);
   }
+  b.bake(); b=batch(guard,mat);
+  forged.greave(b,s);
   b.bake(); b=batch(boot,mat);
   b.axle(gun,0,0,0,.386,1.276,X,12);
-  bearing(b,s*.623,0,0,.355,s);
+  forged.pivot(b,s*.623,0,0,.355,s);
   b.panel(rubber,0,-.372,.287,1.629,.223,2.37,.093,.045);
   b.panel(gun,0,-.146,.311,1.583,.452,2.334,.131,.078);
   b.panel(oxide,0,.095,.074,1.412,.592,1.897,.166,.076,[.092,0,0]);
@@ -472,6 +419,7 @@ function limbs(s,chest,pelvis,mat) {
     b.panel(safety,u*.41,-.138,1.469,.398,.102,.088,.032,.023);
     for(let i=0;i<7;i++) b.panel(steel,u*.805,-.268,-.666+.306*i,.078,.222,.178,0,0,[.264,0,0]);
   }
+  forged.toe(b,s);
   b.bake();return {s,upper,shoulder,lower,palm,hand,thigh,shin,guard,boot,foot};
 }
 
@@ -520,7 +468,7 @@ function sector(root,mat,anchor,side,row,index,count,start,end,mount,rand) {
       let roll=rand();
       const stencil=(row===0&&index===0)?2:(row===1&&index===3)?3:
           (row===1&&index===1||row===2&&index===2)?4:(row===2&&index===0||row===1&&index===2)?2:1;
-      plane(coat(roll<.031?[0xb0bbbb,.59,.33]:roll<.195?[0xc4cdd0,.58,.33]:[0xd3d9dc,.56,.327],stencil),u,v,U,V);
+      plane(coat(roll<.031?[0x858e8c,.76,.36]:roll<.195?[0xa5aba9,.72,.34]:[0xbec4c1,.72,.3],stencil),u,v,U,V);
     }
     const p=point(u,v),l=point(u,V),r=point(U,v),d=point(U,V);
     const depth=facade?-.183:-.085;
@@ -551,6 +499,17 @@ function sector(root,mat,anchor,side,row,index,count,start,end,mount,rand) {
       const u=x/steps,U=(x+1)/steps;
       for(let k=0;k<2;k++){
         b.rod(steel,point(u,k?1-u:u,-.125),point(U,k?1-U:U,-.125),.042,5);
+      }
+      forged.service(b,point,row,index,side,x,steps);
+      // An external scarf joint and individually riveted edge strips.
+      if(row!==0 && (x===0||x===steps-1)){
+        let m=(u+U)/2;
+        for(let j=0;j<4;j++){
+          let v=.058+j*.226
+          b.rod(j===3?gun:steel,point(m,v,.019),point(m,v+.208,.019),.022,5)
+          b.rod(oxide,point(u,v,.029),point(U,v,.029),.028,5)
+          b.rod(alloy,point(m,v,.04),point(m,v,.077),.024,6)
+        }
       }
       // Recessed seam clips, exposed hinge at eave and intersection.
       if(x===1||x===steps-2){
@@ -705,7 +664,7 @@ function hull(root,chest,base,sides,mat,rand){
 
 // Planar two-link leg IK with an outward knee pole. The ankle stays level
 // independently of the hip compression and foot lift on the swing stroke.
-function plant(a,pelvis,lift,x,z,crouch) {
+function plant(a,pelvis,lift,x,z,crouch,toe=0) {
   const {s,thigh,shin,boot}=a;
   const delta=vec(x-pelvis.position.x-s*.881,.481+lift-pelvis.position.y,z-pelvis.position.z);
   const d=min(3.395,max(.178,delta.length())),u=delta.normalize();
@@ -721,19 +680,20 @@ function plant(a,pelvis,lift,x,z,crouch) {
   const clear=smooth(.41,.915,Math.hypot(shinIncline.x,shinIncline.z));
   a.guard.position.copy(shinIncline).multiplyScalar(.472*clear);
   a.guard.rotation.x=-.056*crouch;
-  boot.quaternion.copy(shinWorld).invert().multiply(rot(-lift*.31,s*.19,0));
+  boot.quaternion.copy(shinWorld).invert().multiply(rot(-lift*.261,s*.19+toe,0));
 }
 
 // Per-side targets [upper pitch, yaw, abduction, elbow, wrist roll]. Negative
 // pitch drives a forward swing in the model's local coordinate frame.
 function arm(a,k,p,gait,swing,braced,deploy) {
-  const {s,upper,shoulder,lower,palm}=a,lead=s===1;
+  const {s,upper,shoulder,lower,palm}=a,lead=(k==='heavy'||k==='special2'?s===-1:s===1);
   const r=[.032+s*.137+s*.471*gait,-s*.186,s*.271,-.749-.154*s-.093*s*gait,.061*s];
   const pose=(w,z)=>{for(let j=0;j<5;j++)r[j]=mix(r[j],z[j],w)};
   const thrust=[-1.488,-s*.301,s*.132,-.149,0];
   const guard=[-.786,-s*.426,s*.172,-1.665,.156*s];
   const wide=[.215,-s*.04,s*.77,-1.02,s*.172];
-  let wind=smooth(0,.256,p)*(1-smooth(.261,.445,p)), hit=smooth(.254,.445,p)*(1-smooth(.592,.979,p));
+  const hammer=k==='heavy'||k==='special2'||k==='ult'
+  const wind=smooth(0,.267,p)*(1-smooth(hammer?.312:.257,.445,p)),hit=smooth(hammer?.298:.247,.454,p)*(1-smooth(.604,.979,p));
   switch(k) {
     case 'guard':pose(braced,guard);break;
     case 'dodge':pose(sin(PI*p),[.607,.138*s,s*.671,-.672,.14*s]);break;
@@ -751,15 +711,21 @@ function arm(a,k,p,gait,swing,braced,deploy) {
     case 'light3':
       pose(wind,lead?[.72,-.311,.452,-.6,.266]:guard);
       pose(hit,lead?[-1.572,-.445,.214,-1.105,.227]:wide);break;
-    case 'heavy':
-      pose(wind,lead?[-2.98,-.363,.174,-1.116,.196]:[-.55,.364,-.545,-.583,.34]);
-      pose(hit,lead?[-1.553,-.231,.023,-.135,-.142]:[.49,.42,-.536,-.664,.261]);break;
+    case 'heavy':{
+      // Shoulder starts before elbow extension. The wrist finishes the arc
+      // against the upper body of the opponent instead of crossing its centre.
+      const chamber=smooth(0,.281,p)*(1-smooth(.448,.595,p))
+      const drop=smooth(.324,.466,p)*(1-smooth(.554,.957,p))
+      pose(chamber,lead?[-2.652,.156,-.516,-1.153,-.251]:[-.111,-.404,.356,-1.253,-.17])
+      pose(drop,lead?[-1.561,.304,-.128,-1.298,.12]:[.427,-.329,.468,-.748,-.167])
+      break
+    }
     case 'special1':
       pose(smooth(0,.211,p)*(1-smooth(.551,.974,p)),lead?[-.446,.342,.389,-1.59,-.183]:[.435,-.214,-.57,-.619,.164]);break;
     case 'special2':case 'ult':{
       const superHit=k==='ult';
-      pose(wind,superHit?[-2.972,-s*.104,s*.117,-.617,.258*s]:lead?[-2.754,-.297,.349,-1.046,.112]:wide);
-      pose(smooth(.264,.449,p)*(1-smooth(.651,.969,p)),superHit||lead?[-1.324,-s*.263,s*.034,-.157,-s*.258]:[.262,-.31,-.654,-.477,.289]);break;
+      pose(wind,superHit?[-2.972,-s*.104,s*.117,-.617,.258*s]:lead?[-2.843,.331,-.398,-.932,-.13]:wide);
+      pose(smooth(.319,.449,p)*(1-smooth(.651,.969,p)),superHit||lead?[-1.324,-s*.263,s*.034,-.157,-s*.258]:[.262,-.31,-.654,-.477,.289]);break;
     }
     case 'special3':
       pose(smooth(0,.172,p),wide);
@@ -767,6 +733,17 @@ function arm(a,k,p,gait,swing,braced,deploy) {
       pose(smooth(.371,.552,p),[-1.837,-s*.214,s*.119,-.557,-s*.263]);
       pose(smooth(.554,.679,p),[-1.22,-s*.133,s*.092,-.096,-s*.213]);
       pose(smooth(.698,1,p),[.107,-s*.186,s*.271,-.749-.154*s,.061*s]);break;
+  }
+  // Forearm lag on elevation, short rebound on extension, then recover.
+  if(hammer||k.startsWith('light')){
+    const follow=smooth(.449,.56,p)*(1-smooth(.583,.892,p))
+    const lag=smooth(.252,.336,p)*(1-smooth(.34,.449,p))
+    const throwing=k==='ult'||(k==='light2'?!lead:lead)
+    if(throwing){
+      r[0]+=(hammer?.369:.111)*follow-(hammer?.215:.075)*lag
+      r[3]-=(hammer?.428:.278)*lag+(hammer?.24:.123)*follow
+      r[4]+=.173*follow
+    }
   }
   const folded=1-smooth(.356,.827,deploy);
   pose(folded,[.15,-s*.431,s*.324,-1.502,-s*.216]);
@@ -787,6 +764,17 @@ export function createDome(){
         rotor=bind(chest,'flywheel',0,.035,1.504),head=bind(chest,'helmet',0,1.69,.416);
   bodywork(pelvis,spine,chest,head,rotor,mat);
   const left=limbs(1,chest,pelvis,mat),right=limbs(-1,chest,pelvis,mat),sides=[left,right];
+  const lines=actuators(root,true)
+  for(const {s,upper,lower,thigh,shin,boot} of sides){
+    lines.pin(chest,[s*.652,.971,.928],head,[s*.593,-.011,.329],s,.091,.466,.186)
+    lines.pin(pelvis,[s*.717,.141,.757],chest,[s*1.372,-.57,.986],s,.129,.813,.303)
+    lines.pin(upper,[s*.71,-.62,-.313],lower,[s*.848,-.419,-.471],s,.105,.943,.39)
+    lines.pin(upper,[s*.704,-.443,.461],lower,[s*.824,-.513,.438],s,.112,.782,.322)
+    lines.pin(thigh,[s*.726,-.592,-.452],shin,[s*.719,-.72,-.538],s,.123,1.068,.311)
+    lines.pin(thigh,[s*.717,-.867,.277],shin,[s*.733,-.533,.352],s,.116,.697,.337)
+    lines.pin(shin,[s*.552,-.339,-.471],boot,[s*.639,.039,-.555],s,.107,.539,.234)
+  }
+  const pump=lines.seal()
   const deploy=hull(root,chest,pelvis,sides,mat,rand);
   const tip=bind(left.palm,'impact cap',0,-1.168,0);
   // Blend interrupted actions from the actually rendered pose. A parry has
@@ -795,7 +783,7 @@ export function createDome(){
   const heels=sides.map(()=>({from:vec(),to:vec()}));
   const start=joints.map(j=>({p:vec(),q:rot()}));
   let previous='',blend=1,span=.128,previousF=0;
-  function update({time=0,dt=0,transform:f=1,action:k='idle',phase:p=0,walk=0,speed=0,hp=1,charge=0,strafe=0}={}){
+  function update({time=0,dt=0,transform:f=1,action:k='idle',phase:p=0,walk=0,speed=0,hp=1,charge=0,strafe=0,feet=null,twist=0,rock=0,stagger=0,shock=0}={}){
     if(dt>0&&dt<.12&&previousF===1&&f===1&&previous!==k){
       joints.forEach((j,i)=>{start[i].p.copy(j.position);start[i].q.copy(j.quaternion)});
       heels.forEach(h=>h.from.copy(h.to));
@@ -804,7 +792,7 @@ export function createDome(){
     if(f<1||previousF<1||dt>=.12)blend=1;
     previous=k;previousF=f;
     const motion=k==='move'||k==='idle'?min(1,Math.hypot(speed,strafe)):0;
-    const gait=cos(walk)*motion,breath=sin(time*1.706);
+    const gait=cos(walk)*motion,breath=sin(time*1.231);
     const guard=k==='guard'?smooth(0,.621,p):0,dash=k==='dodge'?sin(PI*p):0;
     const shutdown=k==='loss'?smooth(.14,.734,p):0;
     const down=k==='down'?smooth(.085,.653,p):k==='rise'?1-smooth(.057,.971,p):shutdown;
@@ -819,20 +807,20 @@ export function createDome(){
       case 'light1':yaw+=.277*wind-.441*strike;drive+=.271*strike;pitch+=.108*strike;break;
       case 'light2':yaw-=.674*wind-.473*strike;drive+=.256*strike;roll-=.144*strike;break;
       case 'light3':compression+=.694*wind;pitch+=.282*wind-.198*strike;yaw+=.531*wind-.593*strike;drive+=.453*strike;break;
-      case 'heavy':compression+=.199*wind+.536*strike;pitch+=-.314*wind+.408*strike;yaw+=.493*wind-.447*strike;roll-=.217*strike;break;
+      case 'heavy':compression+=.112*wind+.47*strike;pitch+=-.304*wind+.354*strike;yaw+=-.691*wind+.091*strike;roll+=.164*strike;break;
       case 'special1':{
         const rush=smooth(0,.221,p)*(1-smooth(.55,.982,p));
         compression+=.773*rush;yaw-=.944*rush;pitch+=.501*rush;drive+=.533*rush;roll-=.166*rush;break;
       }
       case 'special2':case 'ult':{
         const slam=smooth(.266,.45,p)*(1-smooth(.654,.996,p));
-        compression+=(k==='ult'?.965:.817)*slam+.329*wind;pitch+=1.034*slam-.314*wind;drive+=.409*slam;
-        if(k==='special2'){yaw+=.361*wind-.379*slam;roll-=.14*slam}
+        compression+=(k==='ult'?.792:.744)*slam+.329*wind;pitch+=1.034*slam-.314*wind;drive+=.409*slam;
+        if(k==='special2'){yaw+=-.383*wind+.325*slam;roll+=.136*slam}
         break;
       }
       case 'special3':{
         const grab=smooth(.14,.369,p)*(1-smooth(.37,.55,p)),hoist=smooth(.37,.55,p)*(1-smooth(.55,.679,p)),slam=smooth(.55,.68,p)*(1-smooth(.724,1,p));
-        compression+=.393*grab+1.049*slam;pitch+=.264*grab-.237*hoist+.894*slam;drive+=.213*grab+.28*slam;break;
+        compression+=.393*grab+.879*slam;pitch+=.264*grab-.237*hoist+.894*slam;drive+=.213*grab+.28*slam;break;
       }
       case 'down':case 'loss':case 'rise':drive-=.879*down;break;
       case 'win':pitch-=.236*smooth(0,.64,p);yaw-=.163*smooth(0,.72,p);break;
@@ -842,15 +830,27 @@ export function createDome(){
       pitch+=.138*drop;roll+=.074*drop;
       compression+=.088*sin(PI*smooth(.638,.819,p));
     }
+    const throwing=k.startsWith('light')||k==='heavy'||k.startsWith('special')||k==='ult'
+    const big=k==='heavy'||k==='ult'||k==='special2'
+    const coil=throwing?smooth(0,.134,p)*(1-smooth(.168,.295,p)):0
+    const push=throwing?smooth(.192,.399,p)*(1-smooth(.56,.934,p)):0
+    const brace=throwing?smooth(.428,.519,p)*(1-smooth(.556,.788,p)):0
+    const sign=k==='light2'||k==='heavy'||k==='special2'?-1:1
+    const pivot=sign*(.19*coil-.262*push+.109*brace)
+    drive+=-.292*coil+.16*push-.583*stagger
+    compression+=(big?.374:.178)*coil+(big?.271:.125)*brace+shock
+    pitch+=.246*shock-.64*stagger+.116*brace
+    roll+=sign*(-.085*coil+.101*brace)
+    yaw+=twist
     const lift=smooth(.225,.699,f),unlock=smooth(.667,.903,f),latch=smooth(.832,.91,f)*(1-smooth(.91,1,f));
     rig.position.y=-6.422*(1-lift);
     pitch+=.317*(1-unlock)+.123*latch;
     compression+=1.475*(1-unlock)+.213*latch;
-    pelvis.position.set(.156*motion*sin(walk)+.181*down,3.685-compression,drive);
-    spine.rotation.set(pitch*.561,yaw*.39,roll*.413,'YXZ');
-    chest.rotation.set(pitch*.439,yaw*.61,roll*.587,'YXZ');
+    pelvis.position.set((feet?rock:.156*motion*sin(walk))+.181*down+sign*(push*.179-coil*.197),3.685-compression,drive);
+    spine.rotation.set(pitch*.561,yaw*.39+pivot,roll*.413,'YXZ');
+    chest.rotation.set(pitch*.439,yaw*.61-pivot*.61,roll*.587,'YXZ');
     head.rotation.set(-pitch*.711+.093*down-.071*hit+.477*shutdown,-yaw*.763+.028*sin(time*.84),-roll*.593,'YXZ');
-    head.position.y=1.689-.348*(1-smooth(.617,.856,f))-.117*guard;
+    head.position.y=1.625-.132*shock-.096*brace-.348*(1-smooth(.617,.856,f))-.117*guard;
     rotor.rotation.z=time*.633+f*TAU*1.7+charge*.183;
     const energy=k==='ult'?smooth(0,.301,p)*(1-smooth(.528,.937,p)):0;
     let power=(.956+.273*charge+.079*sin(4*time)+1.633*energy)*smooth(.143,.634,f);
@@ -858,7 +858,7 @@ export function createDome(){
     state.set(power,hp,f,time);
     for(const a of sides) {
       const s=a.s,step=s*Math.asin(.993*cos(walk))/1.4524,float=max(0,-s*sin(walk));
-      const lead=k==='light2'?-1:1;
+      const lead=k==='light2'||k==='heavy'||k==='special2'?-1:1;
       const advance=k.startsWith('light')||k==='heavy'||k==='special3';
       const stepIn=smooth(.055,.403,p),recover=smooth(.573,.929,p);
       const attackFoot=advance?sin(PI*(lead===s?stepIn:recover)):0;
@@ -868,6 +868,10 @@ export function createDome(){
           (advance?(lead===s?.29:-.457)*(stepIn-recover):0);
       heels[a===left?0:1].to.set(x,float*.421*motion+.353*attackFoot,z);
       arm(a,k,p,gait,down,guard,f);
+      a.shoulder.rotation.x+=.192*shock+.144*stagger
+      a.upper.rotation.x-=.383*stagger
+      a.shoulder.position.y-=.13*shock
+      a.lower.rotation.x+=.224*stagger
     }
     if(blend<1){
       blend=min(1,blend+dt/span);
@@ -876,11 +880,40 @@ export function createDome(){
     }
     // An interpolated rotation can bury a heel in the road. Blend targets
     // then solve both knees against the blended hip, preserving contact.
+    if(feet){
+      for(const side of sides){
+        const foot=feet[side.s]
+        const reach=3.379**2-(foot.x-pelvis.position.x-side.s*.881)**2-(foot.z-pelvis.position.z)**2
+        pelvis.position.y=min(pelvis.position.y,.481+foot.lift+sqrt(max(4,reach)))
+      }
+    }
     heels.forEach(({from,to},i)=>{
       to.lerp(from,1-smooth(0,1,blend));
-      plant(sides[i],pelvis,to.y,to.x,to.z,min(1,compression))
+      const foot=feet?.[sides[i].s]
+      if(foot)to.set(foot.x,foot.lift,foot.z)
+      plant(sides[i],pelvis,to.y,to.x,to.z,min(1,compression),foot?.yaw||0)
     });
-    deploy(f);
+    // The ram has a short compression stroke. Stop its armoured knuckles
+    // at the street, including during overshoot after a heavy ground strike.
+    for(const side of sides){
+      const {palm,upper,lower}=side
+      if(!side.stroke)side.stroke=lower.position.y
+      lower.position.y=side.stroke
+      if(f<1)continue
+      palm.updateWorldMatrix(true,false)
+      const e=palm.matrixWorld.elements
+      let low=Infinity
+      for(const mesh of palm.children){
+        if(!mesh.isMesh)continue
+        const a=mesh.geometry.attributes.position.array
+        for(let j=0;j<a.length;j+=3)low=min(low,a[j]*e[1]+a[j+1]*e[5]+a[j+2]*e[9]+e[13])
+      }
+      if(low<.028){
+        const travel=min(.67,(.028-low)/max(.36,upper.matrixWorld.elements[5]))
+        lower.position.y+=travel
+      }
+    }
+    deploy(f);pump(smooth(.535,.815,f));
   }
   update();
   return {root,update,handL:left.hand,handR:right.hand,footL:left.foot,footR:right.foot,head,core,tip};

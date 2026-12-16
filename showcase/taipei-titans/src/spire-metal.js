@@ -1,13 +1,14 @@
 // Rigid machined parts. One PBR shader can draw the plating, windows and live light strips
 // in each assembly together. Surface attributes are metallic, roughness and emission.
+import {plating,surfaceUV} from './foundry.js'
 import * as T from 'three'
 const {sin,cos,PI}=Math, turn=2*PI, V=T.Vector3, M=T.Matrix4
 const coat=(hex,metal=.7,rough=.32,light=0)=>[new T.Color(hex),metal,rough,light]
-export const iron=coat(0x23323a,.76,.38), black=coat(0x101923,.48,.56), steel=coat(0x718b91,.82,.31),
- silver=coat(0xb6ccd0,.8,.24), bronze=coat(0xb06a24,.78,.38), gold=coat(0xf5bc62,.78,.25),
- jade=coat(0x118683,.61,.26), ocean=coat(0x185359,.7,.28), glass=coat(0x399993,.5,.16,-1),
- flux=coat(0x00efd8,.35,.23,1.85), white=coat(0x96faff,.15,.18,4.8), red=coat(0xff3e12,.27,.27,2.6),
- ice=coat(0x22aabb,.5,.26,.44), yellow=coat(0xff9919,.32,.29,1.6)
+export const iron=coat(0x23323a,.76,.38), black=coat(0x101923,.48,.56), steel=coat(0x718b91,.82,.31), 
+ silver=coat(0xb6ccd0,.8,.24), bronze=coat(0x796149,.83,.44), gold=coat(0xb39a70,.89,.32), 
+ jade=coat(0x496c6a,.78,.36), ocean=coat(0x294045,.75,.37), glass=coat(0x508784,.67,.19,-1),
+ flux=coat(0x5bafba,.61,.22,.91), white=coat(0xb7edff,.23,.19,2.34), red=coat(0xff3e12,.27,.27,2.6),
+ ice=coat(0x45757b,.74,.26,.19), yellow=coat(0xea9837,.65,.33,.44)
 // R: fine pitting; G: running dirt; B: chipped paint. Mip filtering keeps
 // the microscopic scratches below Nyquist when the fight camera pulls out.
 function millScale(){
@@ -46,7 +47,7 @@ export function alloy(){
    .replace('#include <begin_vertex>',`#include <begin_vertex>
     finish=surface; basis=position; texCoord=uv;
     #ifdef USE_INSTANCING
-    texCoord.x+=float(gl_InstanceID)*13.;
+    texCoord+=vec2(21.,7.)*float(gl_InstanceID);
     basis.x+=float(gl_InstanceID)*1.36;
     #endif
     `)
@@ -77,24 +78,25 @@ export function alloy(){
         float bank=pix(floor(texCoord/vec2(3.,1.)));
         float aa=min(0.45,max(fwidth(texCoord.x),fwidth(texCoord.y))*.4);
         float pane=smoothstep(.055-aa,.09+aa,min(q.x,1.-q.x))*smoothstep(.135-aa,.255+aa,q.y)*(1.-smoothstep(.89-aa,.94+aa,q.y));
-        float lamplight=smoothstep(.86,.97,.64*bank+.36*tone);
+        float lamplight=smoothstep(.805,.974,.64*bank+.36*tone);
         vec3 lights=mix(vec3(.25,.65,.77),vec3(1.,.72,.41),step(.65,tone));
         diffuseColor.rgb*=mix(vec3(.29,.33,.36),vec3(.61+.59*tone),pane);
         diffuseColor.rgb*=.81+.19*smoothstep(.08,.6,q.y);
-        totalEmissiveRadiance+=pane*(lamplight*lights*1.12+vec3(.006,.049,.045));
-        roughnessFactor+=.22*(1.-pane);
+        totalEmissiveRadiance+=pane*(lamplight*lights*.54+vec3(.003,.019,.018));
+        roughnessFactor=mix(.48,.153+.10*tone,pane);
         metalnessFactor+=.16*(1.-pane);
       }
       diffuseColor.rgb*=1.-.78*ash;
       roughnessFactor=clamp(roughnessFactor,.095,.93);
       totalEmissiveRadiance+=max(0.,finish.z)*vColor.rgb*live*(1.-.8*ash);
     `)
+  plating(s,false)
  }
  return {mat,glow,damage}
 }
 const up=new V(0,1,0)
 export class Forge {
- p=[];n=[];rgb=[];f=[];uv=[];idx=[];m=new M()
+ p=[];n=[];rgb=[];f=[];uv=[];idx=[];st=[];m=new M()
  mount(mat,draw){const prev=this.m;this.m=prev.clone().multiply(mat);draw();this.m=prev}
  local(x,y,z,rx,ry,rz,draw){
   this.mount(new M().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')).setPosition(x,y,z),draw)
@@ -102,6 +104,7 @@ export class Forge {
  face(raw,c,u=1,v=1) {
   const a=raw.map(pt=>new V(...pt).applyMatrix4(this.m))
   const n=new V().subVectors(a[1],a[0]).cross(new V().subVectors(a[2],a[0])).normalize()
+  surfaceUV(this.st,a,n)
   const k=this.p.length/3
   for(let i=0;i<a.length;i++){
    this.p.push(a[i].x,a[i].y,a[i].z);this.n.push(n.x,n.y,n.z);this.rgb.push(c[0].r,c[0].g,c[0].b)
@@ -164,7 +167,7 @@ export class Forge {
  }
  bake(){
   const geo=new T.BufferGeometry()
-  for(const [key,items,d] of [['position',this.p,3],['normal',this.n,3],['color',this.rgb,3],['surface',this.f,3],['uv',this.uv,2]])geo.setAttribute(key,new T.Float32BufferAttribute(items,d))
+  for(const [key,items,d] of [['stockUV',this.st,4],['position',this.p,3],['normal',this.n,3],['color',this.rgb,3],['surface',this.f,3],['uv',this.uv,2]])geo.setAttribute(key,new T.Float32BufferAttribute(items,d))
   geo.setIndex(this.idx);geo.computeBoundingSphere()
   return geo
  }
