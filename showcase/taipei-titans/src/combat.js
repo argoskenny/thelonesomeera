@@ -15,7 +15,7 @@ export const kits=[
   special2:move('天際脈衝',1.34,101,24,0,6,7.5,{beam:true,desc:'掌心發射遠程光束'}),
   special3:move('八方輪斬',1.62,54,6.9,2.2,10,8.5,{beats:[.31,.48,.65],area:true,down:true,desc:'旋身橫掃，連斬三次'}),
   ult:move('天穹裂界',2.55,308,28,2.5,16,0,{beam:true,armour:true,down:true,desc:'塔尖聚能，全線貫穿'})},
- {name:'大地巨神',title:'TAIPEI DOME',type:'重裝型',hp:1220,speed:4.8,
+ {name:'大地巨神',title:'TAIPEI DOME',type:'重裝型',hp:1220,speed:4.8,attackScale:.9,
   light1:move('鋼拳',.77,59,5.25,1.15,1.6),
   light2:move('鉤拳',.79,65,5.35,1.4,1.6),
   light3:move('崩山',1.04,88,5.6,1.4,8),
@@ -187,7 +187,7 @@ function hit(g,a,b){
  if(guarding)b.guard-=m.damage*(b.id?.33:.43)
  const broken=guarding&&b.guard<=0,blocked=guarding&&!broken
  if(broken){b.guard=0;b.guardLock=1.18}
- const dmg=Math.min(b.hp,Math.round(m.damage*(blocked?(superMove?.36:b.id?.08:.13):counter?1.15:1)*(a.id===g.player?1:[.64,.92,1.09][g.difficulty])*(a.combo>3?.8:1)))
+ const dmg=Math.min(b.hp,Math.round(m.damage*(a.kit.attackScale??1)*(blocked?(superMove?.36:b.id?.08:.13):counter?1.15:1)*(a.id===g.player?1:[.64,.92,1.09][g.difficulty])*(a.combo>3?.8:1)))
  const armoured=b.kit[b.action]?.armour&&b.phase<.6&&!superMove&&!m.grab
  b.hp=Math.max(0,b.hp-dmg);b.flash=.19
  if(!superMove)a.charge=Math.min(100,a.charge+dmg*.117+1.4)
