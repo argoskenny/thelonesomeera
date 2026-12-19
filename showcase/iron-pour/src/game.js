@@ -5,8 +5,8 @@ export const MIN_KG = 4.5
 export const CAPACITY = 5.3
 export const REWARD = 100
 export const PENALTY = 50
-const FAST_RATE = 1.51
-const FINISH_RATE = 0.4
+const FAST_RATE = 1.59
+const FINISH_RATE = 0.42
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n))
 
 // Keep a reading just outside the tolerance from rounding into the passing band.
@@ -16,7 +16,7 @@ export function displayKg(kg) {
   return kg.toFixed(2)
 }
 
-// A fully aligned pour reaches 4.5 kg in ~3.2 s, including the initial tilt.
+// A fully aligned pour reaches 4.5 kg in ~3.1 s, including the initial tilt.
 // Leave progressively less time to release, change molds and correct drift.
 const levels = [
   { seconds: 30, interval: 6 },
