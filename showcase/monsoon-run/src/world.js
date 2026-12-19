@@ -51,11 +51,14 @@ export async function world(){
   const ratio=camera.aspect
   let fov=54+v*.31
   if(mode==='hero'){
-   const theta=p.a+.592+.054*sin(.198*t)
-   const range=7.9*max(1,1.67/ratio)
+   // Keep the portrait camera on the road. Widen the lens on tall screens
+   // instead of pulling the camera back through the hillside.
+   const portrait=ratio<1
+   const theta=p.a+(portrait?.34:.592)+.054*sin(.198*t)
+   const range=portrait?8.4:7.9*max(1,1.67/ratio)
    camera.position.set(p.x-sin(theta)*range,c.y+1.58+cos(.32*t)*.13,p.z+cos(theta)*range)
-   const pan=ratio>1.17?Math.min(2.48,ratio*.92):0
-   target.set(p.x-pan*cos(theta),c.y+1.26+(ratio<1.17?2.7:0),p.z-pan*sin(theta))
+   const pan=portrait?-.31:ratio>1.17?Math.min(2.48,ratio*.92):0
+   target.set(p.x-pan*cos(theta),c.y+(portrait?1.85:ratio<1.17?3.96:1.26),p.z-pan*sin(theta))
    fov=40
   } else if(mode==='hood'){
    fov=68+v*.24
@@ -76,6 +79,7 @@ export async function world(){
    target.set(p.x+sin(look)*5.66+shake*sin(t*38),camY+.99+camGrade*4.75,p.z-cos(look)*5.66)
   }
   camera.fov=fov+(ratio<1.16?9:0)
+  if(mode==='hero'&&ratio<1)camera.fov=max(49,2*Math.atan(.27/ratio)*180/Math.PI)
   camera.updateProjectionMatrix();camera.lookAt(target)
   if(mode!=='hero')camera.rotateZ((c.body?0:c.roll*(i.hood?.68:.105)+clamp(c.rate,-.64,.64)*.037)+shake*.04*sin(t*42))
  }
