@@ -40,6 +40,15 @@ export const demos: Demo[] = [
     tags: ["Three.js", "機甲對戰", "台北信義區"],
   },
   {
+    category: "互動體驗",
+    title: "寂靜的重量｜The Weight of Silence",
+    description:
+      "點開懸浮雕像的裂縫，跟著紅花瓣穿過日蝕。潛入鯨骨拱廊，循著水母的心跳，走到白花盛開的黎明。",
+    image: "/showcase/weight-of-silence/cover.webp",
+    href: "/showcase/weight-of-silence/index.html",
+    tags: ["Three.js", "七幕互動藝術", "空間音效"],
+  },
+  {
     category: "遊戲",
     title: "澆注｜Iron Pour",
     description:

@@ -35,6 +35,7 @@
     "sync:static": "node scripts/sync-static-apps.mjs",
     "build:qingtian-lane": "npm --prefix showcase/qingtian-lane run build",
     "build:monsoon-run": "npm --prefix showcase/monsoon-run run build -- --outDir ../../public/showcase/monsoon-run --emptyOutDir",
+    "build:weight-of-silence": "npm --prefix showcase/weight-of-silence run build",
     "build:iron-pour": "npm --prefix showcase/iron-pour run build -- --outDir ../../public/showcase/iron-pour --emptyOutDir",
     "build:taipei-titans": "npm --prefix showcase/taipei-titans run build && node scripts/publish-titans.mjs",
     "build:mistwood": "npm --prefix showcase/mistwood run build",
