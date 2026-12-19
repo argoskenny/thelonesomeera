@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { demos } from "../src/data/demos";
 import { demoPages } from "../src/data/demo-pages";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -62,6 +63,7 @@ test("sitemap lists canonical pages, the Hell Rider series and standalone articl
     "/showcase/qingtian-lane/index.html",
     "/showcase/monsoon-run/index.html",
     "/showcase/taipei-titans/index.html",
+    "/showcase/echoes-of-light/index.html",
     "/showcase/resonance/index.html",
     "/showcase/neon-deity/index.html",
     "/showcase/weight-of-silence/index.html",
@@ -156,4 +158,28 @@ test("interactive artwork metadata matches each work and its own image", () => {
     }
   }
   assert.equal(descriptions.size, 3);
+});
+
+test("Demo lists Echoes of Light once and the collection links to all three works", () => {
+  const href = "/showcase/echoes-of-light/index.html";
+  const children = ["resonance", "neon-deity", "weight-of-silence"].map(
+    slug => `/showcase/${slug}/index.html`,
+  );
+  assert.deepEqual(
+    demos.filter(d => d.href === href || children.includes(d.href)).map(d => d.href),
+    [href],
+  );
+  const collection = demos.find(d => d.href === href);
+  assert.deepEqual(collection?.works?.map(d => d.href), children);
+
+  const html = readFileSync(path.join(repoRoot, "public", href), "utf8");
+  const links = [...html.matchAll(/href="(\/showcase\/[^"]+\/index\.html)"/g)];
+  assert.deepEqual(links.map(match => match[1]), children);
+  assert.match(html, /href="\/demo"/);
+  const schema = html.match(/id="demo-work">(.+?)<\/script>/);
+  assert.ok(schema);
+  const data = JSON.parse(schema[1]);
+  assert.equal(data["@type"], "CollectionPage");
+  assert.deepEqual(data.hasPart.map((item: { url: string }) => item.url),
+    children.map(child => SITE_ORIGIN + child));
 });

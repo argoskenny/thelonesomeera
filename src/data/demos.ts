@@ -8,38 +8,12 @@ export type Demo = {
   href: string;
   tags: string[];
   seo?: { description: string; imageAlt: string };
+  works?: Demo[];
   imagePosition?: string;
   external?: boolean;
 };
 
-export const demos: Demo[] = [
-  {
-    category: "互動體驗",
-    title: "雨歇｜青田十二巷",
-    description:
-      "雨停了，跟著水窪裡的燈影穿過青田十二巷，沿途逛逛雜貨店，轉進掛滿紅燈籠的廟埕，抬頭看最後一抹晚霞。",
-    image: "/showcase/qingtian-lane/cover.webp",
-    href: "/showcase/qingtian-lane/index.html",
-    tags: ["Three.js", "台灣街景", "第一人稱漫遊"],
-  },
-  {
-    category: "遊戲",
-    title: "MONSOON RUN｜暴雨林道",
-    description:
-      "駕著四輪驅動拉力賽車穿越暴雨林道。閃電照亮龍瀑橋，右前輪捲起泥水，趕在撞上橋欄前穩住車身，挑戰 2.94 公里的最佳紀錄。",
-    image: "/showcase/monsoon-run/cover.webp",
-    href: "/showcase/monsoon-run/index.html",
-    tags: ["Three.js", "越野拉力", "單人計時"],
-  },
-  {
-    category: "遊戲",
-    title: "TAIPEI TITANS｜台北巨神之戰",
-    description:
-      "台北 101 與大巨蛋在雨後的信義區化身巨型機器人。選擇天穹或大地巨神，在 99 秒內抓準對手的破綻，打出決勝一擊。",
-    image: "/showcase/taipei-titans/cover.webp",
-    href: "/showcase/taipei-titans/index.html",
-    tags: ["Three.js", "機甲對戰", "台北信義區"],
-  },
+const echoesWorks: Demo[] = [
   {
     category: "互動體驗",
     title: "RESONANCE｜共振",
@@ -78,6 +52,50 @@ export const demos: Demo[] = [
     },
     href: "/showcase/weight-of-silence/index.html",
     tags: ["Three.js", "七幕互動藝術", "空間音效"],
+  },
+];
+
+export const demos: Demo[] = [
+  {
+    category: "互動體驗",
+    title: "雨歇｜青田十二巷",
+    description:
+      "雨停了，跟著水窪裡的燈影穿過青田十二巷，沿途逛逛雜貨店，轉進掛滿紅燈籠的廟埕，抬頭看最後一抹晚霞。",
+    image: "/showcase/qingtian-lane/cover.webp",
+    href: "/showcase/qingtian-lane/index.html",
+    tags: ["Three.js", "台灣街景", "第一人稱漫遊"],
+  },
+  {
+    category: "遊戲",
+    title: "MONSOON RUN｜暴雨林道",
+    description:
+      "駕著四輪驅動拉力賽車穿越暴雨林道。閃電照亮龍瀑橋，右前輪捲起泥水，趕在撞上橋欄前穩住車身，挑戰 2.94 公里的最佳紀錄。",
+    image: "/showcase/monsoon-run/cover.webp",
+    href: "/showcase/monsoon-run/index.html",
+    tags: ["Three.js", "越野拉力", "單人計時"],
+  },
+  {
+    category: "遊戲",
+    title: "TAIPEI TITANS｜台北巨神之戰",
+    description:
+      "台北 101 與大巨蛋在雨後的信義區化身巨型機器人。選擇天穹或大地巨神，在 99 秒內抓準對手的破綻，打出決勝一擊。",
+    image: "/showcase/taipei-titans/cover.webp",
+    href: "/showcase/taipei-titans/index.html",
+    tags: ["Three.js", "機甲對戰", "台北信義區"],
+  },
+  {
+    category: "互動體驗",
+    title: "Echoes of Light｜光的迴聲",
+    description:
+      "戴上耳機，撥動《共振》的粒子琴弦，喚醒《電子神祇》的霓虹晶核，或潛入《寂靜的重量》的鯨骨拱廊。",
+    image: "/showcase/echoes-of-light/cover.webp",
+    href: "/showcase/echoes-of-light/index.html",
+    tags: ["互動藝術", "聲音設計", "WebGL"],
+    seo: {
+      description: "《光的迴聲》收錄三件互動聲光作品。選擇 RESONANCE 共振、NEON DEITY 電子神祇或《寂靜的重量》，在瀏覽器裡用指尖演奏粒子、光雕與空間音效。",
+      imageAlt: "《光的迴聲》選集依序展示《共振》的白色粒子、《電子神祇》的霓虹晶核與《寂靜的重量》的白色雕像。",
+    },
+    works: echoesWorks,
   },
   {
     category: "遊戲",
