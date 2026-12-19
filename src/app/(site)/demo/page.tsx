@@ -8,6 +8,7 @@ export const metadata: Metadata = createPageMetadata({
   title: "Demo",
   description: "遊戲、互動實驗與小型產品；每一個 Demo 都能直接打開試玩。",
   path: "/demo",
+  image: { path: "/images/demo-og/demo.jpg", width: 1200, height: 630, alt: "Demo 作品集" },
 });
 
 export default function DemoPage() {

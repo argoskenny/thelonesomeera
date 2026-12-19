@@ -9,9 +9,9 @@ export const metadata: Metadata = createPageMetadata({
   description: "把相同題目交給不同 AI 模型，直接比較 32 個可開啟的介面、3D 與遊戲實驗。",
   path: "/demo/ai-hub",
   image: {
-    path: "/images/ai-hub-card.png",
-    width: 1672,
-    height: 941,
+    path: "/images/demo-og/ai-hub.jpg",
+    width: 1200,
+    height: 630,
     alt: "AI Hub 模型實驗室",
   },
 });
