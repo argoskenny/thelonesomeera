@@ -40,6 +40,15 @@ export const demos: Demo[] = [
     tags: ["Three.js", "機甲對戰", "台北信義區"],
   },
   {
+    category: "遊戲",
+    title: "澆注｜Iron Pour",
+    description:
+      "握穩晃動的鐵水包，跟著向右移動的砂模，對準澆口倒入鐵水。看準綠色區間收手，挑戰五關逐漸加速的鑄造產線。",
+    image: "/showcase/iron-pour/art/cover.webp",
+    href: "/showcase/iron-pour/index.html",
+    tags: ["Three.js", "第一人稱模擬", "限時挑戰"],
+  },
+  {
     category: "互動體驗",
     title: "霧棲｜雨後山林",
     description:

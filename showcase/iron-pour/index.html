@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+    <meta name="theme-color" content="#0c1013">
+    <link rel="icon" href="./brand.svg">
+    <link rel="preload" as="image" href="./art/cover.webp">
+    <title>澆注 ｜ Iron Pour</title>
+  </head>
+  <body>
+    <main id="app" data-screen="menu">
+      <div id="workshop" hidden>
+        <div class="backdrop"></div>
+        <canvas id="game" aria-label="第一人稱鐵水澆注台"></canvas>
+        <div class="vignette"></div>
+      </div>
+      <div id="cover">
+        <canvas id="embers"></canvas>
+      </div>
+      <section id="menu" aria-label="主選單">
+        <div class="branding"><img src="./brand.svg" alt="">FOUNDRY <span>SIMULATOR</span></div>
+        <div class="mainMenu">
+          <h1>澆注</h1>
+          <div class="subtitle">IRON POUR</div>
+          <nav>
+            <button class="primary" id="start"><i data-icon="play"></i><span>開始遊戲</span></button>
+            <button class="navItem" id="select"><i data-icon="layers"></i>關卡選擇</button>
+            <button class="navItem" id="instructions"><i data-icon="book"></i>操作說明</button>
+          </nav>
+        </div>
+      </section>
+      <section id="hud" aria-label="澆注狀態" hidden>
+        <div class="orders">
+          <div><small>關卡</small><b id="stage">01</b></div>
+          <div class="count"><small>成功</small><b id="complete">0</b></div>
+          <div class="count"><small>失敗</small><b id="failed">0</b></div>
+          <div class="points"><small>分數</small><b id="score">0</b></div>
+        </div>
+        <div id="timer"><i data-icon="clock"></i><span id="clock">00:30</span></div>
+        <div id="reticle">
+          <svg viewBox="-30 -30 60 60">
+            <circle r="19"/><path d="M0 -26V-9M0 9V26M-26 0H-9M9 0H26"/><circle class="dot" r="2"/>
+            <circle id="progress" r="19" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90)"/>
+          </svg>
+          <span>放開</span>
+        </div>
+        <div id="feedback" role="status"></div>
+        <div id="meter">
+          <div class="gaugeLine">
+            <i data-icon="drop"></i>
+            <div id="prompt">對準澆口</div>
+            <strong id="weight">0.00</strong><em>kg</em>
+          </div>
+          <div class="gauge" aria-hidden="true"><div id="amount"></div></div>
+          <div class="range">合格範圍　<span id="limits"></span> kg</div>
+        </div>
+        <div class="guide"><span class="desktopGuide"><i data-icon="mouse"></i>移動瞄準　長按左鍵澆注</span><span class="touchGuide">拖曳準星瞄準</span></div>
+        <button id="touchPour"><i data-icon="drop"></i>按住澆注</button>
+      </section>
+      <div id="shade" hidden>
+        <section role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="dialog"></section>
+      </div>
+      <div class="controls">
+        <button id="sound" class="tool" aria-label="關閉音效" title="關閉音效"><i data-icon="sound"></i></button>
+        <button id="fullscreen" class="tool" aria-label="全螢幕" title="全螢幕"><i data-icon="expand"></i></button>
+        <button id="pause" class="tool" aria-label="暫停" title="暫停 (Esc)" hidden><i data-icon="pause"></i></button>
+      </div>
+      <div id="loading" hidden>準備澆注台…</div>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -28,6 +28,7 @@ jobs:
             showcase/qingtian-lane/package-lock.json
             showcase/monsoon-run/package-lock.json
             showcase/taipei-titans/package-lock.json
+            showcase/iron-pour/package-lock.json
             showcase/mistwood/package-lock.json
             showcase/ashfall/package-lock.json
             showcase/hell-rider-3/package-lock.json
