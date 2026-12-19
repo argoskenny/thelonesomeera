@@ -21,6 +21,33 @@ const normal={gas:0,brake:0,turn:0,hand:false}
 async function run(){
  const ui=await interfaceLayer(),ctx=await world(),c=new Drive(),audio=createAudio()
  const g={car:c,phase:'menu',elapsed:0,penalty:0,cp:0,best:readBest(),record:false,mute:false,pad:false,hide:false,timer:0,fade:0,msg:0,message:''}
+ g.touch=navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches
+ const drive=document.querySelector('#drive')
+ const held=new Map()
+ const pressing=name=>[...held.values()].some(button=>button.dataset.hold===name)
+ function release(id){
+   const button=held.get(id)
+   held.delete(id)
+   if(button&&!pressing(button.dataset.hold))button.classList.remove('pressed')
+ }
+ function clearTouch(){
+   for(const id of held.keys())release(id)
+ }
+ drive.addEventListener('pointerdown',e=>{
+   const button=e.target.closest('[data-hold]')
+   if(!button)return
+   e.preventDefault()
+   button.setPointerCapture(e.pointerId)
+   held.set(e.pointerId,button)
+   button.classList.add('pressed')
+ })
+ for(const type of ['pointerup','pointercancel','lostpointercapture']){
+   drive.addEventListener(type,e=>release(e.pointerId))
+ }
+ drive.addEventListener('contextmenu',e=>e.preventDefault())
+ drive.addEventListener('click',e=>{
+   if(e.target.dataset.action)onAction(e.target.dataset.action)
+ })
  const keys=new Set()
  const pads=new Set()
  let before='',from='',controls={...normal},t=0,acc=0,mud=.03,rain=.74,hood=false,previous=0
@@ -37,6 +64,7 @@ async function run(){
  }
  function beep(final){events.push(['beep',final]);audio.beep(final)}
  function start(){
+   clearTouch()
    g.phase='count';g.elapsed=g.cp=g.penalty=g.fade=g.msg=0;g.timer=3;g.hide=false;g.record=false
    ctx.reset();c.reset();mud=.03;acc=0;controls={...normal}
    beep(false)
@@ -50,7 +78,7 @@ async function run(){
  }
  function pause(){
    if(g.phase==='pause'){g.phase=before;previous=0}
-   else if(['race','count'].includes(g.phase)){before=g.phase;g.phase='pause';keys.clear()}
+   else if(['race','count'].includes(g.phase)){before=g.phase;g.phase='pause';keys.clear();clearTouch()}
  }
  function onAction(key,gesture=true){
   if(gesture&&key!=='full')audio.start()
@@ -82,7 +110,7 @@ async function run(){
   else if(e.code==='Space'&&['menu','finish'].includes(g.phase))onAction('start')
  })
  addEventListener('keyup',e=>keys.delete(e.code))
- function loseFocus(){keys.clear();if(!test&&['count','race'].includes(g.phase))pause()}
+ function loseFocus(){keys.clear();clearTouch();if(!test&&['count','race'].includes(g.phase))pause()}
  addEventListener('blur',loseFocus)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus();previous=0})
  function input(){
@@ -103,8 +131,8 @@ async function run(){
      hand=pressed(0)
    }else pads.clear()
    const down=(a,b)=>keys.has(a)||keys.has(b)
-   const turn=Number(down('ArrowRight','KeyD'))-Number(down('ArrowLeft','KeyA'))
-   return {gas:down('ArrowUp','KeyW')?1:throttle,brake:down('ArrowDown','KeyS')?1:braking,hand:hand||keys.has('Space'),turn:turn||x}
+   const turn=Number(down('ArrowRight','KeyD')||pressing('right'))-Number(down('ArrowLeft','KeyA')||pressing('left'))
+   return {gas:down('ArrowUp','KeyW')||pressing('gas')?1:throttle,brake:down('ArrowDown','KeyS')||pressing('brake')?1:braking,hand:hand||pressing('hand')||keys.has('Space'),turn:turn||x}
  }
  function advance(u){
    if(g.phase==='count'){
@@ -152,6 +180,11 @@ async function run(){
   events=[]
   audio.update(i)
   c.impact=c.land=0
+  const visible=g.touch&&(g.phase==='count'||g.phase==='race')
+  if(drive.hidden===visible){
+    drive.hidden=!visible
+    if(!visible)clearTouch()
+  }
   ui.draw(g)
  }
  function loop(ms){

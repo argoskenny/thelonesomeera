@@ -148,7 +148,7 @@ export async function interfaceLayer(){
    text(course.checks.length+' 個檢查點',245,383,17,white,600,face,'left',2)
    c.restore()
    const by=small?H-258:y+factor*451
-   button('start','開始挑戰',x-1,by,288,true,g.pad?'A':'ENTER')
+   button('start','開始挑戰',x-1,by,288,true,g.touch?'':g.pad?'A':'ENTER')
    button('help','操作說明',x+333,by+4,181)
    const bot=H-57
    if(!small){
@@ -169,16 +169,21 @@ export async function interfaceLayer(){
    const x=W/2-310,y=H/2-312
    stripes(x,y+3,29);text('操作說明',x+64,y+18,31,white,900,face,'left',5)
    const rows=[['加速','W  /  ↑','RT'],['煞車、倒車','S  /  ↓','LT'],['轉向','A  D  /  ←  →','左搖桿'],['手煞車','Space','A'],['切換視角','C','Y'],['車輛復位  +3 秒','R','X'],['暫停、繼續','Esc  /  P','選單'],['重新挑戰','N','檢視']]
-   for(const [j,arr] of [['操作','鍵盤','Xbox'],...rows].entries()){
+   if(g.touch){
+     const labels=['油門','煞車（停車後長按倒車）','◀  /  ▶','手煞車','視角','復位','暫停 / 繼續駕駛','暫停 → 重新挑戰']
+     rows.forEach((row,i)=>{row[1]=labels[i];row[2]=''})
+   }
+   for(const [j,arr] of [g.touch?['操作','觸控','']:['操作','鍵盤','Xbox'],...rows].entries()){
     const yy=y+93+j*53
     for(let k=0;k<3;k++)text(arr[k],x+[0,256,540][k],yy,j?19:16,j?white:amber,650)
     line(x,yy+26,x+620,yy+26,'#ffffff2e')
    }
-   button('back','返回',x+158,y+580,271,true,g.pad?'B':'ESC')
+   button('back','返回',x+158,y+580,271,true,g.touch?'':g.pad?'B':'ESC')
  }
  function meter(g){
    const v=g.car,gear=v.gear,rpm=clamp(v.rpm/8000)
-   c.save();c.translate(W-165,H-139)
+   c.save();c.translate(g.touch?W/2:W-165,H-139)
+   if(g.touch&&small)c.scale(.78,.78)
    const bg=c.createRadialGradient(0,0,4,0,0,164)
    bg.addColorStop(0,'#04090bbb');bg.addColorStop(.68,'#03090a80');bg.addColorStop(1,'#04090b00')
    box(-169,-169,338,338,bg)
@@ -203,7 +208,7 @@ export async function interfaceLayer(){
   const delta=max(0,Math.ceil((next.s-s)/5)*5)
   const {dir,label}=next
   const scale=small?.84:1
-  c.save();c.translate(W/2-80,45);c.scale(scale,scale)
+  c.save();c.translate(W/2-80,g.touch&&innerWidth<390?150:45);c.scale(scale,scale)
   const sharp=label==='髮夾彎',bg=sharp?'#ff6037':amber
   slash(0,0,162,55,'#060c0dc4')
   slash(0,0,55,55,bg)
@@ -232,13 +237,13 @@ export async function interfaceLayer(){
   for(const s of course.checks)box(x+len*s/course.length-1.25,y+30,2.5,11,g.car.s>s?amber:white)
   text('檢查點  '+g.cp+' / '+course.checks.length,x,y+60,15,white,650,face,'left',1)
   text((g.car.s<0?0:g.car.s/1000).toFixed(2)+' KM',x+len,y+60,15,white,650,mono,'right')
-  control('pause','pause',W-68,64)
+  if(!g.touch)control('pause','pause',W-68,64)
   if(!g.hide){
    meter(g)
    if(g.phase==='race'&&!g.car.body)note(g)
   }
   let label=g.message
-  if(g.car.crash>.55)label=g.car.settled>.12?'翻覆　即將復位':g.pad?'X　車輛復位':'R　車輛復位'
+  if(g.car.crash>.55)label=g.car.settled>.12?'翻覆　即將復位':g.touch?'點按復位':g.pad?'X　車輛復位':'R　車輛復位'
   if(label&&g.msg>0||g.car.crash>.55){
     const y=H*.207
     const width=clamp(label.length*22+62,198,434)
@@ -254,7 +259,7 @@ export async function interfaceLayer(){
     c.shadowBlur=28;c.shadowColor='#08151a'
     text(n?String(n):'GO',0,0,(n?141:110)+max(0,.19-p)*211,n?white:amber,400,anton,'center')
     c.restore()
-    if(n)text(g.pad?'RT  加速':'按住 W 或 ↑ 加速',W/2,H*.355+121,20,white,700,face,'center',2)
+    if(n)text(g.touch?'按住油門加速':g.pad?'RT  加速':'按住 W 或 ↑ 加速',W/2,H*.355+121,20,white,700,face,'center',2)
   }
  }
  function panel(g){
@@ -266,7 +271,7 @@ export async function interfaceLayer(){
    text(clock(g.elapsed),x,y+121,88,white,400,anton)
    text(done?(g.record?'刷新最佳紀錄':'最佳紀錄   '+clock(g.best)):'賽段進度   '+Math.floor(clamp(g.car.s/course.length)*100)+'%',x+4,y+206,20,amber,800)
    text('檢查點   '+g.cp+' / '+course.checks.length+'      復位罰時   +'+g.penalty+' 秒',x+4,y+249,18,white,600)
-   button(done?'start':'pause',done?'重新挑戰':'繼續駕駛',x,y+311,295,true,g.pad?'A':'ENTER')
+   button(done?'start':'pause',done?'重新挑戰':'繼續駕駛',x,y+311,295,true,g.touch?'':g.pad?'A':'ENTER')
    button('home','回主選單',x+342,y+315,172)
    if(!done){
     button('restart','重新挑戰',x,y+405,168)

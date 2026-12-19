@@ -8,6 +8,22 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#ui{z-ind
 #load{display:grid;place-content:center;position:fixed;inset:0;z-index:2;background:#091011;justify-items:center;gap:22px;font-size:12px;letter-spacing:.42em}
 #load big{font:clamp(40px,6vw,96px) Anton,sans-serif;letter-spacing:-.013em;transform:skewX(-10deg)}#load span{color:#ffbd17}
 #load i{width:100%;height:3px;background:#273432;overflow:hidden}#load i:before{content:'';display:block;height:100%;width:50%;background:#ffbd17;animation:t 1.4s infinite ease-in-out}@keyframes t{from{transform:translateX(-105%)}to{transform:translateX(215%)}}
+#drive{position:fixed;inset:0;z-index:2;pointer-events:none;--size:clamp(48px,min(16vw,16vh),80px)}
+#drive div{position:absolute;display:flex;gap:8px;bottom:max(16px,env(safe-area-inset-bottom))}
+#drive .left{left:max(12px,env(safe-area-inset-left))}
+#drive .right,#drive .tools{right:max(12px,env(safe-area-inset-right))}
+#drive .tools{top:max(8px,env(safe-area-inset-top));bottom:auto;gap:4px}
+#drive button{pointer-events:auto;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;background:#061012cf;border:1px solid #ffffff80;color:white;border-radius:12px;width:var(--size);height:var(--size);padding:0;font:bold 15px sans-serif}
+#drive .tools button{width:46px;height:44px;font-size:13px}
+#drive .left button{font-size:24px}
+#drive [data-hold=hand]{position:absolute;bottom:calc(100% + 8px);height:44px;font-size:13px}
+#drive [data-hold=gas]{background:#ffbd17;color:#081012}
+#drive button.pressed{background:white;color:#081012;box-shadow:0 0 0 3px #ffbd17}
 </style></head>
 <body><canvas id="view"></canvas><canvas id="ui" aria-label="暴雨林道賽車遊戲"></canvas><div id="load"><big>MONSOON <span>RUN</span></big><i></i><div>正在載入林道</div></div>
+<div id="drive" hidden>
+  <div class="left"><button data-hold="left" aria-label="左轉">◀</button><button data-hold="right" aria-label="右轉">▶</button></div>
+  <div class="right"><button data-hold="hand">手煞車</button><button data-hold="brake">煞車</button><button data-hold="gas">油門</button></div>
+  <div class="tools"><button data-action="reset">復位</button><button data-action="cam">視角</button><button data-action="pause">暫停</button></div>
+</div>
 <script type="module" src="./src/main.js"></script></body></html>
