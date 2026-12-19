@@ -1,7 +1,6 @@
 import * as T from 'three'
-import data from '../assets/david.bin'
 
-export function monument(u){
+export function monument(u,data){
  const geometry=new T.BufferGeometry()
  const [nv,ni]=new Uint32Array(data.buffer,data.byteOffset,2)
  const packed=new T.InterleavedBuffer(new Int16Array(data.buffer,data.byteOffset+8,13*nv),13)

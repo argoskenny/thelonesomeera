@@ -25,12 +25,16 @@ const hashPosition=()=>seats[Number(location.hash.match(/^#act-([1-7])$/)?.[1]||
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const {lerp}=T.MathUtils
 const canvas=$('#world'),sound=new Sound()
+const boot=window.silenceBoot
 async function start(){
+ const model=boot.takeModel()
+ await boot.stage(86,'解析材質')
  const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',alpha:false,antialias:false})
  const scene=new T.Scene()
  const camera=new T.PerspectiveCamera(36,1,.05,650),mirror=camera.clone()
  const loader=new T.TextureLoader()
  const [atlas,vein,day,nightfall]=await Promise.all([clouds,marble,dawn,dusk].map(url=>loader.loadAsync(url)))
+ await boot.stage(89,'建構場景')
  day.colorSpace=nightfall.colorSpace=atlas.colorSpace=vein.colorSpace=T.SRGBColorSpace
  vein.wrapS=vein.wrapT=T.MirroredRepeatWrapping
  vein.anisotropy=4
@@ -56,7 +60,7 @@ async function start(){
  const fire=new T.PointLight(0xff7331,0,8,2)
  fire.position.set(.06,5.83,2.41)
  scene.add(sun,rim,hemi,fire)
- const water=ocean(u),head=monument(u),rocks=quarry(u),leaves=petals(u)
+ const water=ocean(u),head=monument(u,model),rocks=quarry(u),leaves=petals(u)
  const hollow=throat(u)
  scene.add(water.mesh,head,rocks.rocks,leaves,hollow)
  const outer=new T.Group(),inner=new T.Group()
@@ -109,6 +113,7 @@ async function start(){
    #include <opaque_fragment>
   `)
  }
+ await boot.stage(91)
  const worlds=[{scene,camera,mirror,water:water.mesh,ring:water.ring},choir(u,scene.environment),tide(u,scene.environment),breath(u,scene.environment)]
  const pointer=new T.Vector2(),glide=new T.Vector2()
  const activeWorld=()=>worlds[p<1.1?0:p<1.99?1:p<2.50?2:3]
@@ -135,6 +140,7 @@ async function start(){
   const w=worlds[i+1]
   u.travel.value=position
   w.update(position,0,0,0,u.aspect.value,0)
+  await boot.stage(94+i,'準備光影')
   post.warm(w)
  }
  u.travel.value=p
@@ -179,11 +185,12 @@ async function start(){
   else {returning=false;seeking=false;auto=!auto;goal=p}
  }
  addEventListener('wheel',e=>{
-  if(e.ctrlKey||!e.deltaY)return
+  if(e.ctrlKey||!e.deltaY||!document.body.classList.contains('ready'))return
   e.preventDefault();manual()
   goal=clamp(goal+T.MathUtils.clamp(e.deltaY*(e.deltaMode===1?.008:.00041),-.145,.145))
  },{passive:false})
  addEventListener('keydown',e=>{
+  if(!document.body.classList.contains('ready'))return
   if(['Home','End','ArrowDown','PageDown','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();manual()}
   if(['ArrowDown','PageDown','ArrowUp','PageUp'].includes(e.key)){awaken();goal=clamp(goal+(/Down/.test(e.key)?.075:-.075))}
   if(e.key==='Home')seek(0)
@@ -387,7 +394,8 @@ async function start(){
   requestAnimationFrame(loop)
  }
  try{sound.prepare()}catch{/* fall back to the live audio graph */}
- requestAnimationFrame(loop)
- requestAnimationFrame(()=>document.body.classList.add('ready'))
+ await boot.stage(98,'繪製首幀')
+ loop(performance.now())
+ requestAnimationFrame(()=>boot.finish())
 }
-start().catch(err=>{console.error(err);$('#waiting').textContent='無法啟動 3D 場景，請使用支援 WebGL 2 的瀏覽器。'})
+start().catch(err=>{console.error(err);boot.fail('無法啟動場景，請確認瀏覽器支援 WebGL 2。')})
