@@ -8,7 +8,9 @@ import DemoCard from "./DemoCard";
 const gallery = demos.map((demo, index) => ({
   demo,
   index,
-  text: [demo.title, demo.description, ...demo.tags].join(" ").toLowerCase(),
+  text: [demo, ...(demo.works ?? [])]
+    .flatMap(item => [item.title, item.description, ...item.tags])
+    .join(" ").toLowerCase(),
 }));
 const categories = ["全部", ...demoCategories] as const;
 
