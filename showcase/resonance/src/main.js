@@ -1,11 +1,13 @@
 import { Sound } from './sound.js'
-import { Field } from './field.js'
+import { Field } from './field.js?v=ortho1'
+import { nextMovement } from './orthogonal.js?v=ortho1'
 
 const $ = (q) => document.querySelector(q)
 const canvas = $('canvas'),
   ui = document.body,
   soundButton = $('#sound'),
-  full = $('#full')
+  full = $('#full'),
+  mode = $('#mode')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const beat = 60 / 78,
   bar = 4 * beat
@@ -16,6 +18,7 @@ const forget = (a, dt, period) => a * Math.exp(-dt / period)
 const ease = (a, b, dt, period) => b + forget(a - b, dt, period)
 const fract = (x) => x - Math.floor(x)
 const fresh = () => ({
+  ortho: false,
   time: 0,
   dt: 1 / 60,
   flow: 0,
@@ -177,7 +180,7 @@ function end(e, cancel = false) {
     s.seed = fract(time * 0.317 + s.hand * 1.714 + s.seed * 0.78 + 0.235)
     if (charge > 0.68) {
       const old = s.form
-      const next = (old + 1 + Math.floor(s.seed * 7)) % 8
+      const next = s.ortho ? nextMovement(old, s.seed) : (old + 1 + Math.floor(s.seed * 7)) % 8
       s.from = s.form = next
       s.to = (next + 1) % 8
       s.blend = 0
@@ -236,15 +239,35 @@ soundButton.onclick = () => {
   }
   showUI()
 }
+// Change the visual alphabet without interrupting the transport or muting a sustained note.
+function setMode(enabled) {
+  s.ortho = enabled
+  mode.setAttribute('aria-pressed', String(enabled))
+  ui.classList.toggle('orthogonal', enabled)
+  field?.reset()
+  showUI()
+}
+setMode(new URL(location.href).searchParams.get('mode') === 'ortho')
+mode.onclick = () => {
+  end(null, true)
+  setMode(!s.ortho)
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    const url = new URL(location.href)
+    if (s.ortho) url.searchParams.set('mode', 'ortho')
+    else url.searchParams.delete('mode')
+    history.replaceState(history.state, '', url)
+  }
+}
 $('#reset').onclick = () => {
   end(null, true)
-  s = fresh()
+  s = { ...fresh(), ortho: s.ortho }
   lastMotion = -100
   motionStamp = 0
   sound.reset()
   field?.reset()
   showUI()
-  $('#reset svg').animate([{ transform: 'rotate(-320deg)' }, { transform: 'rotate(0deg)' }], {
+  if (s.ortho) return
+  $('#reset .fluid').animate([{ transform: 'rotate(-320deg)' }, { transform: 'rotate(0deg)' }], {
     duration: 560,
     easing: 'ease-out',
   })

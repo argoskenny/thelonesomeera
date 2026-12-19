@@ -1,3 +1,4 @@
+import { Orthogonal } from './orthogonal.js?v=ortho1'
 import {
   screen,
   simulate,
@@ -250,6 +251,7 @@ export class Field {
     this.glow = pipeline(g, screen, soften)
     this.print = pipeline(g, screen, expose)
     this.show = pipeline(g, screen, display)
+    this.orthogonal = new Orthogonal(g, pipeline, screen)
     this.pen = new Pen(g)
     this.pickup = new Pickup(g)
     this.impulses = new Float32Array(48)
@@ -314,6 +316,10 @@ export class Field {
     const g = this.gl,
       { w, h } = this.scene,
       aspect = w / h
+    if (s.ortho) {
+      this.orthogonal.draw(this.scene, s, m, this.pickup)
+      return
+    }
     const fit = Math.min(1, aspect / 1.35)
     const bind = (loc, obj, i = 0) => {
       g.activeTexture(g.TEXTURE0 + i)
