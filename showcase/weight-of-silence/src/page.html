@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>THE WEIGHT OF SILENCE ｜ 寂靜的重量</title>
+<meta name="theme-color" content="#101a22">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Roman;src:url(data:font/woff2;base64,ROMAN) format("woff2");font-weight:300}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0c1620;color:#fffaf1;user-select:none;-webkit-user-select:none;touch-action:none}
+body{font:300 16px Roman,'Songti TC','Noto Serif TC',serif;--edge:clamp(24px,3.6vw,82px);--pad:clamp(25px,5.2vh,76px)}
+canvas,.frame,.veil{position:absolute;inset:0;width:100%;height:100%;display:block}
+.frame{pointer-events:none;opacity:0;transition:opacity 1.6s; text-shadow:0 1px 12px #0b182750}
+.ready .frame{opacity:1}.veil{pointer-events:none;opacity:0;background:#0c1620;transition:opacity 1.45s ease-out}
+body:not(.ready) .veil{opacity:1}
+button{pointer-events:auto;color:inherit;text-shadow:inherit;cursor:pointer;appearance:none;font:inherit;background:none;border:0;padding:0;outline-offset:7px}
+button:focus-visible{outline:1px solid ivory}button:hover{color:white;filter:drop-shadow(0 0 6px #fcf4dc80)}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.2}
+.mark{position:absolute;left:var(--edge);top:calc(var(--pad) - 7px)}
+.mark svg{width:clamp(42px,3.55vw,70px)}
+.tools{filter:drop-shadow(0 1px 4px #071423aa);position:absolute;right:var(--edge);top:var(--pad);display:flex;align-items:center;gap:clamp(24px,2.55vw,56px)}
+.tools button,#scroll,.chapter{display:flex;align-items:center;gap:14px;min-height:32px}
+.label{font:400 clamp(10px,.74vw,14px)/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:.23em;text-transform:uppercase;white-space:nowrap}
+#full{margin-right:-8px;padding:0 8px}#full svg{width:19px;transition:.4s}#full:hover svg{transform:scale(1.16)}
+.wave{display:flex;gap:3px;align-items:center;height:24px}.wave i{height:var(--h);width:1px;background:currentColor;display:block;transform:scaleY(.6)}
+.on i{animation:wave 1.2s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes wave{0%{transform:scaleY(.22)}60%{transform:scaleY(1.24)}100%{transform:scaleY(.62)}}
+h1{position:absolute;left:8.1%;top:45.5%;margin:0;font-weight:300;font-size:min(5.6vw,10vh);line-height:.98;letter-spacing:-.035em;will-change:opacity,transform}
+h1>span{display:block;white-space:nowrap;animation:arrive 2.2s cubic-bezier(.17,.67,.16,1) both}
+h1>span:nth-child(2){animation-delay:.14s}
+@keyframes arrive{from{opacity:0;transform:translateY(15px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+h1 small{display:flex;align-items:center;margin:.0em 0 0 .26em;padding-top:1.65em;gap:1.35em;line-height:1;font-size:clamp(14px,1.14vw,24px);letter-spacing:.7em;font-family:'Songti TC','Noto Serif TC','PMingLiU',serif;font-weight:400}
+h1 small:before{content:'';height:1px;width:3em;background:currentColor;opacity:.7}
+.chapter,.end{position:absolute;bottom:calc(var(--pad) - 5px);min-height:32px}
+.chapter{left:var(--edge);gap:17px}
+.chapter span{font:300 clamp(16px,1.3vw,24px)/1 Roman;letter-spacing:.07em}
+.chapter b{position:relative;height:1px;width:clamp(65px,6vw,120px);background:#ffffff50}
+.chapter b:after{content:"";position:absolute;inset:0;background:currentColor;transform:scaleX(var(--value,.09));transform-origin:left}
+.chapter span:last-child{opacity:.64}
+#scroll{position:absolute;bottom:0;left:50%;transform:translateX(-50%);flex-direction:column;gap:17px;padding:10px 15px 0;transition:opacity .7s}
+#scroll b{height:var(--pad);width:1px;background:#ffffff48;overflow:hidden}
+#scroll b:after{content:'';display:block;height:65%;background:linear-gradient(transparent,white);animation:flow 2.8s infinite}
+#scroll.return b{transform:rotate(180deg)}
+@keyframes flow{from{transform:translateY(-105%)}to{transform:translateY(158%)}}
+.end{right:var(--edge);display:flex;align-items:center;font-size:clamp(14px,1.12vw,22px);letter-spacing:.04em;gap:14px}
+.end i{width:5px;height:5px;background:#e94537;transform:rotate(45deg)}
+#hint{position:absolute;display:flex;align-items:center;gap:14px;transform:translate(-50%,-50%);opacity:0;transition:opacity .45s;filter:drop-shadow(0 1px 3px #10191f);font-size:clamp(10px,.67vw,14px)}
+#hint:before{content:'+';font:300 18px Roman;text-align:center;line-height:34px;width:34px;height:34px;border:1px solid #fffa;border-radius:50%}
+#waiting{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);letter-spacing:.36em;line-height:2;text-align:center;transition:opacity .4s;pointer-events:none}
+.ready #waiting{opacity:0}
+@media(max-aspect-ratio:1/1){
+h1{left:7%;font-size:min(8.7vw,6.7vh);top:24%}h1 small{font-size:13px;padding-top:1.25em}
+.chapter{gap:8px}.chapter b{width:8vw}.end{font-size:14px;gap:9px}body{--pad:5vh}#scroll{font-size:9px;gap:12px}.tools{gap:20px}
+}
+@media(max-width:620px){.end{display:none}.mark svg{width:37px}#scroll{left:auto;align-items:end;right:var(--edge);padding-right:0;transform:none}.tools{top:calc(var(--pad) - 5px)}#hint{display:none}}
+@media(max-height:520px){body{--pad:18px}.tools{top:12px}.mark svg{width:36px}.end{font-size:13px}.label{font-size:9px}#scroll{gap:10px}}
+</style></head>
+<body>
+<canvas id="world" aria-label="寂靜的重量。滑鼠移動改變視角，掠過水面激起漣漪，點擊雕像釋放花瓣，向下滾動穿越七幕，使用數字鍵選幕。"></canvas>
+<div class="veil"></div><div id="waiting">寂靜的重量</div>
+<main class="frame">
+<button class="mark" aria-label="回到序幕" title="回到序幕"><svg viewBox="0 0 56 50" stroke-width="1"><circle cx="28" cy="22" r="19"/><path d="M28 1V43M1 30H55"/><ellipse cx="28" cy="30" rx="23" ry="6"/><ellipse cx="28" cy="30" rx="14" ry="3"/><circle cx="28" cy="15" r="3" fill="currentColor" stroke="none"/></svg></button>
+<div class="tools"><button id="sound" class="label" aria-label="開啟聲音" aria-pressed="false"><span class="wave" aria-hidden="true"></span><span>Sound off</span></button>
+<button id="full" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 20 20"><path d="M1 7V1H7M13 1H19V7M19 13V19H13M7 19H1V13"/></svg></button></div>
+<h1><span>THE WEIGHT</span><span>OF SILENCE</span><small>寂靜的重量</small></h1>
+<button class="chapter" aria-label="下一幕"><span>01</span><b></b><span>07</span></button>
+<button id="scroll" class="label"><span>Scroll to descend</span><b></b></button>
+<div class="end"><i></i><span>The Surface</span></div><div class="label" id="hint">Fracture</div>
+</main>
+<script>/*BUNDLE*/</script></body></html>

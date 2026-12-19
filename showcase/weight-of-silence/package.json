@@ -1,0 +1,5 @@
+{
+  "name":"the-weight-of-silence","private":true,"type":"module","version":"2.0.0",
+  "scripts":{"build":"node build.mjs","start":"node serve.mjs","dev":"node build.mjs && node serve.mjs"},
+  "dependencies":{"three":"0.180.0"},"devDependencies":{"esbuild":"0.27.7"}
+}

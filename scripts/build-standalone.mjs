@@ -34,6 +34,11 @@ const tasks = [
     command: ["npm", "run", "build:taipei-titans"],
   },
   {
+    name: "weight-of-silence",
+    checkPath: "showcase/weight-of-silence/package.json",
+    command: ["npm", "run", "build:weight-of-silence"],
+  },
+  {
     name: "iron-pour",
     checkPath: "showcase/iron-pour/package.json",
     command: ["npm", "run", "build:iron-pour"],

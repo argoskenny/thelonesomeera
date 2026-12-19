@@ -147,6 +147,8 @@ async function waitUntilReady() {
 }
 
 const checks = [
+  ["/showcase/weight-of-silence/index.html", "寂靜的重量"],
+  ["/demo", "/showcase/weight-of-silence/index.html"],
   ["/showcase/monsoon-run/index.html", "MONSOON RUN"],
   ["/showcase/taipei-titans/index.html", "TAIPEI TITANS"],
   ["/showcase/iron-pour/index.html", "Iron Pour"],
