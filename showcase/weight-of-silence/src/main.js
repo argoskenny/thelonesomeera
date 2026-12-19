@@ -97,22 +97,9 @@ async function start(){
  arch(1,24.2,16.9,-74,1.23,-.65,-.13,true)
  arch(0,-15,16,-54,.56,.6,-.25,true)
  arch(2,13.8,18.5,-56,.46,-.83,-.32,true)
- const whale=createWhale()
+ const whale=createWhale(u)
  scene.add(whale.group)
  const skin=whale.group.children[0].material
- skin.transparent=true;const oldSkin=skin.onBeforeCompile
- skin.onBeforeCompile=(s,...a)=>{
-  oldSkin(s,...a)
-  Object.assign(s.uniforms,{time:u.time,field:u.field,other:u.other})
-  s.fragmentShader='uniform float time,other;uniform sampler2D field;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-   vec2 wp=(cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz).xy;
-   float fogPattern=.58*texture2D(field,(wp*.92+time*.06)/256.).x+.42*texture2D(field,wp*2.8/256.).y;
-   float veil=clamp(.8-.61*fogPattern+.13*(12.-wp.y),.12,.93);
-   outgoingLight=mix(outgoingLight*.91,vec3(.015,.030,.048),veil*(1.-other));
-   outgoingLight*=1.-other*.25;
-   #include <opaque_fragment>
-  `)
- }
  await boot.stage(91)
  const worlds=[{scene,camera,mirror,water:water.mesh,ring:water.ring},choir(u,scene.environment),tide(u,scene.environment),breath(u,scene.environment)]
  const pointer=new T.Vector2(),glide=new T.Vector2()
