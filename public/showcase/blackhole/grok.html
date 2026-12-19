@@ -28,13 +28,15 @@
     #info { position:absolute; top:10px; left:10px; color:white; font-family:Arial; background:rgba(0,0,0,0.5); padding:10px; border-radius:5px; }
     #instructions { position:absolute; bottom:10px; left:10px; color:#aaa; font-family:Arial; background:rgba(0,0,0,0.7); padding:10px; border-radius:5px; }
   </style>
-    <link rel="stylesheet" href="../style.css">
   <script defer src="/demo-home.js?v=author-2"></script>
 </head>
 <body>
 <div id="info">Relativistic Black Hole Simulator<br>Scroll to zoom • Drag to rotate • Click+drag to launch particle</div>
 <div id="instructions">Red orbit = stable • Yellow = critically bound • White = plunging</div>
 
+<script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js"}}
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/controls/OrbitControls.js';
