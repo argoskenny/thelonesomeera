@@ -132,3 +132,28 @@ test("each demo and collection has distinct preview image content", () => {
     owners.set(digest, file);
   }
 });
+
+test("interactive artwork metadata matches each work and its own image", () => {
+  const descriptions = new Set<string>();
+  for (const slug of ["resonance", "neon-deity", "weight-of-silence"]) {
+    const href = "/showcase/" + slug + "/index.html";
+    const page = demoPages.find(item => item.href === href);
+    assert.ok(page && page.seo);
+    const head = readFileSync(path.join(repoRoot, "public", href), "utf8").split("</head>")[0];
+    const matches = [...head.matchAll(/id="demo-work">(.+?)<\/script>/g)];
+    assert.equal(matches.length, 1, slug);
+    const work = JSON.parse(matches[0][1]);
+    assert.equal(work.name, page.title);
+    assert.equal(work.url, SITE_ORIGIN + href);
+    assert.equal(work.description, page.description);
+    descriptions.add(work.description);
+    assert.equal(work.image.contentUrl, SITE_ORIGIN + "/images/demo-og/" + slug + ".jpg");
+    assert.equal(work.image.caption, page.seo.imageAlt);
+    for (const prefix of ["og", "twitter"]) {
+      assert.ok(head.includes(`="${prefix}:image" content="${work.image.contentUrl}"`), slug);
+      assert.ok(head.includes(`="${prefix}:image:alt" content="${work.image.caption}"`), slug);
+      assert.ok(head.includes(`="${prefix}:description" content="${work.description}"`), slug);
+    }
+  }
+  assert.equal(descriptions.size, 3);
+});
