@@ -7,6 +7,7 @@ export type Demo = {
   image: string;
   href: string;
   tags: string[];
+  seo?: { description: string; imageAlt: string };
   imagePosition?: string;
   external?: boolean;
 };
@@ -45,6 +46,10 @@ export const demos: Demo[] = [
     description:
       "點一下，聽光點化成音符。拖曳拉出顫動的弦，長按三秒，等整片星雲縮成一點再放手，讓新的聲音與形體一起展開。",
     image: "/showcase/resonance/cover.webp",
+    seo: {
+      description: "《RESONANCE 共振》是結合 WebGL 2 粒子與 Web Audio 的互動聲音作品。移動游標改變音高，點擊光點、拖曳琴弦，或長按三秒再放開，聽星雲重組時的聲音。",
+      imageAlt: "黑色背景上，細密的白色粒子交織成環形波紋，像薄紗般向外翻捲。",
+    },
     href: "/showcase/resonance/index.html",
     tags: ["WebGL 2", "生成藝術", "Web Audio"],
   },
@@ -54,6 +59,10 @@ export const demos: Demo[] = [
     description:
       "在雨夜的霓虹城裡，按住滑鼠喚醒一枚晶核。滾動穿越七幕，跟著扭曲的光纖墜入黑洞，見證星流展成六翼。",
     image: "/showcase/neon-deity/cover.webp",
+    seo: {
+      description: "《NEON DEITY 電子神祇》以 Three.js 光雕與即時電子配樂呈現七幕霓虹旅程。按住滑鼠喚醒晶核，滾動穿越雨夜城市與黑洞，看星流展成六翼。",
+      imageAlt: "藍紫霓虹映照雨夜街道，發光的紅色菱形晶核懸在機械圓環與纜線中央。",
+    },
     href: "/showcase/neon-deity/index.html",
     tags: ["Three.js", "互動光雕", "即時電子配樂"],
   },
@@ -63,6 +72,10 @@ export const demos: Demo[] = [
     description:
       "點開懸浮雕像的裂縫，跟著紅花瓣穿過日蝕。潛入鯨骨拱廊，循著水母的心跳，走到白花盛開的黎明。",
     image: "/showcase/weight-of-silence/cover.webp",
+    seo: {
+      description: "《寂靜的重量 The Weight of Silence》是一部結合 Three.js 與空間音效的七幕互動作品。點開雕像的裂縫，跟著紅花瓣穿過日蝕，潛入鯨骨拱廊，循著水母的心跳迎向黎明。",
+      imageAlt: "白色雕像的頭顱懸在水面上，碎片與紅花瓣隨風飄散，遠處有鯨魚與拱廊。",
+    },
     href: "/showcase/weight-of-silence/index.html",
     tags: ["Three.js", "七幕互動藝術", "空間音效"],
   },

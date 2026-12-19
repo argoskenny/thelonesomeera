@@ -1,4 +1,4 @@
-import { demos } from "./demos";
+import { demos, type Demo } from "./demos";
 import { aiHubCollections } from "./ai-hub-demos";
 
 const scenes = [
@@ -13,9 +13,10 @@ export function demoFile(href: string) {
   return href.endsWith("/") ? href + "index.html" : href;
 }
 
-export const demoPages = [
+export const demoPages: (Pick<Demo, "href" | "title" | "description" | "seo"> & { tags?: string[] })[] = [
   ...demos.filter(d => d.href !== "/demo/ai-hub").map(d => ({
-    href: demoFile(d.href), title: d.title, description: d.description,
+    href: demoFile(d.href), title: d.title, description: d.seo?.description ?? d.description,
+    seo: d.seo, tags: d.tags,
   })),
   ...aiHubCollections.flatMap(collection => collection.demos.map(d => ({
     href: demoFile(d.href),

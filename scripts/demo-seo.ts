@@ -23,7 +23,7 @@ for (const page of demoPages) {
     ? originalDescription : escapeHtml(page.description);
   if (!title || !description) throw new Error("Missing copy for " + file);
   const socialTitle = title + "｜" + SITE_NAME;
-  const alt = title + (slug === "selfiecat" ? " preview" : " 預覽圖");
+  const alt = page.seo ? escapeHtml(page.seo.imageAlt) : title + (slug === "selfiecat" ? " preview" : " 預覽圖");
   const tags = [
     ...(/name=["']viewport["']/i.test(head) ? [] :
       ['<meta name="viewport" content="width=device-width, initial-scale=1">']),
@@ -50,7 +50,23 @@ for (const page of demoPages) {
     }).map(([name, content]) =>
       '<meta ' + (name.startsWith("og:") ? "property" : "name") + '="' + name + '" content="' + content + '">'),
   ];
-  const cleaned = head.replace(/\s*<meta\s+(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/gi, "")
+  if (page.seo) {
+    const work = {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: page.title,
+      url,
+      description: page.description,
+      image: { "@type": "ImageObject", contentUrl: SITE_ORIGIN + image,
+        width: 1200, height: 630, caption: page.seo.imageAlt },
+      inLanguage: "zh-Hant",
+      keywords: page.tags,
+    };
+    tags.push(`<script type="application/ld+json" id="demo-work">${JSON.stringify(work).replaceAll("<", "\\u003c")}</script>`);
+  }
+  const cleaned = head
+    .replace(/\s*<script type="application\/ld\+json" id="demo-work">[\s\S]*?<\/script>/g, "")
+    .replace(/\s*<meta\s+(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/gi, "")
     .replace(/\s*<link rel="canonical"[^>]*>/gi, "")
     .replace(/\s*<!-- Sharing preview\.[\s\S]*?-->/, "");
   const updated = cleaned.replace(/<title>.*?<\/title>/i, () =>
