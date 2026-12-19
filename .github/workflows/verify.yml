@@ -25,6 +25,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
+            showcase/neon-deity/package-lock.json
             showcase/weight-of-silence/package-lock.json
             showcase/qingtian-lane/package-lock.json
             showcase/monsoon-run/package-lock.json

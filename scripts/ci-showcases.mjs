@@ -8,6 +8,7 @@ const projects = [
   "qingtian-lane",
   "monsoon-run",
   "taipei-titans",
+  "neon-deity",
   "weight-of-silence",
   "iron-pour",
   "mistwood",

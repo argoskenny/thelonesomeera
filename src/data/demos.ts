@@ -41,6 +41,15 @@ export const demos: Demo[] = [
   },
   {
     category: "互動體驗",
+    title: "NEON DEITY｜電子神祇",
+    description:
+      "在雨夜的霓虹城裡，按住滑鼠喚醒一枚晶核。滾動穿越七幕，跟著扭曲的光纖墜入黑洞，見證星流展成六翼。",
+    image: "/showcase/neon-deity/cover.webp",
+    href: "/showcase/neon-deity/index.html",
+    tags: ["Three.js", "互動光雕", "即時電子配樂"],
+  },
+  {
+    category: "互動體驗",
     title: "寂靜的重量｜The Weight of Silence",
     description:
       "點開懸浮雕像的裂縫，跟著紅花瓣穿過日蝕。潛入鯨骨拱廊，循著水母的心跳，走到白花盛開的黎明。",
