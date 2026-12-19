@@ -69,54 +69,153 @@ const dorsal = stations([
   [.959,1.748,1.855,.025],[1,1.853,1.854,.001]
 ]);
 
-// Seamless dermal mottling and fine pores shared by all individuals.
-// Linear colour texture doubles as a low-amplitude bump field.
-let skin;
-function skinTexture() {
-  if (skin) return skin;
-  const size=256, data = new Uint8Array(size*size*4);
-  let seed=317974;
-  function rand() {
-    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
-    return seed/4294967296;
-  }
-  const f = new Float32Array(size*size);
-  for(let n=4; n<=size; n*=2) {
-    const grid = Float32Array.from({length:n*n},rand);
-    const gain = 33*pow(4/n,.18);
-    for(let y=0; y<size; y++) {
-      const v=n*y/size, b=v|0, q=smooth(0,1,v-b);
-      const row=b*n, next=((b+1)%n)*n;
-      for(let x=0; x<size; x++) {
-        const u=n*x/size, a=u|0, c=(a+1)%n, p=smooth(0,1,u-a);
-        const l=grid[row+a]*(1-p)+grid[row+c]*p;
-        const h=grid[next+a]*(1-p)+grid[next+c]*p;
-        f[y*size+x]+=gain*(l*(1-q)+h*q-.5);
-      }
-    }
-  }
-  for(let i=0; i<f.length; i++) {
-    const m = 225 + f[i] + 10*(rand()-.5) - 12*smooth(-13,-22,f[i]);
-    data[4*i]=data[4*i+1]=data[4*i+2]=Math.min(255,m);
-    data[4*i+3]=255;
-  }
-  skin=new THREE.DataTexture(data,size,size);
-  skin.magFilter=THREE.LinearFilter;
-  skin.minFilter=THREE.LinearMipmapLinearFilter;
-  skin.wrapS=skin.wrapT=THREE.RepeatWrapping;
-  skin.generateMipmaps=true;
-  skin.needsUpdate=true;
-  return skin;
+// Sample in the undeformed mesh so the pigment and scars flex with the animal.
+// The two channels of the existing wind texture hold adjacent slices of noise.
+const dermis = /* glsl */`
+uniform sampler2D field;
+uniform float time,other;
+varying vec3 restSkin, anatomy;
+float whNoise(vec3 p) {
+  vec3 i=floor(p), f=fract(p);
+  f=f*f*(3.-2.*f);
+  vec2 uv=i.xy+vec2(37.,17.)*i.z+f.xy;
+  vec2 values=texture2D(field,(uv+.5)/256.).rg;
+  return mix(values.x,values.y,f.z);
 }
+float whRake(vec2 p, vec2 axis, float spread) {
+  vec2 q=vec2(dot(p,axis),dot(p,vec2(-axis.y,axis.x)));
+  float v=q.y+.17*q.x*q.x;
+  float width=max(.003,fwidth(v)*.58);
+  float cut=abs(v);
+  cut=min(cut,abs(v-spread+.025*q.x));
+  cut=min(cut,abs(v+spread-.019*q.x));
+  return (1.-smoothstep(0.,.004+width,cut))*(1.-smoothstep(.09,.32,abs(q.x)))
+    *min(1.,.007/width);
+}
+`;
+
+const pigment = /* glsl */`
+  #include <color_fragment>
+  vec3 p=restSkin;
+  float part=anatomy.x;
+  float side=anatomy.y;
+  float throat=anatomy.z;
+  float footprint=max(length(dFdx(p)),length(dFdy(p)));
+  float broad=whNoise(p*vec3(1.65,3.8,2.4));
+  float cloud=whNoise(p*vec3(4.5,7.3,6.7)+broad*1.5);
+  float grain=whNoise(p*vec3(14.,21.,19.)+cloud*1.8);
+  float pits=mix(whNoise(p*48.),.5,smoothstep(.014,.052,footprint));
+  float pore=mix(whNoise(p*vec3(62.,174.,124.)),.5,smoothstep(.003,.017,footprint));
+  float noiseField=.42*broad+.29*cloud+.21*grain+.08*pits;
+  float wash=1.-smoothstep(.27,.63,noiseField);
+  float broken=1.-smoothstep(.29,.46,cloud*.44+grain*.38+pits*.18);
+  float flecks=smoothstep(.61,.83,grain*.69+pits*.31);
+  // The pale belly breaks into a slate saddle above the lateral line.
+  float back=smoothstep(.27,.78,side+.36*(noiseField-.5));
+  float dusk=smoothstep(.25,.69,back*.45+wash*.53+broken*.16);
+  float shoulder=exp(-pow(abs(p.x+1.39)*1.68,2.)-pow(abs(side-.35)*8.,2.));
+  float w=.0, scratches=.0, crust=.0;
+  if(part<.5){
+    w=clamp(.56*dusk+.28*broken+.19*back+.12*shoulder,0.,1.);
+    w*=.33+.67*smoothstep(.17,.425,side);
+    vec2 hide=vec2(p.x,side*3.);
+    float bias=sign(p.z);
+    hide.y+=.011*(cloud-.5)+.008*(grain-.5);
+    scratches=whRake(hide-vec2(.04+.17*bias,1.22),vec2(.956,.293),.041)
+      +.74*whRake(hide-vec2(1.48,1.37),vec2(.86,-.51),.037)
+      +.6*whRake(hide-vec2(-3.21,1.01),vec2(.97,-.24),.052);
+    crust=(1.-smoothstep(-4.47,-3.12,p.x))*(1.-smoothstep(.025,.13,abs(side-.45)));
+    crust+=.65*exp(-dot((hide-vec2(-4.47,.58))*3.,(hide-vec2(-4.47,.58))*3.));
+  }else if(part<1.5){
+    w=0.;
+  }else if(part<2.5){
+    float worn=1.-smoothstep(.05,.35,side+.19*(grain-.5));
+    w=.05+.17*wash+.31*broken+.43*worn;
+    crust=worn*.86;
+  }else if(part<3.5){
+    float border=smoothstep(.63,.95,side+.2*(cloud-.5));
+    w=.1+.35*wash+.29*broken+.36*border;
+    crust=border*.56;
+  }else{
+    w=.29+.36*wash+.28*broken;
+  }
+  vec3 ivory=vec3(.98,.971,.935);
+  vec3 slate=vec3(.074,.162,.209);
+  vec3 hideColor=mix(ivory,slate,clamp(w,0.,1.));
+  hideColor*=.74+.35*noiseField+.14*pits+.13*(pore-.5);
+  hideColor*=1.-(.235+.11*cloud)*throat;
+  hideColor*=1.+.11*(whNoise(p*vec3(3.,37.,24.))-.5);
+  hideColor=mix(hideColor,vec3(.91,.885,.806),.56*flecks+.68*scratches);
+  // Scattered pale calcareous rims with recessed centers on chin and fin edges.
+  vec2 chart=part<.5?vec2(p.x,side*2.35):vec2(abs(p.z)+p.x*.39,p.y+side*.26);
+  vec2 cell=chart*13.+vec2(1.9*cloud,grain*.62);
+  vec2 jitter=texture2D(field,(floor(cell)+.5)/256.).rg;
+  vec2 delta=fract(cell)-.5+.41*(jitter-.5);
+  float radius=length(delta)/(.185+.249*jitter.x);
+  float colonies=smoothstep(.44,.85,crust*(.54+jitter.y*.61)+.24*(cloud-.5))
+                 *(1.-smoothstep(.025,.068,footprint));
+  float rim=colonies*(1.-smoothstep(.07,.52,abs(radius-.72)));
+  float pit=colonies*(1.-smoothstep(.18,.62,radius));
+  hideColor=mix(hideColor,vec3(.98,.869,.712),rim)* (1.-.77*pit);
+  diffuseColor.rgb*=hideColor;
+  float height=.026*(noiseField-.5)+.006*(grain-.5)+.003*pits+.0015*pore
+              +.009*rim-.003*pit-.003*scratches;
+  float wetness=clamp(.78+.48*(cloud-.5)+.36*(broad-.5)-.52*rim-.2*throat,0.,1.);
+`;
+
+const relief = /* glsl */`
+  #include <normal_fragment_maps>
+  vec3 uSlope=dFdx(-vViewPosition),vSlope=dFdy(-vViewPosition);
+  vec3 du=cross(vSlope,normal),dv=cross(normal,uSlope);
+  float det=dot(uSlope,du);
+  vec3 grad=(dFdx(height)*du+dFdy(height)*dv)*sign(det)/max(abs(det),1.e-8);
+  normal=normalize(normal-.39*grad/(1.+length(grad)));
+`;
+
+// Bounce from the water reaches the lower jaw even with the sun behind it.
+const fill = /* glsl */`
+  vec3 wn=inverseTransformDirection(normal,viewMatrix);
+  float facing=max(dot(normal,normalize(vViewPosition)),0.);
+  float graze=pow(1.-clamp(facing,0.,1.),3.);
+  float bounce=max(0.,dot(wn,normalize(vec3(-.34,-.48,.81))));
+  bounce*=bounce;
+  // The near pectoral cuts light off at the shoulder. The far paddle lies
+  // mostly in the shadow of the torso until its tip reaches clear water.
+  float occlusion=1.;
+  if(part<.5){
+    vec2 under=vec2((p.x+1.36)*1.31,(side-.34)*8.1);
+    float root=exp(-dot(under,under));
+    occlusion-=.67*root+.17*exp(-dot(under,under)*.23);
+  }else if(part>1.5&&part<2.5){
+    occlusion=mix(.31,1.,smoothstep(.76,1.54,abs(p.z)));
+    if(p.z<0.)occlusion*=.36+.34*smoothstep(1.57,2.8,abs(p.z));
+  }
+  float jaw=1.-smoothstep(.16,.61,side);
+  vec3 sea=mix(vec3(.152,.21,.29),vec3(.123,.159,.201),other);
+  outgoingLight+=diffuseColor.rgb*sea*(.12+1.05*bounce)*(.88+.12*jaw);
+  outgoingLight*=occlusion;
+  // Bright catchlight in the wet cornea, kept out of the surrounding folds.
+  if(part>.5&&part<1.5){
+    vec2 glint=(p.xy-vec2(-2.198,-.076))*vec2(104.,135.);
+    outgoingLight=vec3(.004,.006,.009)+vec3(1.48,1.12,.79)*exp(-dot(glint,glint));
+  }
+  vec3 edge=mix(vec3(.42,.56,.74),vec3(1.,.68,.37),other);
+  outgoingLight+=edge*graze*(.054+.51*max(0.,wn.y))*wetness*occlusion;
+  vec2 wp=(cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz).xy;
+  float fogPattern=.58*texture2D(field,(wp*.92+time*.06)/256.).x+.42*texture2D(field,wp*2.8/256.).y;
+  float veil=clamp(.54-.54*fogPattern+.09*(12.-wp.y),.075,.8);
+  outgoingLight=mix(outgoingLight*.88,vec3(.015,.03,.048),veil*(1.-other));
+  #include <opaque_fragment>
+`;
 
 let hull;
 function sculpt() {
   if (hull) return hull;
-  const xyz=[], rgb=[], uv=[], fin=[], faces=[], seams=[];
-  function vertex(p,col,u,v,span=0) {
+  const xyz=[], rgb=[], regions=[], fin=[], faces=[], seams=[];
+  function vertex(p,col,part,v,fold=0,span=0) {
     xyz.push(p.x,p.y,p.z);
     rgb.push(...col);
-    uv.push(u,v);
+    regions.push(part,v,fold);
     fin.push(span);
   }
   function loft(steps,around,invert,section) {
@@ -136,7 +235,7 @@ function sculpt() {
 
   // More angular samples around the curved mouth than at the crown. The
   // ventral grooves converge on the chin and die out just past the flippers.
-  const half = 116;
+  const half = 148;
   loft(183,half*2,false,t => {
     const x=-5+9.64*t*t*(1.68-.68*t);
     const [top,bottom,width,gape]=body(x);
@@ -148,15 +247,15 @@ function sculpt() {
     const caudal=smooth(1.4,3.44,x)*smooth(4.4,4.14,x);
     return a=>{
       const j=(a<=.5 ? a : 1-a)*2*half;
-      const v=j<60 ? .466*j/60 : j<72 ? .466+(j-60)*.076/12 : .542+(j-72)*.458/44;
+      const v=j<92 ? .466*j/92 : j<104 ? .466+(j-92)*.076/12 : .542+(j-104)*.458/44;
       const sign=a<=.5?1:-1;
       const theta=PI*v + offset*sin(PI*v);
       const z=sin(theta), y=-cos(theta);
-      const pleat = smooth(-4.98,-4.52,x)*smooth(.6-.74*v,-1.44*v,x)
+      const pleat = smooth(-4.98,-4.52,x)*smooth(.76-1.38*v+.14*sin(v*96),-.38-1.62*v,x)
         * smooth(.47,.31,v);
-      const valley = .5+.5*cos(TAU*(v*25+.092*sin(7*v+x)*v*4+.071*sin(v*51+sign*x*.54)));
-      const fold = pow(valley,2.75)*pleat*(.85+.15*cos(x*1.45+87*v));
-      const mouth = lip*bell((v-.501)/.0125);
+      const valley = .5+.5*cos(TAU*(v*26+.17*sin(7*v+x)*v*4+.085*sin(v*51+sign*x*.54)+.074*cos(81*v+1.19*x)));
+      const fold = pow(valley,2.75)*pleat*(.82+.12*cos(x*1.45+87*v)+.06*sin(3.4*x+54*v));
+      const mouth = lip*bell((v-.501)/.016);
       const cheek = jaw*(.047*bell((v-.462)/.047)-.032*smooth(.49,.524,v));
       const brow = bell((x+2.191)/.19)*bell((v-.477)/.032);
       const socket = bell((x+2.194)/.101)*bell((v-.469)/.014);
@@ -169,16 +268,16 @@ function sculpt() {
       const blowhole = bell((x+2.347)/.136)*bell((v-.972-.02*(x+2.37))/.009);
       const spout = bell((x+2.37)/.21)*bell((v-.966)/.026);
       const keel = caudal*.072*pow(abs(y),7);
-      const d = .004*pleat-.021*fold-.034*mouth+.032*brow-.046*socket+
+      const d = .004*pleat-.025*fold-.034*mouth+.032*brow-.046*socket+
         tubercles+.027*spout-.032*blowhole+keel;
       const point = vec(x,yc+(h+d)*y,(width+d+cheek)*z*sign);
       const back = smooth(.36,.86,v);
       const patch = .038*sin(8*v+x*4)*sin(x*1.8-v*18) + .013*cos(42*v+.83*x);
       const shoulder = bell((x+1.45)/.452)*bell((v-.338)/.087);
-      const light = (1-.19*back+patch-.184*fold-.066*pleat-.081*caudal-.263*shoulder)
+      const light = (1-.19*back+patch-.282*fold-.066*pleat-.081*caudal-.263*shoulder)
         *(1-.93*mouth)*(1-.74*socket)*(1-.76*blowhole);
       vertex(point,[light*(.978-.106*back),light*(.959-.039*back),light*(.903+.079*back)],
-        x*.45,a*3);
+        0,v,fold);
     };
   });
 
@@ -189,9 +288,9 @@ function sculpt() {
       const angle=PI*t, r=sin(angle);
       return a=>{
         const q=TAU*a;
-        const p=vec(eyeX-.049*cos(angle),eyeY+.024*r*cos(q),side*(.977+.022*r*sin(q)));
-        const c=.017+.17*pow(abs(cos(angle)),5)+.85*bell((p.x-eyeX+.014)/.007)*bell((p.y-eyeY-.007)/.006);
-        vertex(p,[c*.81,c*.86,c],t,a);
+        const p=vec(eyeX-.054*cos(angle),eyeY+.032*r*cos(q),side*(.984+.032*r*sin(q)));
+        const c=.015;
+        vertex(p,[c*.81,c*.86,c],1,t);
       };
     });
 
@@ -213,7 +312,7 @@ function sculpt() {
           .addScaledVector(across,c*chord-edge*scallop)
           .addScaledVector(normal,s*thick*(1-.29*c)+.02*c*c*sin(PI*u));
         const l=.595+.263*smooth(.023,.21,u)+.112*smooth(.2,.5,u)-.09*edge*(1-swell);
-        vertex(p,[l,l*.99,l*.935],1.5*u,a,side*u);
+        vertex(p,[l,l*.99,l*.935],2,.5+.5*c,0,side*u);
       };
     });
 
@@ -227,7 +326,7 @@ function sculpt() {
         const q=TAU*a, s=sin(q), f=.5+.5*cos(q);
         const p=vec(front+(back+tooth-front)*f,y+s*thick*(1.26-.78*f),side*1.961*u);
         const l=.938-.129*s-.123*smooth(.737,1,f)-.11*pow(u,6);
-        vertex(p,[.945*l,.952*l,.958*l],u,a);
+        vertex(p,[.945*l,.952*l,.958*l],3,f);
       };
     });
   }
@@ -237,12 +336,12 @@ function sculpt() {
     return a=>{
       const f=.5+.5*cos(TAU*a);
       const p=vec(front+(back-front)*f,.438+.558*u,width*sin(TAU*a)*(1.32-.68*f));
-      vertex(p,[.704,.765,.792],u*.42,a);
+      vertex(p,[.704,.765,.792],4,u);
     };
   });
   hull = new THREE.BufferGeometry();
   hull.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
-  hull.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  hull.setAttribute('whRegion',new THREE.Float32BufferAttribute(regions,3));
   hull.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
   hull.setAttribute('finSpan',new THREE.Float32BufferAttribute(fin,1));
   hull.setIndex(faces);
@@ -261,6 +360,8 @@ function sculpt() {
 const rig = /* glsl */`
 uniform float whaleTime;
 attribute float finSpan;
+attribute vec3 whRegion;
+varying vec3 restSkin, anatomy;
 mat2 whRotate(float a) {
   float c=cos(a),s=sin(a);
   return mat2(c,s,-s,c);
@@ -299,17 +400,22 @@ void whSwim(inout vec3 p, inout vec3 n) {
 
 // One draw call per whale. The geometry and skin are shared while each
 // individual retains an independent swimming clock.
-export function createWhale() {
+export function createWhale(u) {
   const clock={value:0};
   const group=new THREE.Group();
-  const skinMap=skinTexture();
-  const material=new THREE.MeshStandardMaterial({
-    vertexColors:true, roughness:.53, map:skinMap, bumpMap:skinMap, bumpScale:.017
+  const material=new THREE.MeshPhysicalMaterial({
+    vertexColors:true, transparent:true, roughness:.42, clearcoat:.36, clearcoatRoughness:.23
   });
   material.onBeforeCompile=shader=>{
-    shader.uniforms.whaleTime=clock;
+    Object.assign(shader.uniforms,{whaleTime:clock,field:u.field,time:u.time,other:u.other});
+    shader.fragmentShader=dermis+shader.fragmentShader
+      .replace('#include <color_fragment>',pigment)
+      .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(.59,.295,wetness);`)
+      .replace('#include <normal_fragment_maps>',relief)
+      .replace('#include <opaque_fragment>',fill);
     shader.vertexShader=rig+"\n"+shader.vertexShader
       .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+        restSkin=position;anatomy=whRegion;
         vec3 whPosition=position;
         whSwim(whPosition,objectNormal);`)
       .replace('#include <begin_vertex>',`vec3 transformed=whPosition;`);
