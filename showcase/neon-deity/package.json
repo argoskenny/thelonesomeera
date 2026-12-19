@@ -1,0 +1,12 @@
+{
+  "name": "neon-deity",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node make.js",
+    "dev": "node make.js --serve"
+  },
+  "dependencies": { "three": "0.180.0", "@fontsource/orbitron":"5.2.7","@fontsource/space-grotesk":"5.2.10" },
+  "devDependencies": { "esbuild":"0.28.2" }
+}

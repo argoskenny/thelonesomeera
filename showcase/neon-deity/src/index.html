@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#02040a">
+<title>NEON DEITY ｜ 電子神祇</title>
+<link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main>
+<canvas id="stage" aria-label="電子神祇。滾動切換場景，移動游標牽引晶體，按住蓄力，放開引發震波。"></canvas>
+<div id="frame">
+<header>
+<div id="identity">
+<svg class="sigil" viewBox="-32 -32 64 64" aria-hidden="true">
+<g stroke="currentColor" fill="none">
+<circle r="23" stroke-width=".7"/><path d="M0 -31 L5 -6 L25 0 L5 6 L0 31 L-5 6 L-25 0 L-5 -6Z" fill="currentColor"/>
+<path d="M-15 -21 L0 -10 L15 -21 L10 0 L15 21 L0 10 L-15 21 L-10 0Z" stroke-width="1.5"/>
+<path d="M-30 0H30M-22 -15L22 15M-22 15L22 -15" />
+<path d="M0 -11L2 0L0 11L-2 0Z" fill="#090917" stroke="none"/>
+</g></svg>
+<div><h1>NEON DEITY</h1><div id="subtitle">電子神祇 <b></b> <span>2189</span></div></div>
+</div>
+<div id="tools">
+<button id="sound" aria-label="切換聲音" aria-pressed="false"><i id="wave"></i><span>SOUND</span> <em>OFF</em></button>
+<i class="divider"></i>
+<button id="fullscreen" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M2 9V2H9 M15 2H22V9 M22 15V22H15 M9 22H2V15"/></svg></button>
+</div>
+</header>
+<nav aria-label="階段"></nav>
+<footer>
+<div id="chapter">
+<div id="counter">01</div>
+<div id="caption" aria-live="polite"><strong>MONAD</strong><span>原 初</span></div>
+</div>
+<button id="next" aria-label="下一幕"><svg viewBox="0 0 15 25"><rect x="1" y="1" width="13" height="22" rx="6.5"/><path d="M7.5 6v4"/></svg><span>SCROLL TO EXPLORE</span><b></b></button>
+<button id="hold" aria-label="按住蓄力"><span>HOLD TO CHARGE</span><svg viewBox="-20 -20 40 40"><circle r="17" stroke-dasharray="1 3.45"/><circle class="meter" r="14" pathLength="100" stroke-dasharray="0 100"/><path d="M0 -8L4 0L0 8L-4 0Z"/></svg></button>
+</footer>
+</div>
+<div id="cursor"><i></i></div>
+<div id="loader"><div>NEON DEITY</div><i></i></div>
+</main>
+<script>/*CODE*/</script>
+</body></html>

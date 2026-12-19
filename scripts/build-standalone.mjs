@@ -34,6 +34,11 @@ const tasks = [
     command: ["npm", "run", "build:taipei-titans"],
   },
   {
+    name: "neon-deity",
+    checkPath: "showcase/neon-deity/package.json",
+    command: ["npm", "run", "build:neon-deity"],
+  },
+  {
     name: "weight-of-silence",
     checkPath: "showcase/weight-of-silence/package.json",
     command: ["npm", "run", "build:weight-of-silence"],

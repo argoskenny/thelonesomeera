@@ -147,6 +147,8 @@ async function waitUntilReady() {
 }
 
 const checks = [
+  ["/showcase/neon-deity/index.html", "NEON DEITY｜電子神祇"],
+  ["/demo", "/showcase/neon-deity/index.html"],
   ["/showcase/weight-of-silence/index.html", "寂靜的重量"],
   ["/demo", "/showcase/weight-of-silence/index.html"],
   ["/showcase/monsoon-run/index.html", "MONSOON RUN"],
