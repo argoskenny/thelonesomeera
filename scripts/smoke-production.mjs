@@ -147,12 +147,14 @@ async function waitUntilReady() {
 }
 
 const checks = [
+  ["/demo", "/showcase/echoes-of-light/index.html"],
+  ["/showcase/echoes-of-light/index.html", "Echoes of Light｜光的迴聲"],
   ["/showcase/resonance/index.html", "RESONANCE｜共振"],
-  ["/demo", "/showcase/resonance/index.html"],
+  ["/showcase/echoes-of-light/index.html", "/showcase/resonance/index.html"],
   ["/showcase/neon-deity/index.html", "NEON DEITY｜電子神祇"],
-  ["/demo", "/showcase/neon-deity/index.html"],
+  ["/showcase/echoes-of-light/index.html", "/showcase/neon-deity/index.html"],
   ["/showcase/weight-of-silence/index.html", "寂靜的重量"],
-  ["/demo", "/showcase/weight-of-silence/index.html"],
+  ["/showcase/echoes-of-light/index.html", "/showcase/weight-of-silence/index.html"],
   ["/showcase/monsoon-run/index.html", "MONSOON RUN"],
   ["/showcase/taipei-titans/index.html", "TAIPEI TITANS"],
   ["/showcase/iron-pour/index.html", "Iron Pour"],

@@ -13,11 +13,14 @@ export function demoFile(href: string) {
   return href.endsWith("/") ? href + "index.html" : href;
 }
 
-export const demoPages: (Pick<Demo, "href" | "title" | "description" | "seo"> & { tags?: string[] })[] = [
-  ...demos.filter(d => d.href !== "/demo/ai-hub").map(d => ({
-    href: demoFile(d.href), title: d.title, description: d.seo?.description ?? d.description,
-    seo: d.seo, tags: d.tags,
-  })),
+export const demoPages: (Pick<Demo, "href" | "title" | "description" | "seo" | "works"> & { tags?: string[] })[] = [
+  ...demos
+    .filter(d => d.href !== "/demo/ai-hub")
+    .flatMap(d => [d, ...(d.works ?? [])])
+    .map(d => ({
+      href: demoFile(d.href), title: d.title, description: d.seo?.description ?? d.description,
+      seo: d.seo, tags: d.tags, works: d.works,
+    })),
   ...aiHubCollections.flatMap(collection => collection.demos.map(d => ({
     href: demoFile(d.href),
     title: collection.title + "｜" + d.model,

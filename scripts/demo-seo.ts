@@ -53,7 +53,10 @@ for (const page of demoPages) {
   if (page.seo) {
     const work = {
       "@context": "https://schema.org",
-      "@type": "CreativeWork",
+      "@type": page.works ? "CollectionPage" : "CreativeWork",
+      hasPart: page.works?.map(item => ({
+        "@type": "CreativeWork", name: item.title, url: SITE_ORIGIN + item.href,
+      })),
       name: page.title,
       url,
       description: page.description,
