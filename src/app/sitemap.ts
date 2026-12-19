@@ -1,3 +1,4 @@
+import { demoPages } from "@/data/demo-pages";
 import type { MetadataRoute } from "next";
 import { blogPosts, getBlogHref } from "@/data/blog-posts";
 import { SITE_ORIGIN } from "@/lib/site-metadata";
@@ -6,16 +7,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const mainRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_ORIGIN}/`, changeFrequency: "monthly", priority: 1 },
     { url: `${SITE_ORIGIN}/demo`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${SITE_ORIGIN}/showcase/qingtian-lane/index.html`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_ORIGIN}/showcase/monsoon-run/index.html`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_ORIGIN}/showcase/taipei-titans/index.html`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_ORIGIN}/showcase/iron-pour/index.html`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_ORIGIN}/showcase/mistwood/index.html`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_ORIGIN}/showcase/ashfall/index.html`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_ORIGIN}/showcase/ice-guard/index.html`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_ORIGIN}/showcase/hell-rider-3/index.html`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_ORIGIN}/showcase/hell-rider-2/index.html`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_ORIGIN}/showcase/hell-rider-taipei/index.html`, changeFrequency: "monthly", priority: 0.8 },
+    ...demoPages.map(({ href }) => ({
+      url: SITE_ORIGIN + href, changeFrequency: "monthly" as const, priority: 0.8,
+    })),
     { url: `${SITE_ORIGIN}/blog`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_ORIGIN}/about`, changeFrequency: "yearly", priority: 0.6 },
     {

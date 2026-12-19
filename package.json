@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "prebuild": "node --import tsx scripts/demo-seo.ts",
+    "postbuild:standalone": "node --import tsx scripts/demo-seo.ts",
     "dev": "next dev",
     "build": "next build && node scripts/prepare-standalone-assets.mjs",
     "start": "node .next/standalone/server.js",

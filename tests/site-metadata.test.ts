@@ -1,3 +1,4 @@
+import { demoPages } from "../src/data/demo-pages";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -69,8 +70,9 @@ test("sitemap lists canonical pages, the Hell Rider series and standalone articl
     "/showcase/hell-rider-taipei/index.html",
   ];
 
-  assert.equal(entries.length, canonicalRoutes.length + blogPosts.length);
-  for (const route of canonicalRoutes) {
+  assert.equal(entries.length, 5 + demoPages.length + blogPosts.length);
+  assert.equal(new Set(urls).size, urls.length);
+  for (const route of canonicalRoutes.concat(demoPages.map(page => page.href))) {
     const url = `${SITE_ORIGIN}${route}`;
     assert.ok(urls.includes(url), `sitemap should include ${url}`);
   }
@@ -91,4 +93,21 @@ test("robots allows the public site and advertises the sitemap", () => {
   assert.deepEqual(policy.rules, { userAgent: "*", allow: "/" });
   assert.equal(policy.sitemap, `${SITE_ORIGIN}/sitemap.xml`);
   assert.equal(policy.host, SITE_ORIGIN);
+});
+
+test("published demos have one canonical URL and complete sharing cards", () => {
+  for (const { href } of demoPages) {
+    const head = readFileSync(path.join(repoRoot, "public", href), "utf8").split("</head>")[0];
+    const url = SITE_ORIGIN + href;
+    assert.ok(head.includes(`rel="canonical" href="${url}"`), href);
+    assert.ok(head.includes(`property="og:url" content="${url}"`), href);
+    for (const key of ["description", "og:title", "og:description", "og:image", "og:image:alt",
+      "twitter:card", "twitter:title", "twitter:description", "twitter:image", "twitter:image:alt"]) {
+      assert.equal(head.split('="' + key + '"').length, 2, href + " " + key);
+    }
+    const image = head.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert.ok(image?.startsWith(SITE_ORIGIN + "/images/demo-og/"), href);
+    assert.ok(head.includes(`name="twitter:image" content="${image}"`), href);
+    assert.ok(readFileSync(path.join(repoRoot, "public", new URL(image!).pathname)).length > 0);
+  }
 });
