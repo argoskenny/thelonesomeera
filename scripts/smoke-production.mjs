@@ -147,6 +147,8 @@ async function waitUntilReady() {
 }
 
 const checks = [
+  ["/showcase/resonance/index.html", "RESONANCE｜共振"],
+  ["/demo", "/showcase/resonance/index.html"],
   ["/showcase/neon-deity/index.html", "NEON DEITY｜電子神祇"],
   ["/demo", "/showcase/neon-deity/index.html"],
   ["/showcase/weight-of-silence/index.html", "寂靜的重量"],

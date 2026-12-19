@@ -62,6 +62,7 @@ test("sitemap lists canonical pages, the Hell Rider series and standalone articl
     "/showcase/qingtian-lane/index.html",
     "/showcase/monsoon-run/index.html",
     "/showcase/taipei-titans/index.html",
+    "/showcase/resonance/index.html",
     "/showcase/neon-deity/index.html",
     "/showcase/weight-of-silence/index.html",
     "/showcase/iron-pour/index.html",

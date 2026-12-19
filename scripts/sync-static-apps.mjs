@@ -18,6 +18,12 @@ function handleMissing(message) {
 
 const syncTargets = [
   {
+    name: "resonance",
+    sourceDir: "showcase/resonance",
+    targetDir: "public/showcase/resonance",
+    entries: ["index.html", "cover.webp", "src"],
+  },
+  {
     name: "ice-guard",
     sourceDir: "showcase/ice-guard",
     targetDir: "public/showcase/ice-guard",

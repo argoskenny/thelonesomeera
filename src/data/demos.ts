@@ -41,6 +41,15 @@ export const demos: Demo[] = [
   },
   {
     category: "互動體驗",
+    title: "RESONANCE｜共振",
+    description:
+      "點一下，聽光點化成音符。拖曳拉出顫動的弦，長按三秒，等整片星雲縮成一點再放手，讓新的聲音與形體一起展開。",
+    image: "/showcase/resonance/cover.webp",
+    href: "/showcase/resonance/index.html",
+    tags: ["WebGL 2", "生成藝術", "Web Audio"],
+  },
+  {
+    category: "互動體驗",
     title: "NEON DEITY｜電子神祇",
     description:
       "在雨夜的霓虹城裡，按住滑鼠喚醒一枚晶核。滾動穿越七幕，跟著扭曲的光纖墜入黑洞，見證星流展成六翼。",

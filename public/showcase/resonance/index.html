@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>RESONANCE｜共振｜The Lonesome Era</title>
+  <link rel="canonical" href="https://thelonesomeera.com/showcase/resonance/index.html">
+  <meta name="description" content="點一下，聽光點化成音符。拖曳拉出顫動的弦，長按三秒，等整片星雲縮成一點再放手，讓新的聲音與形體一起展開。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Lonesome Era">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="RESONANCE｜共振｜The Lonesome Era">
+  <meta property="og:description" content="點一下，聽光點化成音符。拖曳拉出顫動的弦，長按三秒，等整片星雲縮成一點再放手，讓新的聲音與形體一起展開。">
+  <meta property="og:url" content="https://thelonesomeera.com/showcase/resonance/index.html">
+  <meta property="og:image" content="https://thelonesomeera.com/images/demo-og/resonance.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RESONANCE｜共振 預覽圖">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RESONANCE｜共振｜The Lonesome Era">
+  <meta name="twitter:description" content="點一下，聽光點化成音符。拖曳拉出顫動的弦，長按三秒，等整片星雲縮成一點再放手，讓新的聲音與形體一起展開。">
+  <meta name="twitter:image" content="https://thelonesomeera.com/images/demo-og/resonance.jpg">
+  <meta name="twitter:image:alt" content="RESONANCE｜共振 預覽圖">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<main>
+  <canvas aria-label="共振。移動改變音高和引力，點擊發聲，拖曳拉弦，按住三秒後放開創造新形態。"></canvas>
+  <h1 class="furniture">
+    <svg viewBox="0 0 94 32" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="16" cy="16" r="15"/><circle cx="31.5" cy="16" r="15"/><circle cx="47" cy="16" r="15"/><circle cx="62.5" cy="16" r="15"/><circle cx="78" cy="16" r="15"/>
+    </svg>
+    <span>RESONANCE</span><b>共振</b>
+  </h1>
+  <div class="furniture" id="listen">CLICK TO LISTEN</div>
+  <div class="furniture" role="group" aria-label="作品控制">
+    <button id="sound" aria-label="開啟聲音" aria-pressed="false" title="開啟聲音">
+      <svg viewBox="0 0 28 28"><path d="M1 10h6l7-6v20l-7-6H1z"/><path class="off" d="m19 10 7 8m0-8-7 8"/><path class="on" d="M18 9q4.6 5 0 10m4-14q8.3 9 0 18"/></svg>
+    </button>
+    <button id="reset" aria-label="重新開始" title="重新開始">
+      <svg viewBox="0 0 28 28"><path d="M4 8a11 11 0 1 1-1 9M4 3v5h5"/></svg>
+    </button>
+    <button id="full" aria-label="全螢幕" aria-pressed="false" title="全螢幕">
+      <svg viewBox="0 0 28 28"><path class="off" d="M3 10V3h7m8 0h7v7m0 8v7h-7m-8 0H3v-7"/><path class="on" d="M3 10h7V3m8 0v7h7m0 8h-7v7m-8 0v-7H3"/></svg>
+    </button>
+  </div>
+  <output role="alert"></output>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
