@@ -34,6 +34,11 @@ const tasks = [
     command: ["npm", "run", "build:taipei-titans"],
   },
   {
+    name: "iron-pour",
+    checkPath: "showcase/iron-pour/package.json",
+    command: ["npm", "run", "build:iron-pour"],
+  },
+  {
     name: "mistwood",
     checkPath: "showcase/mistwood/package.json",
     command: ["npm", "run", "build:mistwood"],

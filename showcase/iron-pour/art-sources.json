@@ -1,0 +1,26 @@
+{
+  "generator": "OpenAI image_gen",
+  "assets": [
+    {
+      "files": [
+        "public/art/cover.webp"
+      ],
+      "prompt": "Use case: photorealistic-natural. A spectacular full bleed 16:9 wide cinematic photograph for the title background of an iron foundry simulator. NO TEXT, no titles or graphics. Operator's eye documentary close up looking slightly down. Asymmetric composition: KEEP LEFT 42% NEGATIVE SPACE, very dark shadowed industrial factory out of focus with steel columns, horizontal machine shapes, atmospheric blue-gray haze, a couple of glowing dust sparks, not plain black. ALL THE ACTION IN RIGHT HALF. Large heavy weathered silver steel foundry ladle with crusted dark scarred refractory ceramic lining and black riveted suspension yoke enters cropped from upper RIGHT corner, tilted leftward, pouring a continuous narrow flowing stream of dazzling white-hot liquid iron with yellow and amber edges from its pointed spout into a ROUND hole in a rough dark charcoal rectangular block of foundry sand in a steel mold on a row of molds across the foreground. The stream is located at 68% of width, flows from 31% to 71% height. Arresting high-speed capture of real tiny orange sparks flying in a beautiful arc off the impact, small bright molten splash, wisps of realistic backlit smoke, amber-orange heat illuminating textures, authentic wear, scale, dust. Deep neutral blacks, muted steel blue shadows, volumetric industrial window light in background, a few bokeh lights. Strong chiaroscuro, powerful composition, premium large format cinema still, incredibly detailed, tangible, visceral like a stunning National Geographic industrial photograph. No people, no hands, no flames, no bloom overload, no logos, no watermark, no text, no illustrations, no collage."
+    },
+    {
+      "files": [
+        "public/art/plant.webp"
+      ],
+      "prompt": "Use case: photorealistic-natural. Make a 16:9 landscape photographic background plate for compositing, in an industrial iron casting foundry. No main subject. Eye of a worker standing by an automated foundry production line, looking slightly DOWN toward the opposite side of the line, looking SQUARE ON at the side of the machines. Upper third of the image must be full of interesting volumetrically lit smoky factory machine details: in the background we see heavy dusty industrial machines, pneumatic cylinders, vertical steel columns, thick black cables and pipes, worn charcoal green machinery, orange work lights, scuffed yellow safety handrails, distant orange heat source on the right. Dull orange light through smoke, glints catching edges. Dark cold steel with cool grey light shafts in haze from high windows. A waist-high conveyor of dark cast metal rectangular flasks on a steel rail runs straight HORIZONTALLY from left to right across entire frame at 30% from the top in the midground. The entire bottom 60% of the image in front is simply empty dark stained concrete factory floor and some steel floor grates in shadow. Dirty, unposed, atmospheric, photoreal, authentic industrial documentary footage, natural lens, detailed. No human subjects, no hands, no pouring metal, no ladle, no flames, no text, no brand names or graphics."
+    },
+    {
+      "files": [
+        "public/art/steel.webp",
+        "public/art/iron.webp",
+        "public/art/sand.webp",
+        "public/art/refractory.webp"
+      ],
+      "prompt": "Use case: photorealistic-natural. Asset type: square PBR game texture atlas. Make a perfect 2 by 2 grid of FOUR distinct equal sized square closeup photo albedo textures for a real iron foundry. Each fills its quadrant exactly, flush edge to edge NO gaps borders frames or margins, no lighting gradient, no cast shadows, no baked highlights, no perspective; flat even diffuse exposure straight on, ultra detailed micro surface. Top left: worn, medium light silvery gray foundry steel ladle exterior, heavily scratched and pitted with irregular dark black sooty speckles, and patches of blackened fire residue, vertical thin smoke streaks and light rust, bare steel showing through. Top right: deep gray near black cast iron patina on worn industrial machinery with rusty flecks and flaking charcoal paint. Bottom left: tightly packed fine grained dark warm gray foundry mold sand block surface, fine gritty grains of black sand with smaller scattered tan grey quartz grains, even, tiny imperfections, dense, matte, dark. Bottom right: rough lumpy craggy layered gray and rusty brown slag, burned firebrick refractory thick charred crust on furnace lining. All macro shots of surfaces about 50 cm across. No large cracks, NO objects, no edges of objects, no joints, no bolts, no text, no watermarks, no labels, no drawings."
+    }
+  ]
+}
