@@ -123,6 +123,7 @@ export class Sound {
     this.offset = 0
     this.next = null
     this.lastHit = -10
+    this.lastImpact = -10
     this.lastMove = -10
     this.pulse = this.low = this.mid = this.high = 0
     this.harmony = CHORDS[0][5]
@@ -314,6 +315,35 @@ export class Sound {
     this.note(t, note, x, y, v)
     this.tone(this.dry, t, hz(note - 12), v * 0.32, 0.02, 2.5)
     this.lastHit = t
+  }
+
+  // Falling sub, filtered air, delayed specks of pitched debris. The same
+  // master compressor and soft ceiling as the rest of the instrument apply.
+  impact(x, y, power) {
+    this.pulse = 1
+    if (!this.ctx || this.muted) return
+    const c = this.ctx,
+      at = c.currentTime + 0.002
+    const weight = (0.34 + 0.66 * clamp((at - this.lastImpact) * 3.1)) * Math.min(1.1, power)
+    this.lastImpact = at
+    const dry = pan(c, this.dry, 0.5 + (x - 0.5) * 0.62)
+    this.tone(this.dry, at, 144 - 42 * y, 0.31 * weight, 0.004, 1.26, 36.71)
+    this.tone(dry, at, 277 - 82 * y, 0.084 * weight, 0.002, 0.28, 69)
+    const rush = filter(c, dry, 'lowpass', 2200, 0.83)
+    rush.frequency.setValueAtTime(2400 - 920 * y, at)
+    rush.frequency.exponentialRampToValueAtTime(135, at + 0.61)
+    this.grain(rush, at, 0.72, 0.24 * weight, 0.21, true)
+    this.grain(rush, at + 0.019, 0.54, 0.17 * weight, 0.82, true)
+    for (let i = 0; i < 6; i++) {
+      const t = at + 0.016 * i * (1 + 0.6 * i)
+      this.grain(
+        pan(c, this.dry, 0.14 + 0.72 * chance(i, at)),
+        t,
+        [1, 1.5, 2, 3][i % 4],
+        0.038 * weight,
+        0.085 + i * 0.027,
+      )
+    }
   }
 
   release(x, y, strength, seed) {

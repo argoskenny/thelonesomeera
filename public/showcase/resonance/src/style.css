@@ -170,19 +170,24 @@ output {
   }
 }
 
-#mode {
+.modes {
   right: max(var(--edge), env(safe-area-inset-right));
   top: calc(var(--baseline) + env(safe-area-inset-top));
   transform: translateY(-50%);
+  gap: clamp(18px, 2.2vw, 44px);
+}
+.modes button {
+  display: flex;
+  align-items: center;
+  position: relative;
   width: auto;
-  pointer-events: auto;
   font:
     400 clamp(11px, 0.78vw, 15px) 'PingFang TC',
     sans-serif;
   letter-spacing: 0.32em;
   gap: 1em;
 }
-#mode svg {
+.modes svg {
   width: 1.92em;
   stroke-linecap: square;
   stroke-linejoin: miter;
@@ -201,9 +206,39 @@ output {
 body:not(.orthogonal) .rectilinear {
   display: none;
 }
-.idle #mode,
-.absorbed #mode {
-  pointer-events: none;
+.modes [aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  height: 1px;
+  bottom: 5px;
+  inset-inline: 0 0.24em;
+  background: currentColor;
+}
+@media (max-width: 520px) {
+  .modes {
+    gap: 14px;
+  }
+  .modes button {
+    gap: 0.5em;
+    letter-spacing: 0.12em;
+  }
+  .modes svg {
+    width: 1.58em;
+  }
+  h1 svg {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .modes {
+    gap: 10px;
+  }
+  .modes button {
+    font-size: 10px;
+  }
+  h1 b {
+    display: none;
+  }
 }
 @media (max-width: 420px) {
   h1 {
@@ -213,7 +248,7 @@ body:not(.orthogonal) .rectilinear {
   h1 svg {
     width: 4.35em;
   }
-  #mode {
+  .modes button {
     gap: 0.48em;
     letter-spacing: 0.16em;
   }

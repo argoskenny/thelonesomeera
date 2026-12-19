@@ -26,7 +26,7 @@
   <meta name="twitter:image:alt" content="黑色背景上，細密的白色粒子交織成環形波紋，像薄紗般向外翻捲。">
   <script type="application/ld+json" id="demo-work">{"@context":"https://schema.org","@type":"CreativeWork","name":"RESONANCE｜共振","url":"https://thelonesomeera.com/showcase/resonance/index.html","description":"《RESONANCE 共振》是結合 WebGL 2 粒子與 Web Audio 的互動聲音作品。移動游標改變音高，點擊光點、拖曳琴弦，或長按三秒再放開，聽星雲重組時的聲音。","image":{"@type":"ImageObject","contentUrl":"https://thelonesomeera.com/images/demo-og/resonance.jpg","width":1200,"height":630,"caption":"黑色背景上，細密的白色粒子交織成環形波紋，像薄紗般向外翻捲。"},"inLanguage":"zh-Hant","keywords":["WebGL 2","生成藝術","Web Audio"]}</script>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./src/style.css?v=ortho1">
+<link rel="stylesheet" href="./src/style.css?v=blast1">
 </head>
 <body>
 <main>
@@ -40,10 +40,20 @@
     </svg>
     <span>RESONANCE</span><b>共振</b>
   </h1>
-  <button id="mode" class="furniture" aria-pressed="false" title="切換直角模式">
+  <div class="furniture modes">
+  <button id="mode" aria-pressed="false" title="切換直角模式">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18V2h16v5h4v15H6v-4zM2 18h16V7H6v11"/><path class="on" fill="currentColor" d="M9 10h6v5H9z"/></svg>
     直角模式
   </button>
+  <button id="blast" aria-pressed="false" title="切換爆炸模式，點擊畫面引爆">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="fluid" d="M12 1v6m0 10v6M1 12h6m10 0h6M4 4l4 4m8 8 4 4M4 20l4-4m8-8 4-4"/>
+      <path class="rectilinear" d="M12 1v6m0 10v6M1 12h6m10 0h6M4 6V4h2m12 0h2v2M4 18v2h2m12 0h2v-2"/>
+      <path class="on" d="M10 10h4v4h-4z" fill="currentColor"/>
+    </svg>
+    爆炸
+  </button>
+  </div>
   <div class="furniture" id="listen">CLICK TO LISTEN</div>
   <div class="furniture" role="group" aria-label="作品控制">
     <button id="sound" aria-label="開啟聲音" aria-pressed="false" title="開啟聲音">
@@ -60,6 +70,6 @@
   </div>
   <output role="alert"></output>
 </main>
-<script type="module" src="./src/main.js?v=ortho1"></script>
+<script type="module" src="./src/main.js?v=blast1"></script>
 </body>
 </html>

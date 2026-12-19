@@ -1,5 +1,5 @@
-import { Sound } from './sound.js'
-import { Field } from './field.js?v=ortho1'
+import { Sound } from './sound.js?v=blast1'
+import { Field } from './field.js?v=blast1'
 import { nextMovement } from './orthogonal.js?v=ortho1'
 
 const $ = (q) => document.querySelector(q)
@@ -7,7 +7,8 @@ const canvas = $('canvas'),
   ui = document.body,
   soundButton = $('#sound'),
   full = $('#full'),
-  mode = $('#mode')
+  mode = $('#mode'),
+  blast = $('#blast')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const beat = 60 / 78,
   bar = 4 * beat
@@ -19,6 +20,9 @@ const ease = (a, b, dt, period) => b + forget(a - b, dt, period)
 const fract = (x) => x - Math.floor(x)
 const fresh = () => ({
   ortho: false,
+  blast: false,
+  shocks: [],
+  reduced,
   time: 0,
   dt: 1 / 60,
   flow: 0,
@@ -78,6 +82,15 @@ const sound = new Sound(({ x, y, power, kind }) => {
 function wave(x, y, power, ink) {
   s.waves.unshift({ time: s.time, x, y, power, ink })
   s.waves.length = Math.min(12, s.waves.length)
+}
+// A shock is consumed once as a velocity impulse. Its travelling pressure
+// front remains in the score for the next second, even if another hit arrives.
+function detonate(x, y, power, ignition = false) {
+  const seed = fract(0.136 + s.time * 0.677 + s.hand + s.seed + s.shocks.length * 0.177)
+  s.shocks.unshift({ x, y, time: s.time, seed, power, ignition, fresh: true })
+  s.shocks.length = Math.min(s.shocks.length, 8)
+  s.hit = 1
+  sound.impact(x, y, power)
 }
 function showUI() {
   ui.classList.remove('idle')
@@ -167,7 +180,8 @@ function press(e) {
   const { x, y, time } = s
   hand = { time, stroke: [{ x, y, time, arc: 0 }], drag: false }
   sound.strike(x, y, 0.82 + 0.18 * s.speed)
-  wave(x, y, 1, 0.91)
+  if (s.blast) detonate(x, y, 1)
+  else wave(x, y, 1, 0.91)
   s.hit = Math.min(1, s.hit + 0.39)
   touch(x, y, 0.83)
 }
@@ -192,7 +206,8 @@ function end(e, cancel = false) {
     s.nova = { x, y, time, power, flash: reduced ? 0 : ramp((charge - 0.64) / 0.36) * 0.94 }
     s.hit = 1
     sound.release(x, y, charge, s.seed)
-    wave(x, y, power * 1.31, 1 + power)
+    if (s.blast) detonate(x, y, 0.9 + 0.65 * power)
+    else wave(x, y, power * 1.31, 1 + power)
     touch(x, y, 1)
   }
   s.charge = 0
@@ -240,30 +255,43 @@ soundButton.onclick = () => {
   showUI()
 }
 // Change the visual alphabet without interrupting the transport or muting a sustained note.
-function setMode(enabled) {
-  s.ortho = enabled
-  mode.setAttribute('aria-pressed', String(enabled))
-  ui.classList.toggle('orthogonal', enabled)
+function setMode(name, fromGesture = false) {
+  const fromFluid = !s.blast && !s.ortho
+  s.ortho = name === 'ortho'
+  s.blast = name === 'blast'
+  mode.setAttribute('aria-pressed', String(s.ortho))
+  blast.setAttribute('aria-pressed', String(s.blast))
+  ui.classList.toggle('orthogonal', s.ortho)
+  s.shocks.length = 0
+  s.nova.time = -100
   field?.reset()
+  if (s.blast) {
+    if (fromGesture && !awakened) startAudio()
+    s.inherit = fromGesture && fromFluid
+    detonate(0.5, 0.5, 1.18, true)
+  }
   showUI()
 }
-setMode(new URL(location.href).searchParams.get('mode') === 'ortho')
-mode.onclick = () => {
+setMode(new URL(location.href).searchParams.get('mode'))
+function switchMode(name) {
   end(null, true)
-  setMode(!s.ortho)
+  setMode(name, true)
   if (location.protocol === 'http:' || location.protocol === 'https:') {
     const url = new URL(location.href)
-    if (s.ortho) url.searchParams.set('mode', 'ortho')
+    if (name) url.searchParams.set('mode', name)
     else url.searchParams.delete('mode')
     history.replaceState(history.state, '', url)
   }
 }
+mode.onclick = () => switchMode(s.ortho ? '' : 'ortho')
+blast.onclick = () => switchMode(s.blast ? '' : 'blast')
 $('#reset').onclick = () => {
   end(null, true)
-  s = { ...fresh(), ortho: s.ortho }
+  s = { ...fresh(), ortho: s.ortho, blast: s.blast }
   lastMotion = -100
   motionStamp = 0
   sound.reset()
+  if (s.blast) detonate(0.5, 0.5, 1.18, true)
   field?.reset()
   showUI()
   if (s.ortho) return
@@ -307,6 +335,7 @@ function advance(dt) {
   s.twist = forget(s.twist, dt, 27)
   s.pitch = forget(s.pitch, dt, 27)
   s.bend = ease(s.bend, s.twist + s.echo + s.presence * (s.x - 0.5), dt, 0.54)
+  while (s.shocks.length && time - s.shocks.at(-1).time > 1.12) s.shocks.pop()
   s.waves = s.waves.filter((w) => time - w.time < 2.55)
   s.strokes = s.strokes.filter((p) => time - p[p.length - 1].time < 5.5 || p === hand?.stroke)
   if (s.refrain && time >= s.returnAt) {
