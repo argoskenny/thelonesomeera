@@ -25,7 +25,8 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.2}
 .on i{animation:wave 1.2s ease-in-out infinite alternate;animation-delay:var(--d)}
 @keyframes wave{0%{transform:scaleY(.22)}60%{transform:scaleY(1.24)}100%{transform:scaleY(.62)}}
 h1{position:absolute;left:8.1%;top:45.5%;margin:0;font-weight:300;font-size:min(5.6vw,10vh);line-height:.98;letter-spacing:-.035em;will-change:opacity,transform}
-h1>span{display:block;white-space:nowrap;animation:arrive 2.2s cubic-bezier(.17,.67,.16,1) both}
+h1>span{display:block;white-space:nowrap}
+.ready h1>span{animation:arrive 2.2s cubic-bezier(.17,.67,.16,1) both}
 h1>span:nth-child(2){animation-delay:.14s}
 @keyframes arrive{from{opacity:0;transform:translateY(15px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 h1 small{display:flex;align-items:center;margin:.0em 0 0 .26em;padding-top:1.65em;gap:1.35em;line-height:1;font-size:clamp(14px,1.14vw,24px);letter-spacing:.7em;font-family:'Songti TC','Noto Serif TC','PMingLiU',serif;font-weight:400}
@@ -45,8 +46,26 @@ h1 small:before{content:'';height:1px;width:3em;background:currentColor;opacity:
 .end i{width:5px;height:5px;background:#e94537;transform:rotate(45deg)}
 #hint{position:absolute;display:flex;align-items:center;gap:14px;transform:translate(-50%,-50%);opacity:0;transition:opacity .45s;filter:drop-shadow(0 1px 3px #10191f);font-size:clamp(10px,.67vw,14px)}
 #hint:before{content:'+';font:300 18px Roman;text-align:center;line-height:34px;width:34px;height:34px;border:1px solid #fffa;border-radius:50%}
-#waiting{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);letter-spacing:.36em;line-height:2;text-align:center;transition:opacity .4s;pointer-events:none}
-.ready #waiting{opacity:0}
+.veil{background:radial-gradient(ellipse at 50% 45%,#1b2c39,#0b151f 56%,#060d15);z-index:2}
+body:not(.ready) .veil{pointer-events:auto}
+#waiting{position:absolute;z-index:3;left:50%;top:48%;width:min(408px,78vw);transform:translate(-50%,-50%);text-align:center;transition:opacity .42s,visibility 0s .45s}
+.ready #waiting{opacity:0;visibility:hidden;pointer-events:none}
+#waiting svg{width:62px;margin:0 auto 28px;stroke-width:.83;stroke:#efe9d9}
+#waiting .orbit{fill:#e4554a;stroke:none;transform-origin:28px 22px;animation:orbit 8s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+#waiting .name{display:block;font:400 clamp(19px,4.6vw,24px)/1.35 'Songti TC','Noto Serif TC',serif;letter-spacing:.46em;text-indent:.46em}
+#waiting .english{display:block;margin:13px 0 40px;font-size:clamp(11px,2.85vw,14px);letter-spacing:.25em;text-indent:.25em;color:#c3cdd4}
+#waiting .track{background:#d8e4ee35;height:1px;position:relative}
+#waiting .track i{display:block;position:relative;background:linear-gradient(90deg,#9daab4,#fff1d9);height:100%;width:var(--loaded,0%)}
+#waiting .track i:after{content:'';position:absolute;width:5px;height:5px;right:-2px;top:-2px;transform:rotate(45deg);background:#e65e53;box-shadow:0 0 10px #e9554caa}
+#waiting .status{display:flex;align-items:center;justify-content:space-between;margin-top:15px}
+#waiting .phase{font-size:12px;letter-spacing:.24em;color:#c3cdd4}
+#waiting output{font:400 12px/1.5 'Helvetica Neue',Arial,sans-serif;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+#waiting.error .track,#waiting.error output{display:none}
+#waiting.error .status{justify-content:center;line-height:1.7}
+#waiting button{margin-top:16px;padding:8px 0;border-bottom:1px solid #fff8;font-size:14px;letter-spacing:.15em}
+@media(max-height:425px){#waiting svg{width:44px;margin-bottom:14px}#waiting .english{margin:8px 0 21px}}
+@media(prefers-reduced-motion:reduce){#waiting .orbit,.ready h1>span{animation:none}#waiting,.veil,.frame{transition:none}}
 @media(max-aspect-ratio:1/1){
 h1{left:7%;font-size:min(8.7vw,6.7vh);top:24%}h1 small{font-size:13px;padding-top:1.25em}
 .chapter{gap:8px}.chapter b{width:8vw}.end{font-size:14px;gap:9px}body{--pad:5vh}#scroll{font-size:9px;gap:12px}.tools{gap:20px}
@@ -56,8 +75,15 @@ h1{left:7%;font-size:min(8.7vw,6.7vh);top:24%}h1 small{font-size:13px;padding-to
 </style></head>
 <body>
 <canvas id="world" aria-label="寂靜的重量。滑鼠移動改變視角，掠過水面激起漣漪，點擊雕像釋放花瓣，向下滾動穿越七幕，使用數字鍵選幕。"></canvas>
-<div class="veil"></div><div id="waiting">寂靜的重量</div>
-<main class="frame">
+<div class="veil"></div><div id="waiting">
+  <svg viewBox="0 0 56 50" aria-hidden="true"><circle cx="28" cy="22" r="19"/><path d="M28 1V43M1 30H55"/><ellipse cx="28" cy="30" rx="23" ry="6"/><ellipse cx="28" cy="30" rx="14" ry="3"/><circle cx="28" cy="15" r="2.5" fill="currentColor" stroke="none"/><circle class="orbit" cx="28" cy="3" r="2.1"/></svg>
+  <span class="name">寂靜的重量</span>
+  <span class="english">THE WEIGHT OF SILENCE</span>
+  <div class="track" role="progressbar" aria-label="作品載入進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+  <div class="status"><span class="phase" role="status">載入作品</span><output aria-hidden="true">0%</output></div>
+  <button type="button" hidden>重新載入</button>
+</div>
+<main class="frame" inert>
 <button class="mark" aria-label="回到序幕" title="回到序幕"><svg viewBox="0 0 56 50" stroke-width="1"><circle cx="28" cy="22" r="19"/><path d="M28 1V43M1 30H55"/><ellipse cx="28" cy="30" rx="23" ry="6"/><ellipse cx="28" cy="30" rx="14" ry="3"/><circle cx="28" cy="15" r="3" fill="currentColor" stroke="none"/></svg></button>
 <div class="tools"><button id="sound" class="label" aria-label="開啟聲音" aria-pressed="false"><span class="wave" aria-hidden="true"></span><span>Sound off</span></button>
 <button id="full" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 20 20"><path d="M1 7V1H7M13 1H19V7M19 13V19H13M7 19H1V13"/></svg></button></div>
@@ -66,4 +92,6 @@ h1{left:7%;font-size:min(8.7vw,6.7vh);top:24%}h1 small{font-size:13px;padding-to
 <button id="scroll" class="label"><span>Scroll to descend</span><b></b></button>
 <div class="end"><i></i><span>The Surface</span></div><div class="label" id="hint">Fracture</div>
 </main>
+<script>/*LOADER*/</script>
+<!--MODEL-->
 <script>/*BUNDLE*/</script></body></html>
