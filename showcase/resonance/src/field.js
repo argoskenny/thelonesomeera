@@ -1,3 +1,4 @@
+import { Blast } from './blast.js?v=blast1'
 import { Orthogonal } from './orthogonal.js?v=ortho1'
 import {
   screen,
@@ -252,6 +253,7 @@ export class Field {
     this.print = pipeline(g, screen, expose)
     this.show = pipeline(g, screen, display)
     this.orthogonal = new Orthogonal(g, pipeline, screen)
+    this.blast = new Blast(g, pipeline, screen, target)
     this.pen = new Pen(g)
     this.pickup = new Pickup(g)
     this.impulses = new Float32Array(48)
@@ -333,54 +335,59 @@ export class Field {
     const plane = () => g.drawArrays(g.TRIANGLES, 0, 3)
     const x = (p) => (p * 2 - 1) * aspect,
       y = (p) => 1 - p * 2
-    use(this.next)
-    let u = this.sim()
-    bind(u.history, this.old)
-    g.uniform4f(u.pace, s.time, s.flow, s.dt, fit)
-    g.uniform4f(u.sound, m.low, m.mid, m.high, m.beat)
-    g.uniform4f(u.motion, s.symmetry, s.energy, s.charge, s.drag)
-    g.uniform4f(u.score, s.from, s.to, s.blend, s.seed)
-    g.uniform4f(u.cursor, x(s.x), y(s.y), s.speed, s.presence)
-    g.uniform4f(u.gesture, s.vx, -s.vy, s.twist, s.pitch)
     const n = s.nova,
       age = s.time - n.time
-    g.uniform4f(u.nova, x(n.x), y(n.y), age, n.power)
-    g.uniform4f(u.lattice, this.first ? 1 : 0, s.bend, s.chaos, 0)
-    for (let i = 0; i < s.waves.length; i++) {
-      const a = s.waves[i]
-      this.impulses.set([x(a.x), y(a.y), s.time - a.time, a.power], i * 4)
+    let u
+    if (s.blast) {
+      this.blast.draw(this.scene, s, m, this.pickup, this.old, bind, use, plane)
+    } else {
+      use(this.next)
+      u = this.sim()
+      bind(u.history, this.old)
+      g.uniform4f(u.pace, s.time, s.flow, s.dt, fit)
+      g.uniform4f(u.sound, m.low, m.mid, m.high, m.beat)
+      g.uniform4f(u.motion, s.symmetry, s.energy, s.charge, s.drag)
+      g.uniform4f(u.score, s.from, s.to, s.blend, s.seed)
+      g.uniform4f(u.cursor, x(s.x), y(s.y), s.speed, s.presence)
+      g.uniform4f(u.gesture, s.vx, -s.vy, s.twist, s.pitch)
+      g.uniform4f(u.nova, x(n.x), y(n.y), age, n.power)
+      g.uniform4f(u.lattice, this.first ? 1 : 0, s.bend, s.chaos, 0)
+      for (let i = 0; i < s.waves.length; i++) {
+        const a = s.waves[i]
+        this.impulses.set([x(a.x), y(a.y), s.time - a.time, a.power], i * 4)
+      }
+      g.uniform4fv(u.wave, this.impulses)
+      g.uniform4f(u.field, s.waves.length, 0, 0, s.memory)
+      plane()
+      this.pickup.listen(this.next, s)
+      const atlas = this.next
+      this.next = this.old
+      this.old = atlas
+      use(this.scene)
+      g.clear(g.COLOR_BUFFER_BIT)
+      g.enable(g.BLEND)
+      g.blendFunc(g.ONE, g.ONE)
+      const lens = (program) => {
+        const u = program()
+        bind(u.atlas, atlas)
+        const pixels = Math.max(0.64, (h * fit) / 930)
+        const gain = Math.pow(393216 / (atlas.w * atlas.h), 0.8)
+        g.uniform4f(u.lens, aspect, h / 2, pixels, gain)
+        g.uniform4f(u.detail, m.high, s.flow, 1 - s.chaos, 0.22 + 0.12 * Math.sin(s.flow * 0.43))
+      }
+      // Avoid hundreds of thousands of fragments at the same pixel in the singularity.
+      if (s.charge < 0.84) {
+        lens(this.lines)
+        g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, atlas.w * 2, atlas.h / 2)
+      }
+      if (s.charge < 0.966) {
+        lens(this.dots)
+        const fraction = s.charge < 0.72 ? 1 : Math.max(0.035, (0.97 - s.charge) * 4)
+        g.drawArrays(g.POINTS, 0, Math.floor(atlas.w * atlas.h * fraction))
+      }
+      this.strings()
+      this.pen.draw(s, aspect, h / 2)
     }
-    g.uniform4fv(u.wave, this.impulses)
-    g.uniform4f(u.field, s.waves.length, 0, 0, s.memory)
-    plane()
-    this.pickup.listen(this.next, s)
-    const atlas = this.next
-    this.next = this.old
-    this.old = atlas
-    use(this.scene)
-    g.clear(g.COLOR_BUFFER_BIT)
-    g.enable(g.BLEND)
-    g.blendFunc(g.ONE, g.ONE)
-    const lens = (program) => {
-      const u = program()
-      bind(u.atlas, atlas)
-      const pixels = Math.max(0.64, (h * fit) / 930)
-      const gain = Math.pow(393216 / (atlas.w * atlas.h), 0.8)
-      g.uniform4f(u.lens, aspect, h / 2, pixels, gain)
-      g.uniform4f(u.detail, m.high, s.flow, 1 - s.chaos, 0.22 + 0.12 * Math.sin(s.flow * 0.43))
-    }
-    // Avoid hundreds of thousands of fragments at the same pixel in the singularity.
-    if (s.charge < 0.84) {
-      lens(this.lines)
-      g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, atlas.w * 2, atlas.h / 2)
-    }
-    if (s.charge < 0.966) {
-      lens(this.dots)
-      const fraction = s.charge < 0.72 ? 1 : Math.max(0.035, (0.97 - s.charge) * 4)
-      g.drawArrays(g.POINTS, 0, Math.floor(atlas.w * atlas.h * fraction))
-    }
-    this.strings()
-    this.pen.draw(s, aspect, h / 2)
     g.disable(g.BLEND)
     u = this.glow()
     use(this.scratch)
@@ -396,7 +403,7 @@ export class Field {
     bind(u.source, this.scene)
     bind(u.halo, this.halo, 1)
     bind(u.previous, this.read, 2)
-    const tau = 0.009 + 0.016 * m.space + 0.022 * s.speed + 0.037 * s.chaos
+    const tau = s.blast ? 0.018 + 0.018 * m.space : 0.009 + 0.016 * m.space + 0.022 * s.speed + 0.037 * s.chaos
     g.uniform4f(u.film, aspect, h / 2, this.first ? 0 : Math.exp(-s.dt / tau), s.charge)
     g.uniform4f(u.point, x(s.x), y(s.y), 0, 0)
     plane()
@@ -407,7 +414,7 @@ export class Field {
     use(null)
     u = this.show()
     bind(u.source, this.read)
-    g.uniform4f(u.flash, x(n.x), y(n.y), age, age < 1.6 ? n.flash : 0)
+    g.uniform4f(u.flash, x(n.x), y(n.y), age, !s.blast && age < 1.6 ? n.flash : 0)
     g.uniform1f(u.aspect, aspect)
     plane()
   }
