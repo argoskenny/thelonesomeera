@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { demoPages } from "../src/data/demo-pages";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -109,5 +110,22 @@ test("published demos have one canonical URL and complete sharing cards", () => 
     assert.ok(image?.startsWith(SITE_ORIGIN + "/images/demo-og/"), href);
     assert.ok(head.includes(`name="twitter:image" content="${image}"`), href);
     assert.ok(readFileSync(path.join(repoRoot, "public", new URL(image!).pathname)).length > 0);
+  }
+});
+
+test("each demo and collection has distinct preview image content", () => {
+  const owners = new Map<string, string>();
+  const paths = ["/images/demo-og/demo.jpg", "/images/demo-og/ai-hub.jpg"];
+  for (const { href } of demoPages) {
+    const html = readFileSync(path.join(repoRoot, "public", href), "utf8");
+    const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert.ok(image, href);
+    paths.push(new URL(image).pathname);
+  }
+  for (const file of paths) {
+    const bytes = readFileSync(path.join(repoRoot, "public", file));
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    assert.ok(!owners.has(digest), file + " duplicates " + owners.get(digest));
+    owners.set(digest, file);
   }
 });
