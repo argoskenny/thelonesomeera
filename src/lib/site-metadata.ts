@@ -13,10 +13,10 @@ type SocialImage = {
 };
 
 const defaultSocialImage: SocialImage = {
-  path: "/images/threshold/portal.webp",
-  width: 1672,
-  height: 941,
-  alt: "旅人望向海上金色圓門後的山谷",
+  path: "/images/creative-studio.png",
+  width: 1122,
+  height: 1402,
+  alt: "夜晚城市窗景前的創作工作桌",
 };
 
 type PageMetadataOptions = {

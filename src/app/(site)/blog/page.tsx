@@ -1,3 +1,4 @@
+import Portal from "@/components/ui/Portal";
 import type { Metadata } from "next";
 import BlogRow from "@/components/blog/BlogRow";
 import { blogPosts } from "@/data/blog-posts";
@@ -11,11 +12,13 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function BlogPage() {
   return (
-    <main className="page-main">
-      <header className="page-intro page-intro--blog">
-        <h1 className="display-title page-container">Field <em>notes</em><span>.</span></h1>
-        <p className="page-container">寫給未來的自己。<br />關於前端、遊戲、產品與那些值得慢慢想的細節。</p>
-      </header>
+    <main>
+      <Portal scene="tide">
+        <header className="page-container page-intro">
+          <h1 className="display-title">FIELD<br />NOTES<span>.</span></h1>
+          <p>寫給未來的自己。<br />關於前端、遊戲、產品與那些值得慢慢想的細節。</p>
+        </header>
+      </Portal>
 
       <section className="blog-index page-container" aria-label="文章列表">
         <div className="blog-index__head" aria-hidden="true">

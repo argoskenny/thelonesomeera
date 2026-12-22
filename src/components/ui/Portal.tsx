@@ -1,38 +1,51 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDown } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { MotionToggle, useMotion } from "@/components/layout/SiteMotion";
-import { mountPassage } from "./portal-motion";
+import { useMotion } from "@/components/layout/SiteMotion";
+import { runPortal } from "./portal-motion";
 
 const scenes = [
-  { name: "portal", label: "金色海門" },
-  { name: "dusk", label: "暮色遺跡" },
-  { name: "night", label: "月夜城堡" },
-];
+  { id: "pass", label: "山城落日" },
+  { id: "tide", label: "深海巨鯨" },
+  { id: "spire", label: "懸空遺跡" },
+] as const;
 
-export default function Portal({ children }: { children: ReactNode }) {
-  const root = useRef<HTMLElement>(null);
-  const [scene, setScene] = useState(0);
-  const { paused } = useMotion();
+type Scene = (typeof scenes)[number]["id"];
+type PortalProps = {
+  scene: Scene;
+  children: ReactNode;
+  footer?: ReactNode;
+  destination?: string;
+};
+
+export default function Portal({ scene, children, footer, destination }: PortalProps) {
+  const [index, setIndex] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
-  const step = (direction: number) => {
-    setScene((current) => (current + direction + scenes.length) % scenes.length);
-  };
+  const { paused } = useMotion();
+  const frames = destination ? scenes : scenes.filter((item) => item.id === scene);
 
   useEffect(() => {
-    if (root.current && !paused) return mountPassage(root.current);
-  }, [paused, scene]);
+    if (paused || !root.current) return;
+    return runPortal(root.current, Boolean(destination));
+  }, [paused, destination]);
+
+  function step(by: number) {
+    setIndex((current) => (current + by + frames.length) % frames.length);
+  }
 
   return (
-    <section ref={root} className="passage" data-scene={scenes[scene].name} data-paused={paused}>
-      <div className="passage-stage"
+    <div className={destination ? "portal portal--home" : "portal portal--inner"} ref={root}>
+      <div
+        className="portal__stage"
         onTouchStart={(event) => {
           const touch = event.touches[0];
-          swipe.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+          swipe.current = destination && event.touches.length === 1
+            ? { x: touch.clientX, y: touch.clientY }
+            : null;
         }}
-        onTouchCancel={() => { swipe.current = null; }}
         onTouchEnd={(event) => {
           if (!swipe.current) return;
           const dx = event.changedTouches[0].clientX - swipe.current.x;
@@ -41,51 +54,58 @@ export default function Portal({ children }: { children: ReactNode }) {
           if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 2)) step(dx < 0 ? 1 : -1);
         }}
       >
-        <div className="landscape">
-          <div className="painting">
-            {scenes.map(({ name }, index) => (
-              <Image key={name} className={scene === index ? "scene active" : "scene"}
-                src={`/images/threshold/${name}.webp`} fill alt="" unoptimized
-                loading="eager" fetchPriority={index === 0 ? "high" : "low"} />
+        <div className="portal__view" aria-hidden="true">
+          <div className="portal__plane">
+            {frames.map((frame, i) => (
+              <Image
+                key={frame.id}
+                className={i === index ? "portal__scene is-active" : "portal__scene"}
+                src={`/images/era/${frame.id}.webp`}
+                alt=""
+                fill
+                unoptimized
+                fetchPriority={i === 0 ? "high" : "low"}
+                loading={i === 0 ? "eager" : "lazy"}
+              />
             ))}
-            <div className="aperture">
-              <Image src="/images/threshold/beyond.webp" alt="" fill unoptimized fetchPriority="low" />
+            <div className="portal__light" />
+          </div>
+          {destination && (
+            <div className="portal__beyond">
+              <Image src={destination} alt="" fill unoptimized />
             </div>
-            <div className="light" />
-            {scene === 0 && (
-              <a className="gate-link" href="#playgrounds" aria-label="穿過圓門，瀏覽精選作品" tabIndex={-1} />
-            )}
-          </div>
+          )}
+          <canvas className="portal__embers" />
         </div>
-        <canvas className="gold-dust" aria-hidden="true" />
-        {children}
-        <div className="hero-foot page-container">
-          <a href="#playgrounds" className="explore">
-            <ArrowDown aria-hidden="true" /><span>Scroll to explore</span>
-          </a>
-          <span className="hero-caption">程式、遊戲與創作筆記</span>
-          <div className="scenes" role="group" aria-label="首頁風景"
-            onKeyDown={(event) => {
-              if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-              event.preventDefault();
-              const direction = event.key === "ArrowRight" ? 1 : -1;
-              const next = (scene + direction + scenes.length) % scenes.length;
-              event.currentTarget.querySelectorAll<HTMLButtonElement>(".scene-choice")[next]?.focus();
-              step(direction);
-            }}
-          >
-            <MotionToggle />
-            <span className="scene-counter" aria-hidden="true">0{scene + 1}<i />03</span>
-            {scenes.map(({ name, label }, index) => (
-              <button key={name} type="button" className="scene-choice" aria-pressed={scene === index}
-                aria-label={label} title={label} onClick={() => setScene(index)}>
-                <Image width={114} height={66} unoptimized
-                  src={`/images/threshold/${name}-thumb.webp`} alt="" />
-              </button>
-            ))}
-          </div>
+        <div className="portal__content">
+          {children}
+          {destination && (
+            <div className="hero-foot">
+              {footer}
+              <div className="scene-nav" role="group" aria-label="主視覺場景"
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowRight") step(1);
+                  if (event.key === "ArrowLeft") step(-1);
+                }}
+              >
+                <span className="scene-nav__count" aria-live="polite" aria-atomic="true">
+                  0{index + 1}<span className="sr-only">{frames[index].label}</span>
+                </span>
+                <span className="scene-nav__track" aria-hidden="true">
+                  <span style={{ transform: `translateX(${index * 100}%)` }} />
+                </span>
+                <span aria-hidden="true">0{frames.length}</span>
+                <button type="button" onClick={() => step(-1)} aria-label="上一個場景">
+                  <ArrowLeft aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => step(1)} aria-label="下一個場景">
+                  <ArrowRight aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
-    </section>
+    </div>
   );
 }

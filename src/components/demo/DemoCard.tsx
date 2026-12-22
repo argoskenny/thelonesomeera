@@ -9,16 +9,17 @@ const byDemo: Record<string, { url: string; seconds: number }> = trailers;
 
 type DemoCardProps = {
   demo: Demo;
-  index: number;
+  featured?: boolean;
   headingLevel?: 2 | 3;
 };
 
 export default function DemoCard({
   demo,
-  index,
+  featured = false,
   headingLevel = 3,
 }: DemoCardProps) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
+  const className = featured ? "demo-card demo-card--featured" : "demo-card";
   const content = (
     <>
       <div className="demo-card__media">
@@ -26,14 +27,18 @@ export default function DemoCard({
           src={demo.image}
           alt={`${demo.title} 預覽`}
           fill
-          loading={index < 3 && headingLevel === 2 ? "eager" : "lazy"}
-          sizes="(max-width: 680px) 92vw, (max-width: 1000px) 45vw, (max-width: 1828px) 30vw, 536px"
+          unoptimized={featured}
+          loading={featured ? "eager" : "lazy"}
+          sizes={
+            featured
+              ? "(max-width: 760px) 100vw, 75vw"
+              : "(max-width: 760px) 100vw, 45vw"
+          }
           style={{ objectPosition: demo.imagePosition }}
         />
       </div>
       <div className="demo-card__body">
         <div className="demo-card__title-row">
-          <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
           <Heading>{demo.title}</Heading>
           <ArrowUpRight aria-hidden="true" />
         </div>
@@ -49,7 +54,7 @@ export default function DemoCard({
 
   if (demo.external === false) {
     return (
-      <Link href={demo.href} className="demo-card" aria-label={demo.title}>
+      <Link href={demo.href} className={className} aria-label={demo.title}>
         {content}
       </Link>
     );
@@ -58,7 +63,7 @@ export default function DemoCard({
   const card = (
     <a
       href={demo.href}
-      className="demo-card"
+      className={className}
       target="_blank"
       rel="noreferrer"
       aria-label={`${demo.title}（在新分頁開啟）`}
