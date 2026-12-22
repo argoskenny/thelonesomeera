@@ -161,6 +161,8 @@ const checks = [
   ["/demo", "/showcase/monsoon-run/index.html"],
   ["/demo", "/showcase/taipei-titans/index.html"],
   ["/demo", "/showcase/iron-pour/index.html"],
+  ["/demo", "/showcase/inkverse/index.html"],
+  ["/showcase/inkverse/index.html", "墨境｜INKVERSE"],
   ["/showcase/qingtian-lane/index.html", "雨歇"],
   ["/showcase/mistwood/index.html", "霧棲"],
   ["/demo", "/showcase/qingtian-lane/index.html"],

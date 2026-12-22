@@ -18,6 +18,12 @@ function handleMissing(message) {
 
 const syncTargets = [
   {
+    name: "inkverse",
+    sourceDir: "showcase/inkverse",
+    targetDir: "public/showcase/inkverse",
+    entries: ["index.html", "cover.webp"],
+  },
+  {
     name: "afterimage",
     sourceDir: "showcase/afterimage",
     targetDir: "public/showcase/afterimage",
