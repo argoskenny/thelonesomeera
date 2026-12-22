@@ -22,7 +22,22 @@ test("AI Hub is an internal Demo entry", () => {
 
 test("AI Hub only publishes non-empty static experiments", () => {
   assert.equal(aiHubCollections.length, 7);
-  assert.equal(aiHubDemoCount, 32);
+  assert.equal(aiHubDemoCount, 35);
+  const solarSystem = aiHubCollections.find((collection) => collection.id === "solar-system");
+  assert.equal(
+    solarSystem?.demos.find((demo) => demo.model === "GPT 6.3 Astra Max")?.href,
+    "/showcase/solarsystem/gpt-6-3-astra-max.html",
+  );
+  const fpsLab = aiHubCollections.find((collection) => collection.id === "fps-lab");
+  assert.equal(
+    fpsLab?.demos.find((demo) => demo.model === "GPT 6.3 Astra Max")?.href,
+    "/showcase/callofduty/gpt-6-3-astra-max.html",
+  );
+  const blackHole = aiHubCollections.find((collection) => collection.id === "black-hole");
+  assert.equal(
+    blackHole?.demos.find((demo) => demo.model === "GPT 6.3 Astra Max")?.href,
+    "/showcase/blackhole/gpt-6-3-astra-max.html",
+  );
 
   const hrefs = new Set<string>();
 

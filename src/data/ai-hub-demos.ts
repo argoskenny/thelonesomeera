@@ -143,6 +143,7 @@ export const aiHubCollections: AiHubCollection[] = [
     prompt:
       "請使用 HTML 前端技術，製作一個模擬太陽系的網頁，相關程式請集中在一個 html 檔案內",
     demos: [
+      demo("GPT 6.3 Astra Max", "太陽系互動示範", "/showcase/solarsystem/gpt-6-3-astra-max.html"),
       demo("ChatGPT", "太陽系互動示範", "/showcase/solarsystem/chatgpt.html"),
       demo("Claude", "太陽系互動示範", "/showcase/solarsystem/claude.html"),
       demo("Gemini", "太陽系互動示範", "/showcase/solarsystem/gemini.html"),
@@ -176,6 +177,7 @@ export const aiHubCollections: AiHubCollection[] = [
     description: "黑洞、吸積盤與重力軌跡，看看不同模型如何處理複雜題材與即時互動。",
     prompt: blackHolePrompt,
     demos: [
+      demo("GPT 6.3 Astra Max", "黑洞 3D 模擬", "/showcase/blackhole/gpt-6-3-astra-max.html"),
       demo("ChatGPT", "黑洞 3D 模擬", "/showcase/blackhole/chatgpt.html"),
       demo("Claude", "黑洞 3D 模擬", "/showcase/blackhole/claude.html"),
       demo("Gemini", "黑洞 3D 模擬", "/showcase/blackhole/gemini.html"),
@@ -205,6 +207,7 @@ export const aiHubCollections: AiHubCollection[] = [
     description: "同一份 FPS MVP 規格，對比移動、射擊、敵人 AI 與整體遊戲手感。",
     prompt: fpsPrompt,
     demos: [
+      demo("GPT 6.3 Astra Max", "Dustline · Yard 07", "/showcase/callofduty/gpt-6-3-astra-max.html"),
       demo("GPT-5.4", "FPS MVP", "/showcase/cod2/"),
       demo("GPT-5.3 Codex", "FPS MVP", "/showcase/callofduty/codex53.html"),
       demo("Claude Opus 4.6", "FPS MVP", "/showcase/callofduty/opus46.html"),

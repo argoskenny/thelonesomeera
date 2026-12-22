@@ -25,6 +25,7 @@
     "qingtian-lane": overlay(topLeft, "color:#fff3da;background:#15151db8;border:1px solid #ffffff38;border-radius:18px;backdrop-filter:blur(12px)"),
     ashfall: dock("#home nav", "color:#ffbe68;background:#161615cc;border-left:3px solid #ee9133;font-weight:800;letter-spacing:2px;justify-self:start"),
     bpd: overlay(topLeft, "color:#f8deaa;border:1px double #af9665;background:#0d1923;font-family:serif"),
+    "callofduty/gpt-6-3-astra-max": dock("#credit", "color:#ffcf45;background:#12212bbf;border-radius:4px"),
     "callofduty/codex53": dock(".panel", "color:#bbddff;border-left:2px solid #7090ad;font-family:monospace"),
     "callofduty/gemini3": overlay(bottomRight, "color:#61ff42;background:#030903;border:1px solid;font-family:monospace"),
     "callofduty/opus46": overlay(topLeft, "color:#fff1e8;letter-spacing:3px;border-bottom:1px solid #e8a17c"),
@@ -59,6 +60,7 @@
     "signuptest/grok": dock(".register-container", "color:#135eac;border-bottom:1px solid #bad7f8", true),
     "signuptest/qwen": dock(".info-content", "color:#374681;background:#edf1fc;border-radius:16px", true),
 
+    "blackhole/gpt-6-3-astra-max": dock("#guideLinks", "color:#ffd078"),
     "blackhole/chatgpt": dock("#ui", "color:#ffb379;border-bottom:1px solid #ba7546"),
     "blackhole/claude": dock("#controls", "color:#8cdbff;border-left:2px solid #388bea"),
     "blackhole/deepseek": dock("#info", "color:#cacaff;background:#232450;border-radius:3px"),
@@ -70,6 +72,7 @@
     "earthmoonsystem/gemini": overlay(bottomRight, "color:#fff;background:#13253fda;border-radius:18px;box-shadow:0 0 12px #76a9ed66"),
     "earthmoonsystem/gemini3": overlay(bottomLeft, "color:#fff;background:#0b1825db;border-left:2px solid #72c4ff"),
     "earthmoonsystem/grok": overlay(topRight, "color:#e2edff;background:#1a2134;border:1px solid #91a4c9;font:13px monospace"),
+    "solarsystem/gpt-6-3-astra-max": dock("#about", "color:#ffda92;padding-inline:0"),
     "solarsystem/chatgpt": dock(".hud", "color:#ffdb99;border:1px solid #ad8b56;border-radius:5px"),
     "solarsystem/claude": dock("#info-panel", "color:#ffd963;font-weight:bold"),
     "solarsystem/deepseek": overlay(bottomRight, "color:#d5efff;background:#192949;border-radius:4px"),

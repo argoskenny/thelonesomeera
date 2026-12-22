@@ -6,7 +6,7 @@ import { createPageMetadata } from "@/lib/site-metadata";
 
 export const metadata: Metadata = createPageMetadata({
   title: "AI Hub",
-  description: "把相同題目交給不同 AI 模型，直接比較 32 個可開啟的介面、3D 與遊戲實驗。",
+  description: `把相同題目交給不同 AI 模型，直接比較 ${aiHubDemoCount} 個可開啟的介面、3D 與遊戲實驗。`,
   path: "/demo/ai-hub",
   image: {
     path: "/images/demo-og/ai-hub.jpg",

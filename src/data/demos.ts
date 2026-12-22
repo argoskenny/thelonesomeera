@@ -1,3 +1,5 @@
+import { aiHubDemoCount } from "./ai-hub-demos";
+
 export const demoCategories = ["遊戲", "互動體驗", "工具與產品"] as const;
 
 export type Demo = {
@@ -265,7 +267,7 @@ export const demos: Demo[] = [
       "把同一個題目交給不同模型，並排觀看它們在介面、敘事與互動上的各種解法。",
     image: "/images/ai-hub-card.png",
     href: "/demo/ai-hub",
-    tags: ["AI", "Model Lab", "32 Experiments"],
+    tags: ["AI", "Model Lab", `${aiHubDemoCount} Experiments`],
     external: false,
   },
   {
