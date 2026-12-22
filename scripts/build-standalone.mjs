@@ -24,6 +24,11 @@ const tasks = [
     command: ["npm", "run", "build:qingtian-lane"],
   },
   {
+    name: "steamrunner",
+    checkPath: "showcase/steamrunner/package.json",
+    command: ["npm", "run", "build:steamrunner"],
+  },
+  {
     name: "monsoon-run",
     checkPath: "showcase/monsoon-run/package.json",
     command: ["npm", "run", "build:monsoon-run"],

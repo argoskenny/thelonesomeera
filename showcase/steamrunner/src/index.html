@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="GPT 6.3 Astra Max">
+<title>STEAMRUNNER ︱ 霧都獵影</title><link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head><body>
+<canvas id="city" aria-label="霧都獵影，第一人稱跑酷遊戲"></canvas>
+<svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="wing" viewBox="0 0 220 68">
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<circle cx="110" cy="34" r="28" stroke-dasharray="4 3.33" stroke-width="4"/>
+<circle cx="110" cy="34" r="24.5"/><circle cx="110" cy="34" r="19"/>
+<path d="M86 22L23 10l11 9 48 9M82 32l-42-8 11 9 32 5M83 41l-25-3 10 7 19 2M134 22l63-12-11 9-48 9M138 32l42-8-11 9-32 5M137 41l25-3-10 7-19 2"/>
+<path d="M110 9l6 19 12 6-12 6-6 19-6-19-12-6 12-6z"/>
+<path fill="currentColor" stroke="none" d="M110 13v21l5-5zm0 42V34l-5 5zM97 34h13l-5-4zm26 0h-13l5 4zM9 10l7 2-3-4zM211 10l-7 2 3-4z"/>
+</g></symbol>
+<symbol id="forge" viewBox="0 0 24 24"><path d="M12 2c3 2 5 6 5 10l3-4c4 9-2 14-8 14S2 18 4 11c1 1 2 2 4 2-1-4 4-6 4-11ZM9 21c-2-3 2-5 3-8 0 3 5 5 3 8"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7zM4 10a9 9 0 0 1 6-6m10 10a9 9 0 0 1-6 6"/></symbol>
+<symbol id="play"  viewBox="0 0 24 24"><path d="M6 4l13 8-13 8zM3 6v12"/></symbol>
+<symbol id="keys" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></symbol>
+<symbol id="config" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M10 2h4l.5 2.6 2 .9 2.4-1L21.5 7l-1.1 2.4.8 2 2.1.5v2.6l-2.5.7-.9 1.8.7 1.9-2.6 2.3-2.4-1.3-1.6.6-.6 2H10l-.7-2.4-2-.8-2.1.8L3 17.8l1-2.3-.9-2-2.1-.4V10l2.5-.7.8-2-.9-2L6 3.3l2.1 1.4 1.5-.5z"/></symbol>
+<symbol id="screen" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM15 8q4 4 0 8M18 5q7 7 0 14"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M11 5l-7 7 7 7M4 12h16"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M2 11l10-8 10 8M5 9v11h14V9"/></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="M5 8a8.6 8.6 0 1 1-1 7M4 3v6h6"/></symbol>
+</defs></svg>
+<div id="vignette"></div>
+<div id="hud" hidden>
+ <div id="armour" hidden></div>
+ <div id="route"><div id="act"></div><div class="track"><i></i></div></div>
+ <div id="clock"></div>
+ <div id="cursor"></div><div id="mark"></div>
+ <div id="alert"></div><div id="prompt"></div>
+ <div id="danger"><i></i><span></span></div>
+ <div id="announce"><span></span><strong></strong><small></small></div>
+ <div id="vel"></div>
+ <div id="cut"></div>
+</div>
+<div id="veil" hidden></div>
+<div id="shell" hidden>
+ <div id="actions">
+  <button id="mute" aria-label="靜音" title="靜音"><svg><use href="#sound"/></svg></button>
+  <button id="full" aria-label="全螢幕" title="全螢幕　F"><svg><use href="#screen"/></svg></button>
+ </div>
+ <div id="main"></div>
+ <div id="record"></div>
+</div>
+<div id="loader"><svg><use href="#wing"/></svg><b>霧 都 獵 影</b><div></div><small>正在啟動蒸汽引擎</small></div>
+<script>/*GAME*/</script>
+</body></html>

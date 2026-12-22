@@ -1,0 +1,20 @@
+{
+  "name": "steamrunner-foglium",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && node server.mjs",
+    "test": "node tests/actions.mjs && node tests/fortress.mjs && node tests/routes.mjs --all && node tests/routes.mjs --storm --all && node tests/hell.mjs && node tests/routes.mjs --inferno && node tests/continuity.mjs",
+    "build:check": "node build.mjs --check",
+    "serve": "node server.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3",
+    "playwright-core": "1.60.0"
+  }
+}

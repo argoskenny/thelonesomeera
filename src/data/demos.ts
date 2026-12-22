@@ -68,6 +68,19 @@ export const demos: Demo[] = [
     tags: ["Three.js", "台灣街景", "第一人稱漫遊"],
   },
   {
+    category: "遊戲",
+    title: "STEAMRUNNER｜霧都獵影",
+    description:
+      "從鐘樓一躍而下，沿牆奔跑、甩出鉤索，穿過巡邏艇的探照燈，在熔爐爆炸前趕上飛船。GPT 6.3 Astra Max 製作。",
+    image: "/showcase/steamrunner/cover.webp",
+    href: "/showcase/steamrunner/index.html",
+    tags: ["第一人稱跑酷", "桌面鍵鼠", "遊戲手把"],
+    seo: {
+      description: "GPT 6.3 Astra Max 製作的蒸汽龐克第一人稱跑酷遊戲。穿越霧都、潮汐要塞與熔爐禁區，躲開巨型機械獸饕餮的飛彈與光束。支援桌面鍵鼠與遊戲手把。",
+      imageAlt: "機械巨獸饕餮衝出藍色熔爐隧道，玩家戴著黃銅護腕迎面奔跑。",
+    },
+  },
+  {
     category: "互動體驗",
     title: "墨境｜INKVERSE",
     description:

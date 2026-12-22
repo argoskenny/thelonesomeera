@@ -1,0 +1,105 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome',headless:true})
+try{
+ const p=await browser.newPage({viewport:{width:1280,height:720}})
+ const errors=[]
+ p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
+ await p.addInitScript(()=>{
+ window.pad={id:'Xbox',connected:true,index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}
+ Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]})
+ })
+ await p.goto(new URL('../Steamrunner.check.html',import.meta.url).href)
+ await p.waitForSelector('#padHint')
+ const set=(n,value)=>p.evaluate(([n,v])=>{pad.buttons[n].pressed=v},[n,value])
+ const frame=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))
+ async function tap(i){await set(i,true);await frame();await set(i,false);await frame()}
+ await tap(13);await tap(0)
+ assert.match(await p.locator('#main').innerText(),/虎蜂機兵/)
+ assert.match(await p.locator('#main').innerText(),/LT/)
+ await tap(1);await tap(13);await tap(13);await tap(0)
+ assert.match(await p.locator('#main').innerText(),/饕餮/)
+ assert.match(await p.locator('#main').innerText(),/RT/)
+ await tap(1);await tap(13);await tap(13);await tap(13);await tap(0)
+ assert.match(await p.locator('#main').innerText(),/LB/)
+ await tap(1);await tap(13);await tap(13);await tap(13);await tap(13);await tap(0)
+ await tap(14)
+ assert.equal(await p.locator('[data-option=quality].selected').getAttribute('data-value'),'1')
+ await tap(1);await tap(0)
+ await p.evaluate(()=>{pad.axes=[0,-1,.35,-.25];pad.buttons[4].pressed=true})
+ await p.waitForFunction(()=>sr.game.p.speed>11)
+ assert(await p.evaluate(()=>sr.game.p.yaw>0&&sr.game.p.pitch>-.12))
+ await tap(0);await tap(7)
+ assert(await p.evaluate(()=>sr.game.counts.jump&&sr.game.counts.dash))
+ await tap(9);assert.equal(await p.evaluate(()=>sr.getMode()),'paused')
+ await p.evaluate(()=>{pad.axes=[.06,.09,0,0];pad.id='DualSense'})
+ await tap(9)
+ await p.evaluate(()=>pad.connected=false);await frame()
+ assert.equal(await p.evaluate(()=>sr.getMode()),'paused')
+ await p.evaluate(()=>{pad.connected=true;pad.buttons[4].pressed=false});await frame()
+ await tap(0)
+ await p.keyboard.down('w');await frame()
+ assert(await p.evaluate(()=>!document.querySelector('#padHint').textContent.includes('確認')))
+ await p.keyboard.up('w')
+ await tap(9);await tap(13);await tap(0)
+ assert.match(await p.locator('#main').innerText(),/L2/)
+ await tap(1);await tap(9)
+ await p.evaluate(()=>{sr.game.cp=2;sr.game.respawn();pad.axes=[0,-1,0,0];pad.buttons[4].pressed=true})
+ await p.waitForFunction(()=>sr.game.p.s>206,undefined,{timeout:3000})
+ await set(1,true);await frame()
+ assert(await p.evaluate(()=>sr.game.p.slide>0))
+ await set(1,false);await set(6,true);await frame()
+ assert(await p.evaluate(()=>!!sr.game.p.hook))
+ await set(6,false);await p.waitForFunction(()=>sr.game.counts.release>0,undefined,{timeout:2000})
+ await p.evaluate(()=>{pad.axes=[0,0,0,0]})
+ await tap(9);await p.locator('[data-action=home]').click()
+ await tap(13);await tap(0);await tap(0)
+ await p.evaluate(()=>{pad.axes=[0,-1,0,0]})
+ await p.waitForFunction(()=>sr.game.level===2&&sr.game.p.s>2)
+ await tap(0)
+ await p.waitForFunction(()=>sr.game.p.s>24,undefined,{timeout:5500})
+ assert.match(await p.locator('#alert').textContent(),/虎蜂/)
+ assert.match(await p.locator('#prompt').textContent(),/×/)
+ await p.evaluate(()=>{pad.axes=[0,0,0,0]});await frame()
+ await tap(9)
+ assert.match(await p.locator('#main').innerText(),/潮汐要塞/)
+ await p.locator('[data-action=home]').click()
+ await tap(13);await tap(13);await tap(0)
+ assert.match(await p.locator('#main').innerText(),/R2/)
+ await tap(0)
+ await p.evaluate(()=>{pad.axes=[0,-1,0,0]})
+ await p.waitForFunction(()=>sr.game.level===3&&sr.game.p.s>2)
+ await tap(9)
+ assert.match(await p.locator('#main').innerText(),/熔爐禁區/)
+ // Play the whole duel from the entrance checkpoint via Gamepad API.
+ await tap(9)
+ const duel=await p.evaluate(async()=>{
+   const g=sr.game
+   g.cp=g.c.checkpoints.findIndex(q=>q.s===1298)
+   g.respawn()
+   pad.axes=[0,-1,0,0];pad.buttons[4].pressed=true
+   const hints=new Set()
+   for(let i=0;i<4800&&!g.p.dead&&!g.p.win;i++){
+     const f=g.boss.current, p=g.p
+     const x=f?.kind==='gun'?(f.x>0?-2.5:2.5):0
+     const drift=x-p.x-.135*p.vx
+     pad.axes[0]=Math.abs(drift)>.27?Math.sign(drift):0
+     pad.buttons[0].pressed=f?.kind==='missile'&&p.ground&&f.s-p.s<2.25&&p.s<f.s
+     pad.buttons[1].pressed=!!(f?.kind==='laser'&&f.fired&&f.front-p.s<12||p.s>=1782&&p.s<1798)
+     hints.add(document.querySelector('#prompt').textContent)
+     await new Promise(resolve=>requestAnimationFrame(resolve))
+   }
+   return {state:sr.state(),prompts:[...hints].join(' ')}
+ })
+ console.log(duel)
+ assert(duel.state.win&&!duel.state.deaths&&!duel.state.counts.hit)
+ for(const name of ['gapClear','dodgeGun','dodgeBeam'])assert.equal(duel.state.counts[name],4)
+ for(const hint of ['左搖桿','×','○'])assert(duel.prompts.includes(hint))
+ assert.equal(duel.state.counts.underpass,1)
+ assert.equal(duel.state.counts.board,1)
+ await p.waitForFunction(()=>sr.getMode()==='result')
+ assert.equal(await p.evaluate(()=>sr.game.counts.meltdown),1)
+ console.log('PASS controller duel and flight')
+ assert.deepEqual(errors,[])
+ console.log('PASS controller menus, settings, sprint, view, jump, dash, pause, disconnect, reconnect keyboard, slide and grapple')
+}finally{await browser.close()}
