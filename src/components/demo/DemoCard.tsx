@@ -43,10 +43,11 @@ export default function DemoCard({
           <ArrowUpRight aria-hidden="true" />
         </div>
         <p>{demo.description}</p>
-        <ul className="tag-list" aria-label="使用技術">
+        <ul className="tag-list" aria-label="使用技術與製作模型">
           {demo.tags.map((tag) => (
             <li key={tag}>{tag}</li>
           ))}
+          {demo.model && <li>{demo.model}</li>}
         </ul>
       </div>
     </>

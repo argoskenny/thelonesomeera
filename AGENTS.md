@@ -51,6 +51,9 @@ Add the post metadata to `src/data/blog-posts.ts` and update `public/rss.xml` wh
 
 ## Showcase Source and Output Rules
 
+- Set `model` in `src/data/demos.ts` for every new Demo card using the verified model name and version. DemoCard displays it after the other tags. Confirm missing attribution with the author and never infer it from another project.
+- Provide a distinct 1200×630 JPEG in `public/images/demo-og/` for each new demo page and check its canonical, OG and Twitter metadata after the build.
+
 - When `showcase/<project>/` exists, it is the source of truth. Never hand-edit its generated bundle under `public/showcase/<project>/`.
 - When a demo exists only under `public/showcase/<project>/`, that static directory is its source of truth.
 - New standalone demos should use matching source and public paths: `showcase/<project>/` to `public/showcase/<project>/`.

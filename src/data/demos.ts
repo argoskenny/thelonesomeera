@@ -9,6 +9,7 @@ export type Demo = {
   image: string;
   href: string;
   tags: string[];
+  model?: string;
   seo?: { description: string; imageAlt: string };
   works?: Demo[];
   imagePosition?: string;
@@ -66,6 +67,7 @@ export const demos: Demo[] = [
     image: "/showcase/qingtian-lane/cover.webp",
     href: "/showcase/qingtian-lane/index.html",
     tags: ["Three.js", "台灣街景", "第一人稱漫遊"],
+    model: "GPT 6.3 Astra",
   },
   {
     category: "遊戲",
@@ -75,6 +77,7 @@ export const demos: Demo[] = [
     image: "/showcase/steamrunner/cover.webp",
     href: "/showcase/steamrunner/index.html",
     tags: ["第一人稱跑酷", "桌面鍵鼠", "遊戲手把"],
+    model: "GPT 6.3 Astra",
     seo: {
       description: "GPT 6.3 Astra Max 製作的蒸汽龐克第一人稱跑酷遊戲。穿越霧都、潮汐要塞與熔爐禁區，躲開巨型機械獸饕餮的飛彈與光束。支援桌面鍵鼠與遊戲手把。",
       imageAlt: "機械巨獸饕餮衝出藍色熔爐隧道，玩家戴著黃銅護腕迎面奔跑。",
@@ -88,6 +91,7 @@ export const demos: Demo[] = [
     image: "/showcase/inkverse/cover.webp",
     href: "/showcase/inkverse/index.html",
     tags: ["互動水墨", "生成藝術", "WebGL 2"],
+    model: "GPT 6.3 Astra",
     seo: {
       description: "《墨境 INKVERSE》是一幅以即時流體模擬與空間音效繪成的互動山水。移動滑鼠或手指牽引墨流，輕點綻開墨花，長按再放開，讓錦鯉游過雲山與朱日。",
       imageAlt: "兩尾墨色錦鯉游過朱日下的山嵐，雁群掠過金墨山巒，一葉孤舟浮在湖面。",
@@ -101,6 +105,7 @@ export const demos: Demo[] = [
     image: "/showcase/afterimage/cover.webp",
     href: "/showcase/afterimage/index.html",
     tags: ["普普藝術", "生成音樂", "WebGL 2"],
+    model: "GPT 6.3 Astra",
     seo: {
       description: "《AFTERIMAGE 殘像》收錄三幅互動電子版畫。點擊畫布啟動音樂，拖曳改變音高與油墨流向，長按展開萬花筒，按 S 收藏此刻的畫面。",
       imageAlt: "桃紅色背景上，黑白雕像拼貼著放大的眼睛與紅唇，身旁環繞黑白條紋和彩色星球。",
@@ -114,6 +119,7 @@ export const demos: Demo[] = [
     image: "/showcase/monsoon-run/cover.webp",
     href: "/showcase/monsoon-run/index.html",
     tags: ["Three.js", "越野拉力", "單人計時"],
+    model: "GPT 6.3 Astra",
   },
   {
     category: "遊戲",
@@ -123,6 +129,7 @@ export const demos: Demo[] = [
     image: "/showcase/taipei-titans/cover.webp",
     href: "/showcase/taipei-titans/index.html",
     tags: ["Three.js", "機甲對戰", "台北信義區"],
+    model: "GPT 6.3 Astra",
   },
   {
     category: "互動體驗",
@@ -132,6 +139,7 @@ export const demos: Demo[] = [
     image: "/showcase/echoes-of-light/cover.webp",
     href: "/showcase/echoes-of-light/index.html",
     tags: ["互動藝術", "聲音設計", "WebGL"],
+    model: "GPT 6.3 Astra",
     seo: {
       description: "《光的迴聲》收錄三件互動聲光作品。選擇 RESONANCE 共振、NEON DEITY 電子神祇或《寂靜的重量》，在瀏覽器裡用指尖演奏粒子、光雕與空間音效。",
       imageAlt: "《光的迴聲》選集依序展示《共振》的白色粒子、《電子神祇》的霓虹晶核與《寂靜的重量》的白色雕像。",
@@ -146,6 +154,7 @@ export const demos: Demo[] = [
     image: "/showcase/iron-pour/art/cover.webp",
     href: "/showcase/iron-pour/index.html",
     tags: ["Three.js", "第一人稱模擬", "限時挑戰"],
+    model: "GPT 6.3 Astra",
   },
   {
     category: "互動體驗",
@@ -155,6 +164,7 @@ export const demos: Demo[] = [
     image: "/showcase/mistwood/cover.webp",
     href: "/showcase/mistwood/index.html",
     tags: ["Three.js", "台灣山林", "第一人稱漫遊"],
+    model: "GPT 6.3 Astra",
   },
   {
     category: "遊戲",
@@ -164,6 +174,7 @@ export const demos: Demo[] = [
     image: "/showcase/ashfall/art/cover.webp",
     href: "/showcase/ashfall/index.html",
     tags: ["Three.js", "第一人稱射擊", "單人戰役"],
+    model: "GPT 6.3 Astra",
   },
   {
     category: "遊戲",
@@ -173,6 +184,7 @@ export const demos: Demo[] = [
     image: "/showcase/ice-guard/cover.jpg",
     href: "/showcase/ice-guard/index.html",
     tags: ["Three.js", "南極生態", "護送遊戲"],
+    model: "GPT 6.3 Astra",
   },
   {
     category: "遊戲",
@@ -182,6 +194,7 @@ export const demos: Demo[] = [
     image: "/showcase/hell-rider-3/art/cover.webp",
     href: "/showcase/hell-rider-3/index.html",
     tags: ["Three.js", "寫實街景", "機車生存"],
+    model: "GPT 6.3 Astra",
     imagePosition: "center 55%",
   },
   {

@@ -184,3 +184,18 @@ test("Demo lists Echoes of Light once and the collection links to all three work
   assert.deepEqual(data.hasPart.map((item: { url: string }) => item.url),
     children.map(child => SITE_ORIGIN + child));
 });
+
+test("new Demo cards credit the production model and version", () => {
+  const legacy = new Set([
+    "/showcase/hell-rider-2/index.html", "/showcase/rongan-after-rain/index.html",
+    "/showcase/course-of-empire/index.html", "/showcase/suprise-demo/index.html",
+    "/showcase/easylog/", "/showcase/taiwan_night_market/", "/showcase/untamed/",
+    "/showcase/mini_fantasy/", "/showcase/colorful_kart/", "/showcase/bpd/",
+    "/demo/ai-hub", "/showcase/mma/", "/showcase/sox/index.html",
+    "/showcase/hellrider/index.html", "/selfiecat.html", "/showcase/hell-rider-taipei/index.html",
+  ]);
+  for (const demo of demos) {
+    if (!demo.model && legacy.has(demo.href)) continue;
+    assert.match(demo.model ?? "", /^(?=.*\p{L})(?=.*\d).+$/u, demo.title);
+  }
+});

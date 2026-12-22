@@ -65,7 +65,7 @@ export function createPageMetadata({
       card: "summary_large_image",
       title: socialTitle,
       description,
-      images: [image.path],
+      images: [{ url: image.path, alt: image.alt }],
     },
   };
 }
