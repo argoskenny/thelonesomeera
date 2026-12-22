@@ -66,6 +66,19 @@ export const demos: Demo[] = [
     tags: ["Three.js", "台灣街景", "第一人稱漫遊"],
   },
   {
+    category: "互動體驗",
+    title: "AFTERIMAGE｜殘像",
+    description:
+      "移動游標，讓雕像的眼睛追著你。拖曳拉開紙層、留下蝴蝶與紅唇，長按兩秒，把眼前的拼貼轉成萬花筒。",
+    image: "/showcase/afterimage/cover.webp",
+    href: "/showcase/afterimage/index.html",
+    tags: ["普普藝術", "生成音樂", "WebGL 2"],
+    seo: {
+      description: "《AFTERIMAGE 殘像》收錄三幅互動電子版畫。點擊畫布啟動音樂，拖曳改變音高與油墨流向，長按展開萬花筒，按 S 收藏此刻的畫面。",
+      imageAlt: "桃紅色背景上，黑白雕像拼貼著放大的眼睛與紅唇，身旁環繞黑白條紋和彩色星球。",
+    },
+  },
+  {
     category: "遊戲",
     title: "MONSOON RUN｜暴雨林道",
     description:
