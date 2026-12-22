@@ -67,6 +67,19 @@ export const demos: Demo[] = [
   },
   {
     category: "互動體驗",
+    title: "墨境｜INKVERSE",
+    description:
+      "以指尖引墨，讓山嵐隨筆勢流動。輕點湖面，聽琴音伴著漣漪散開。長按片刻再鬆手，看兩尾錦鯉游出墨色。",
+    image: "/showcase/inkverse/cover.webp",
+    href: "/showcase/inkverse/index.html",
+    tags: ["互動水墨", "生成藝術", "WebGL 2"],
+    seo: {
+      description: "《墨境 INKVERSE》是一幅以即時流體模擬與空間音效繪成的互動山水。移動滑鼠或手指牽引墨流，輕點綻開墨花，長按再放開，讓錦鯉游過雲山與朱日。",
+      imageAlt: "兩尾墨色錦鯉游過朱日下的山嵐，雁群掠過金墨山巒，一葉孤舟浮在湖面。",
+    },
+  },
+  {
+    category: "互動體驗",
     title: "AFTERIMAGE｜殘像",
     description:
       "移動游標，讓雕像的眼睛追著你。拖曳拉開紙層、留下蝴蝶與紅唇，長按兩秒，把眼前的拼貼轉成萬花筒。",

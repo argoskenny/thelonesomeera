@@ -137,7 +137,8 @@ test("each demo and collection has distinct preview image content", () => {
 
 test("interactive artwork metadata matches each work and its own image", () => {
   const descriptions = new Set<string>();
-  for (const slug of ["resonance", "neon-deity", "weight-of-silence"]) {
+  const slugs = ["resonance", "neon-deity", "weight-of-silence", "inkverse"];
+  for (const slug of slugs) {
     const href = "/showcase/" + slug + "/index.html";
     const page = demoPages.find(item => item.href === href);
     assert.ok(page && page.seo);
@@ -157,7 +158,7 @@ test("interactive artwork metadata matches each work and its own image", () => {
       assert.ok(head.includes(`="${prefix}:description" content="${work.description}"`), slug);
     }
   }
-  assert.equal(descriptions.size, 3);
+  assert.equal(descriptions.size, slugs.length);
 });
 
 test("Demo lists Echoes of Light once and the collection links to all three works", () => {
