@@ -190,9 +190,10 @@ export const aiHubCollections: AiHubCollection[] = [
     sequence: "05",
     title: "Cyber Messenger",
     subtitle: "Interface Study",
-    description: "從訊息密度到微互動，四個模型各自詮釋一個賽博通訊工具。",
+    description: "從訊息密度到微互動，五個模型各自詮釋一個賽博通訊工具。",
     prompt: cyberMessengerPrompt,
     demos: [
+      demo("GPT 6.3 Astra Max", "PULSE · 賽博通訊介面", "/showcase/cybermessager/gpt-6-3-astra-max.html"),
       demo("ChatGPT", "賽博通訊介面", "/showcase/cybermessager/chatgpt.html"),
       demo("Claude", "賽博通訊介面", "/showcase/cybermessager/claude.html"),
       demo("Gemini", "賽博通訊介面", "/showcase/cybermessager/gemini.html"),

@@ -22,7 +22,12 @@ test("AI Hub is an internal Demo entry", () => {
 
 test("AI Hub only publishes non-empty static experiments", () => {
   assert.equal(aiHubCollections.length, 7);
-  assert.equal(aiHubDemoCount, 35);
+  assert.equal(aiHubDemoCount, 36);
+  const messenger = aiHubCollections.find((collection) => collection.id === "cyber-messenger");
+  assert.equal(
+    messenger?.demos.find((demo) => demo.model === "GPT 6.3 Astra Max")?.href,
+    "/showcase/cybermessager/gpt-6-3-astra-max.html",
+  );
   const solarSystem = aiHubCollections.find((collection) => collection.id === "solar-system");
   assert.equal(
     solarSystem?.demos.find((demo) => demo.model === "GPT 6.3 Astra Max")?.href,

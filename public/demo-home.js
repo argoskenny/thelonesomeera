@@ -49,6 +49,7 @@
     taiwan_night_market: dock("#menu footer", "color:#ffcf93;border-left:2px solid #d65d38;letter-spacing:1px;font-weight:700"),
     untamed: dock(".site-header", "font:italic 15px Georgia,serif;color:#fffbe2;text-shadow:0 1px 5px #172215;text-decoration:underline;text-underline-offset:5px"),
 
+    "cybermessager/gpt-6-3-astra-max": dock(".system", "color:#eee6ff;padding-inline:2px;font:12px sans-serif"),
     "cybermessager/chatgpt": dock(".chat header", "color:#d7a4ff;background:#241d39;border-radius:6px;box-shadow:inset 0 0 0 1px #8756bd"),
     "cybermessager/claude": dock(".header", "color:#00ffff;border:1px solid #05adce;background:#171735;box-shadow:2px 2px #fd287e"),
     "cybermessager/gemini": dock(".header", "color:#00ffd1;font:13px monospace;border-left:2px solid"),
