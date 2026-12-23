@@ -187,6 +187,7 @@ const checks = [
   ["/showcase/suprise-demo/raohe/index.html", "GPT 6.2 Astra"],
   ["/", "The Lonesome Era"],
   ["/demo", "把想法做成"],
+  ["/demo?lang=en", "Ideas you can play with"],
   ["/demo", "三代由 Astra 6.3 製作"],
   ["/demo", "/showcase/ashfall/index.html"],
   ["/demo", "/showcase/hell-rider-3/index.html"],
@@ -208,6 +209,7 @@ try {
 
   for (const [route, expectedText] of checks) {
     const response = await fetch(`${baseUrl}${route}`, {
+      headers: { "Accept-Language": "zh-TW" },
       redirect: "follow",
       signal: AbortSignal.timeout(5_000),
     });

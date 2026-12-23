@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Building a walkable Taiwanese night market with GPT 6 Astra at medium reasoning effort." name="description"/>
+<meta content="A Night Market with GPT 6 Astra, Blender and Three.js" name="keywords"/>
+<meta content="#07111d" name="theme-color"/>
+<meta content="dark" name="color-scheme"/>
+<link href="https://thelonesomeera.com/blog/taiwan-night-market-development.en.html" rel="canonical"/>
+<link href="/rss.xml" rel="alternate" title="The Lonesome Era Blog RSS" type="application/rss+xml"/>
+<meta content="article" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="The Lonesome Era" property="og:site_name"/>
+<meta content="A Night Market with GPT 6 Astra, Blender and Three.js | The Lonesome Era" property="og:title"/>
+<meta content="Building a walkable Taiwanese night market with GPT 6 Astra at medium reasoning effort." property="og:description"/>
+<meta content="https://thelonesomeera.com/blog/taiwan-night-market-development.en.html" property="og:url"/>
+<meta content="https://thelonesomeera.com/images/demos/taiwan-night-market-street.png" property="og:image"/>
+<meta content="A Night Market with GPT 6 Astra, Blender and Three.js" property="og:image:alt"/>
+<meta content="2026-09-09T00:00:00+08:00" property="article:published_time"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="A Night Market with GPT 6 Astra, Blender and Three.js | The Lonesome Era" name="twitter:title"/>
+<meta content="Building a walkable Taiwanese night market with GPT 6 Astra at medium reasoning effort." name="twitter:description"/>
+<meta content="https://thelonesomeera.com/images/demos/taiwan-night-market-street.png" name="twitter:image"/>
+<meta content="A Night Market with GPT 6 Astra, Blender and Three.js" name="twitter:image:alt"/>
+<title>A Night Market with GPT 6 Astra, Blender and Three.js | The Lonesome Era</title>
+<link href="/favicon.ico" rel="icon"/>
+<link href="/blog/article.css" rel="stylesheet"/>
+<link href="https://thelonesomeera.com/blog/taiwan-night-market-development.html" hreflang="zh-Hant" rel="alternate"/>
+<link href="https://thelonesomeera.com/blog/taiwan-night-market-development.en.html" hreflang="en" rel="alternate"/>
+<script data-article="true" src="/language.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to article</a>
+<header class="site-header">
+<nav aria-label="Navigation" class="site-nav">
+<a aria-label="The Lonesome Era home" class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</nav>
+</header>
+<main class="article-shell" id="article">
+<article class="article-container">
+<a class="back-button" href="/blog">
+<svg aria-hidden="true" fill="none" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+<span>Back to blog</span>
+</a>
+<h1 class="article-title">A Night Market with GPT 6 Astra, Blender and Three.js</h1>
+<div class="article-meta">
+<time class="article-date" datetime="2026-09-09">September 9, 2026</time>
+<span class="article-category">AI × 3D</span>
+<span class="article-reading-time">About 8 minutes of reading time</span>
+</div>
+<div class="article-content">
+<p>Some projects start with a functional list, while others begin with a single screen. This “Strolling in the Night Market” project falls into the latter category: I first imagined a Taiwanese night market with Chinese signs, stalls illuminated by lights, and old street buildings. Then, I asked GPT 6 Astra to help transform this image into a 3D world that can be navigated in a browser.</p>
+<p>This article records the entire process. The reasoning level of GPT 6 Astra throughout this project was maintained throughout the entire process. <strong>medium</strong>The work is divided into two steps: first, using Blender to create and organize scene assets; then, using Three.js, TypeScript, and Vite to turn the models into interactive web-based experiences.</p>
+<figure class="article-hero">
+<img alt="Navigating the streets of the Taiwanese night market in the demo; stalls and lanterns lit up at night are located on both sides of the streets." height="941" src="/images/demos/taiwan-night-market-street.png" width="1672"/>
+<figcaption>Strolling through the night market: Starting with a static street scene, it eventually turns into a night market where people can walk around freely.</figcaption>
+</figure>
+<p>It can be opened directly now <a href="/showcase/taiwan_night_market/">“Night Market Tour” Demo</a>The desktop version uses WASD keys or arrow keys for navigation, while the mobile version offers a virtual joystick and drag-and-drop functionality.</p>
+<hr/>
+<h2>1. First, clearly state what kind of night market you want to have.</h2>
+<p>The first prompt didn’t emphasize rushing through the programming process. Instead, it focused on describing the overall style of the game: set in the backdrop of Taiwanese night markets, with a retro, low-polygon style reminiscent of 2000s games. At the same time, the game should retain the authentic features of Taiwanese night markets, such as street signs, stalls, and street dimensions. The initial concept even included elements of adventure and combat. But during the actual development process, the focus was on creating a solid environment first, making “entering the game” the first verifiable goal.</p>
+<figure class="prompt-reference">
+<img alt="Prompt screenshot 01: Requires the Blender MCP tool to create a vintage Taiwanese night market 3D scene." decoding="async" height="1286" loading="lazy" src="/blog/taiwan-night-market/2026090893236.png" width="1518"/>
+<figcaption>Hint 01 | 2026-09-08 21:32:36: First, define the concepts of Taiwan night markets, retro-gaming style, and Blender scenarios.</figcaption>
+</figure>
+<h2>II. First, create a small neighborhood, and then expand it into a full-fledged night market.</h2>
+<p>In the first version, we first verified a small, readable area of the street scene: approximately 3×2 blocks, 36 buildings, 24 types of stalls, and 20 vending machines. The key point of this step isn’t the number of elements, but rather ensuring that the proportions of roads, entrances, and buildings can support the subsequent first-person perspective.</p>
+<p>When a scene transitions from a rendered image to a real-world space where players can walk around, it’s important to leave space for central roads and entrances. The screen can be filled with various objects, but players shouldn’t be blocked by stalls or buildings from the start.</p>
+<figure class="prompt-reference">
+<img alt="Tip: Capture 02 – Expand the night market scene to a 3x2 grid, and add buildings, vendors, and vending machines." decoding="async" height="1616" loading="lazy" src="/blog/taiwan-night-market/2026090893249.png" width="1558"/>
+<figcaption>Hint 02 | 2026-09-08 21:32:49: First, create a readable street-level representation, then add details about buildings and street edges.</figcaption>
+</figure>
+<h2>III. Use density to make the night market look like a real night market</h2>
+<p>Once the basic neighborhood is established, the next question is “Where does the lively atmosphere of the night market come from?” The answer isn’t just about increasing the number of models, but also creating a rhythmic density along the streets, with different types of food stalls, surrounding buildings, residential areas, apartments, public facilities, and old street structures. It’s also important to keep roads and entrances to the buildings around the neighborhood.</p>
+<p>This round of construction has a scale of approximately 140 × 126 meters. The number of stalls has increased to 58. The buildings are designed with different heights, roofs, and facades, so that from above, they no longer resemble a series of repeated squares.</p>
+<figure class="prompt-reference">
+<img alt="Prompt screenshot 03: Added common stalls in Taiwanese night markets and various types of buildings. The area covered now spans six blocks." decoding="async" height="1734" loading="lazy" src="/blog/taiwan-night-market/2026090893300.png" width="1536"/>
+<figcaption>Prompt 03｜2026-09-08 21:33:00: Expanding the areas of streets, vendors, and architectural types, starting to manage the spatial density of the entire night market.</figcaption>
+</figure>
+<h2>IV. On the same street, it cannot look like a copy-pasted image.</h2>
+<p>It’s easy to create scenes that involve “quantity,” but it’s not necessarily easy to create scenes that convey a sense of place. When the repetition rate of buildings on the streets is too high, players will lose their sense of direction after just a few steps, and they might even think that the entire night market is just a single building that has been replicated countless times.</p>
+<p>Therefore, this round of design emphasizes treating each building as a distinct, characterful architectural element. The “Rong'an Grand Hotel” remains a seven-story landmark, while the floor plan, window design, balconies, roofs, signage, color schemes, and wall materials of each building are all carefully tailored. The original stalls, vending machines, and road layouts remain unchanged, to avoid disrupting the existing pathways that have already been established.</p>
+<figure class="prompt-reference">
+<img alt="Prompt screenshot 04: It is required to reduce the repetition of buildings like Rong'an Grand Hotel, so that each of the 58 buildings can be unique." decoding="async" height="1280" loading="lazy" src="/blog/taiwan-night-market/2026090893310.png" width="1534"/>
+<figcaption>Tag 04｜2026-09-08 21:33:10: Keep the existing roads and content intact, and focus on the identification of Building 58.</figcaption>
+</figure>
+<h2>V. Let the stalls have their own rhythm</h2>
+<p>The next adjustment is to change the “evenly distributed” layout into one that resembles a real night market scene. The north side of the street will have a densely packed area of stalls, while other sections will have a more sparse layout. In total, there will be 116 stalls of 46 different types. The vending machines will be grouped into several clusters, with three, two, or individual machines forming each cluster. These clusters will not be evenly spread across every corner.</p>
+<p>The streetlights have also been moved from the middle of the road to the side of the road. The arms of the lights and the direction of illumination are now directed towards the center of the street. Such minor adjustments may not appear in a overall map, but they can directly affect the scale of the road and the direction of light that players perceive from the first-person perspective.</p>
+<figure class="prompt-reference">
+<img alt="Tip: Snapshots 05: Increase the density of stalls, the configuration of vending machines, and the lighting along the roadsides" decoding="async" height="1360" loading="lazy" src="/blog/taiwan-night-market/2026090893321.png" width="1534"/>
+<figcaption>Hint 05 | 2026-09-08 21:33:21: Adjust the distribution of stalls, vending machines, and street lights to create a rhythm with distinct “hot zones” and blank spaces along the streets.</figcaption>
+</figure>
+<hr/>
+<h2>VI. Turning the Blender model into a walking web-based world</h2>
+<p>Once the scene is stable, the focus of the work shifts from Blender to Three.js. This isn’t just about putting the GLB files on the webpage; it involves adding elements that enable players to navigate, move around, and understand their position in the scene.</p>
+<ul>
+<li><strong>Scene loading</strong>: Load GLB, building details, stall configuration, and collision boxes using Vite.</li>
+<li><strong>First person perspective</strong>: Desktop support for mouse pointers. When the browser does not allow Pointer Lock, alternative methods for dragging objects should be provided.</li>
+<li><strong>Movement and collision</strong>: Use the exported object collision box, spatial index, and small steps to allow players to slide along the obstacles instead of breaking through them.</li>
+<li><strong>Interface and feedback</strong>: Add loading progress, pause, reset entry, mini-map, image quality, and volume settings.</li>
+<li><strong>Environmental noise</strong>Using free live recordings from Taipei's markets, and performing simple mixing based on the street where the recording was taken, we can create different atmospheres in the night markets, depending on the location.</li>
+</ul>
+<figure class="prompt-reference">
+<img alt="Tip: Capture the scene in Blender Night Market 3D, and transform it into a first-person web browser game using three.js." decoding="async" height="1704" loading="lazy" src="/blog/taiwan-night-market/2026090893331.png" width="1522"/>
+<figcaption>Hint 06 | 2026-09-08 21:33:31: Connect the scene to Three.js, and add features such as movement, collision detection, mini-map, volume control, and responsive operations.</figcaption>
+</figure>
+<h2>VII. First, add the roles to the process, rather than completing everything at once.</h2>
+<p>From now on, the differentiating terms also serve as markers for tasks. Blender is responsible for handling models, skeletons, materials, and animations; while the website program is in charge of loading, collision detection, route planning, interactions, and other related aspects. It’s easier to verify the process by dividing the responsibilities between these two entities, and working in smaller batches instead of trying to handle everything at once—such as handling characters, vehicles, transactions, and battles simultaneously.</p>
+<p>We also refined the first impression. We named the experience “逛夜市” in Chinese and “SAY YACHI” in English, and made sure all the lights came on before visitors entered. The title, language and lighting help people understand where they’re about to go.</p>
+<figure class="prompt-reference">
+<img alt="Tip: screenshot 07 – Confirming the model created in Blender, exporting GLB files, and assigning responsibilities for adding Three.js interactions and interactions." decoding="async" height="1688" loading="lazy" src="/blog/taiwan-night-market/2026090893342.png" width="1506"/>
+<figcaption>Hint 07 | 2026-09-08 21:33:42: Separate the responsibilities of Blender and the website application. Perform testing in smaller batches.</figcaption>
+</figure>
+<h2>8. Roles aren’t just stuck in certain positions; they need to be presented in a way that feels natural, like a person walking around.</h2>
+<p>The first batch of characters includes four types: two passersby, two vendors or store employees. The passersby need to have a skeleton, be able to walk, stop to look at the stalls before continuing on their way; the store employees, on the other hand, should remain near the stalls or stores, moving around in small areas from time to time, but they cannot leave their work areas.</p>
+<p>This order is very practical: first, we need to verify whether a character can be loaded correctly, walk properly, stop and look in the correct positions, and whether it can collide with other players. Only after that can we expand the character models and the number of characters involved. Otherwise, if a large number of characters are added at once, it becomes difficult to determine whether the issues stem from the model, animation, behavior, or collision effects.</p>
+<figure class="prompt-reference">
+<img alt="Suggestion: Take a screenshot. 08: First, create four types of characters with skeletons. Then add the walking and stopping behaviors of pedestrians and shop staff." decoding="async" height="1418" loading="lazy" src="/blog/taiwan-night-market/2026090893353.png" width="1524"/>
+<figcaption>Prompt 08｜2026-09-08 21:33:53: First, use small batches of characters to verify the collision between the skeleton, behaviors, store area, and players.</figcaption>
+</figure>
+<h2>IX. The target audience transforms the night market from a scene into a place</h2>
+<p>After the verification of small batches is successful, the population can be expanded: 30 new character designs will be added, covering adults, students, children, and elders. Additionally, five new walking postures will be added, ensuring that the steps, knee bends, arm movements, and speed of the characters are not all identical. The staff will also be dressed in different outfits and assigned to different types of roles, such as vendors, shopkeepers, and service providers.</p>
+<p>Currently, there are 44 original designs for characters with various shapes, 102 pedestrians, and 154 vendors and store employees. The significance of these numbers isn’t just about having many people present, but also about ensuring that everyone can continue to move forward at an acceptable cost, while also not blocking the main paths for players.</p>
+<figure class="prompt-reference">
+<img alt="Suggestion: Snapshot 09 – Added thirty different character appearances, five different walking postures, one hundred characters, and more staff members." decoding="async" height="1488" loading="lazy" src="/blog/taiwan-night-market/2026090893403.png" width="1548"/>
+<figcaption>Tag: 09｜2026-09-08 21:34:03: Expand from four characters to a variety of groups, so that different neighborhoods can each have their own sense of activity.</figcaption>
+</figure>
+<h2>X. Final adjustments: steps, the sky, and the feel in the browser</h2>
+<p>The final stage is very similar to the process of refining the feel of the game’s interface. First, adjust the angle of the pedestrian’s knees so that the leg movements appear to be directed forward. Additionally, add a few stars, clouds, and moons to the sky, so that when the player looks up, they won’t see a monotonous background.</p>
+<p>All these changes need to be synchronized between the original Blender assets and the web-based GLB. After that, it’s necessary to re-perform bone tests, scene loading, collision checking, as well as browser tests for the desktop and mobile versions. Just because the interface looks good in a static view doesn’t mean that first-person wandering is truly comfortable.</p>
+<figure class="prompt-reference">
+<img alt="Tip 10: Correct the direction of the characters' footsteps and knees, and add stars, clouds, and the night sky with a moon." decoding="async" height="1466" loading="lazy" src="/blog/taiwan-night-market/2026090893407.png" width="1518"/>
+<figcaption>Hint 10 | 2026-09-08 21:34:07: Adjusting the final steps and the night sky from the player's perspective, ensuring the synchronization of Blender and website assets.</figcaption>
+</figure>
+<hr/>
+<h2>The approach to this task: AI is the direction, and iteration is the engine.</h2>
+<p>This project made me realize that the most valuable aspect of AI collaboration isn’t just about “helping to write a program”. Instead, it involves switching between different scales of consideration: on one hand, discussing what kind of street scenes should be present in the night market; on the other hand, also taking into account factors like collision radius, GLB export, loading processes, and test cases.</p>
+<table>
+<thead>
+<tr>
+<th>Stage/Phase</th>
+<th>Blender/Asset side</th>
+<th>Three.js/Website side</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Environment</td>
+<td>Proportion of buildings, stalls, signs, lighting equipment, and the overall setting</td>
+<td>GLB loading, material conversion, fixed lighting, and camera settings</td>
+</tr>
+<tr>
+<td>Walkable space</td>
+<td>Reserve the positions of roads, entrances, and objects</td>
+<td>Collision boxes, spatial indexing, movement and gliding</td>
+</tr>
+<tr>
+<td>The crowd</td>
+<td>Character modeling, skeleton, and walking animation</td>
+<td>The route, stopping behavior, and working area collide with the players</td>
+</tr>
+<tr>
+<td>Experience</td>
+<td>The sky, the direction of light, and the visual hierarchy</td>
+<td>Responsive control, small map, sound effects and image quality settings</td>
+</tr>
+</tbody>
+</table>
+<p>Only one batch can be processed at a time, allowing the interface, data, program, and testing to progress together. This is much more reliable than trying to create a “complete game” at once. This is also the actual pace of development in this project: decisions about direction and choices are made by humans, while AI helps with debugging, implementation, and verification. Finally, corrections are made based on the results that are actually seen in the browser.</p>
+<h2>What have we achieved so far?</h2>
+<p>“Strolling in the Night Market/SAY YACHI” is now a first-person web browser demo themed around a vintage Taiwanese night market. It features six streets, 58 different buildings, 116 stalls, 20 vending machines, fixed lighting throughout the area, as well as crowds of pedestrians and staff members. Players can explore within a desktop or mobile browser interface. They can switch between Traditional Chinese and English, adjust the background music and image quality, and use a small map to locate their current position.</p>
+<p>It remains a journey experience at present: the shopping element is a kind of situational animation, and actual transactions, jumps, or battles have not been incorporated yet. By keeping this boundary, the core of the experience becomes clearer—first, we need to ensure that the “entry into a familiar Taiwanese night market” is well crafted.</p>
+<blockquote>
+<p><strong>From a single hint to a complete street that can be used for walking, what truly matters is not the completion of the process in one go, but rather the ability to see, test, and correct it at each stage of the process.</strong></p>
+</blockquote>
+<p>If you want to walk around yourself, feel free to do so. <a href="/showcase/taiwan_night_market/">Strolling through the night market, Demo</a>. It’s also possible to return to <a href="/blog">Blog</a>Check out other front-end-related notes, as well as notes on game and product implementations.</p>
+</div>
+</article>
+</main>
+<footer class="site-footer">
+<div class="footer-inner">
+<div>
+<a class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<p class="footer-copy">When writing programs, it’s also important to maintain the warmth of everyday life.</p>
+</div>
+<ul aria-label="Footer navigation" class="footer-nav">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

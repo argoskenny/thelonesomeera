@@ -3,9 +3,9 @@ import HomeHero from "@/components/home/HomeHero";
 import FeaturedDemos from "@/components/home/FeaturedDemos";
 import LatestPosts from "@/components/home/LatestPosts";
 import AboutCallout from "@/components/home/AboutCallout";
-import { createPageMetadata } from "@/lib/site-metadata";
+import { localizedMetadata } from "@/lib/copy";
 
-export const metadata: Metadata = createPageMetadata({
+export const generateMetadata = (): Promise<Metadata> => localizedMetadata({
   title: "首頁",
   absoluteTitle: "The Lonesome Era｜程式、遊戲與創作筆記",
   description:

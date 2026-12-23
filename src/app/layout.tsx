@@ -5,6 +5,7 @@ import {
   SITE_ORIGIN,
 } from "@/lib/site-metadata";
 import "./globals.css";
+import { siteCopy } from "@/lib/copy";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
@@ -13,7 +14,6 @@ export const metadata: Metadata = {
     template: `%s｜${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
-  keywords: ["前端開發", "遊戲開發", "互動設計", "WebGL", "生活觀察"],
   icons: { icon: "/images/era/mark.svg" },
   alternates: {
     types: {
@@ -22,13 +22,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { en } = await siteCopy();
   return (
-    <html lang="zh-Hant" data-scroll-behavior="smooth">
+    <html lang={en ? "en" : "zh-Hant"} data-scroll-behavior="smooth">
       <head>
         <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>

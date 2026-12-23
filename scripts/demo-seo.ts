@@ -1,5 +1,6 @@
 // Final publish step for both copied and bundled demos. Keep scripts and base URLs intact.
 import { readFileSync, writeFileSync } from "node:fs";
+import { languageTags, publishEnglish } from "./demo-language";
 import { demoPages } from "../src/data/demo-pages";
 import { SITE_NAME, SITE_ORIGIN } from "../src/lib/site-metadata";
 
@@ -25,6 +26,7 @@ for (const page of demoPages) {
   const socialTitle = title + "｜" + SITE_NAME;
   const alt = page.seo ? escapeHtml(page.seo.imageAlt) : title + (slug === "selfiecat" ? " preview" : " 預覽圖");
   const tags = [
+    ...languageTags(page.href),
     ...(/name=["']viewport["']/i.test(head) ? [] :
       ['<meta name="viewport" content="width=device-width, initial-scale=1">']),
     '<link rel="canonical" href="' + url + '">',
@@ -75,11 +77,15 @@ for (const page of demoPages) {
     tags.push(`<script type="application/ld+json" id="demo-work">${JSON.stringify(work).replaceAll("<", "\\u003c")}</script>`);
   }
   const cleaned = head
+    .replace(/\s*<link rel="alternate" hreflang="(?:zh-Hant|en)"[^>]*>/g, "")
+    .replace(/\s*<script src="\/(?:locales\/[^"]+|language.js)"[^>]*><\/script>/g, "")
     .replace(/\s*<script type="application\/ld\+json" id="demo-work">[\s\S]*?<\/script>/g, "")
     .replace(/\s*<meta\s+(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/gi, "")
     .replace(/\s*<link rel="canonical"[^>]*>/gi, "")
     .replace(/\s*<!-- Sharing preview\.[\s\S]*?-->/, "");
   const updated = cleaned.replace(/<title>.*?<\/title>/i, () =>
     "<title>" + socialTitle + "</title>\n  " + tags.join("\n  "));
-  if (updated !== head) writeFileSync(file, html.replace(head, () => updated));
+  const output = html.replace(head, () => updated);
+  if (updated !== head) writeFileSync(file, output);
+  publishEnglish(page.href, output, title);
 }

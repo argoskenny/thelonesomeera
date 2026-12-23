@@ -1,3 +1,4 @@
+import { siteCopy } from "@/lib/copy";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Play } from "lucide-react";
@@ -13,11 +14,12 @@ type DemoCardProps = {
   headingLevel?: 2 | 3;
 };
 
-export default function DemoCard({
+export default async function DemoCard({
   demo,
   featured = false,
   headingLevel = 3,
 }: DemoCardProps) {
+  const { t, en } = await siteCopy();
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const className = featured ? "demo-card demo-card--featured" : "demo-card";
   const content = (
@@ -25,7 +27,7 @@ export default function DemoCard({
       <div className="demo-card__media">
         <Image
           src={demo.image}
-          alt={`${demo.title} 預覽`}
+          alt={`${t(demo.title)}${t(" 預覽")}`}
           fill
           unoptimized={featured}
           loading={featured ? "eager" : "lazy"}
@@ -39,13 +41,13 @@ export default function DemoCard({
       </div>
       <div className="demo-card__body">
         <div className="demo-card__title-row">
-          <Heading>{demo.title}</Heading>
+          <Heading>{t(demo.title)}</Heading>
           <ArrowUpRight aria-hidden="true" />
         </div>
-        <p>{demo.description}</p>
-        <ul className="tag-list" aria-label="使用技術與製作模型">
+        <p>{t(demo.description)}</p>
+        <ul className="tag-list" aria-label={t("使用技術與製作模型")}>
           {demo.tags.map((tag) => (
-            <li key={tag}>{tag}</li>
+            <li key={t(tag)}>{t(tag)}</li>
           ))}
           {demo.model && <li>{demo.model}</li>}
         </ul>
@@ -55,7 +57,7 @@ export default function DemoCard({
 
   if (demo.external === false) {
     return (
-      <Link href={demo.href} className={className} aria-label={demo.title}>
+      <Link href={demo.href} className={className} aria-label={t(demo.title)}>
         {content}
       </Link>
     );
@@ -67,7 +69,7 @@ export default function DemoCard({
       className={className}
       target="_blank"
       rel="noreferrer"
-      aria-label={`${demo.title}（在新分頁開啟）`}
+      aria-label={`${t(demo.title)}${t("（在新分頁開啟）")}`}
     >
       {content}
     </a>
@@ -83,10 +85,10 @@ export default function DemoCard({
         href={trailer.url}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`觀看《${demo.title}》${trailer.seconds} 秒宣傳片（另開 YouTube）`}
+        aria-label={en ? `Watch the ${trailer.seconds}s trailer for ${t(demo.title)} on YouTube` : `觀看《${t(demo.title)}》${trailer.seconds} 秒宣傳片（另開 YouTube）`}
       >
         <Play size={15} fill="currentColor" aria-hidden="true" />
-        {trailer.seconds} 秒宣傳片
+        {trailer.seconds}{t(" 秒宣傳片")}
       </a>
     </div>
   );

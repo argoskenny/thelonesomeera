@@ -60,7 +60,12 @@ export async function interfaceLayer(){
  const slash=(x,y,w,h,col,k=.179)=>poly([[x+k*h,y],[x+w+k*h,y],[x+w,y+h],[x,y+h]],col)
  const text=(str,x,y,size,color=white,bold=600,font=face,align='left',spacing=0)=>{
   c.font=bold+' '+size+'px '+font;c.textBaseline='middle';c.textAlign=align;c.fillStyle=color
-  c.letterSpacing=spacing+'px';c.fillText(str,x,y);c.letterSpacing='0px'
+  const label=window.tleLanguage?.text(String(str)) ?? String(str)
+  const translated=label!==String(str)
+  c.letterSpacing=(translated?0:spacing)+'px'
+  if(translated)c.fillText(label,x,y,Math.max(size*3,c.measureText(String(str)).width*1.35))
+  else c.fillText(label,x,y)
+  c.letterSpacing='0px'
  }
  const line=(x,y,a,b,col,w=1)=>poly([[x,y],[a,b]],col,w)
  const arc=(x,y,r,a,b,col,k=2)=>{

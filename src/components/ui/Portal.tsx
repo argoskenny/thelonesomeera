@@ -24,7 +24,7 @@ export default function Portal({ scene, children, footer, destination }: PortalP
   const [index, setIndex] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
-  const { paused } = useMotion();
+  const { en, paused } = useMotion();
   const frames = destination ? scenes : scenes.filter((item) => item.id === scene);
 
   useEffect(() => {
@@ -82,23 +82,23 @@ export default function Portal({ scene, children, footer, destination }: PortalP
           {destination && (
             <div className="hero-foot">
               {footer}
-              <div className="scene-nav" role="group" aria-label="主視覺場景"
+              <div className="scene-nav" role="group" aria-label={en ? "Scenes" : "主視覺場景"}
                 onKeyDown={(event) => {
                   if (event.key === "ArrowRight") step(1);
                   if (event.key === "ArrowLeft") step(-1);
                 }}
               >
                 <span className="scene-nav__count" aria-live="polite" aria-atomic="true">
-                  0{index + 1}<span className="sr-only">{frames[index].label}</span>
+                  0{index + 1}<span className="sr-only">{en ? ({ pass: "Sunset", tide: "Whale", spire: "Ruins" })[frames[index].id] : frames[index].label}</span>
                 </span>
                 <span className="scene-nav__track" aria-hidden="true">
                   <span style={{ transform: `translateX(${index * 100}%)` }} />
                 </span>
                 <span aria-hidden="true">0{frames.length}</span>
-                <button type="button" onClick={() => step(-1)} aria-label="上一個場景">
+                <button type="button" onClick={() => step(-1)} aria-label={en ? "Previous scene" : "上一個場景"}>
                   <ArrowLeft aria-hidden="true" />
                 </button>
-                <button type="button" onClick={() => step(1)} aria-label="下一個場景">
+                <button type="button" onClick={() => step(1)} aria-label={en ? "Next scene" : "下一個場景"}>
                   <ArrowRight aria-hidden="true" />
                 </button>
               </div>

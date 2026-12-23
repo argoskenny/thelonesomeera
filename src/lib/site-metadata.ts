@@ -23,6 +23,7 @@ type PageMetadataOptions = {
   title: string;
   description: string;
   path: string;
+  english?: boolean;
   absoluteTitle?: string;
   image?: SocialImage;
 };
@@ -32,7 +33,8 @@ export function createPageMetadata({
   description,
   path,
   absoluteTitle,
-  image = defaultSocialImage,
+  english = false,
+  image = english ? { ...defaultSocialImage, alt: "A creative workspace overlooking the city at night" } : defaultSocialImage,
 }: PageMetadataOptions): Metadata {
   const socialTitle = absoluteTitle ?? `${title}｜${SITE_NAME}`;
 
@@ -49,7 +51,7 @@ export function createPageMetadata({
       title: socialTitle,
       description,
       type: "website",
-      locale: "zh_TW",
+      locale: english ? "en_US" : "zh_TW",
       url: path,
       siteName: SITE_NAME,
       images: [

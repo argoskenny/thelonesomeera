@@ -57,3 +57,6 @@ public/uploads/*
 # 暫存檔案
 *.tmp
 *.temp 
+
+# Built from the canonical demo HTML during prebuild
+/public/showcase/**/*.en.html

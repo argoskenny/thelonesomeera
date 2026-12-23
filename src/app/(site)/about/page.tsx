@@ -1,9 +1,10 @@
+import { siteCopy } from "@/lib/copy";
 import Portal from "@/components/ui/Portal";
 import type { Metadata } from "next";
 import { ArrowRight, Mail } from "lucide-react";
-import { createPageMetadata } from "@/lib/site-metadata";
+import { localizedMetadata } from "@/lib/copy";
 
-export const metadata: Metadata = createPageMetadata({
+export const generateMetadata = (): Promise<Metadata> => localizedMetadata({
   title: "關於林中一",
   description: "林中一，資深全端工程師，擁有逾 13 年軟體開發經驗。認識我在 The Weekend Club、巴哈姆特與自由電子報的工作，以及企業 AI 導入經驗。",
   path: "/about",
@@ -17,43 +18,40 @@ const experience = [
   ["2013 – 2014", "數字科技・出任務", "後端工程師", "開發出任務平台的後端功能。"],
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { t } = await siteCopy();
   return (
     <main>
       <Portal scene="spire">
         <header className="page-container page-intro">
           <h1 className="display-title">Kenny Lin<span>.</span></h1>
-          <p className="about-tagline">資深全端工程師｜逾 13 年軟體開發經驗</p>
-          <p>
-            我從後端開發起步，曾在自由電子報開發新聞 App，也參與巴哈姆特的 App 翻新。現在我在 The Weekend Club 負責手機 App、網站與管理後台。
-          </p>
+          <p className="about-tagline">{t("資深全端工程師｜逾 13 年軟體開發經驗")}</p>
+          <p>{t("我從後端開發起步，曾在自由電子報開發新聞 App，也參與巴哈姆特的 App 翻新。現在我在 The Weekend Club 負責手機 App、網站與管理後台。")}</p>
         </header>
       </Portal>
 
       <section className="manifesto page-container reveal-section">
         <div className="section-label">
-          <span>企業 AI 導入</span>
+          <span>{t("企業 AI 導入")}</span>
           <span>／ AI</span>
         </div>
         <div className="manifesto__content">
-          <blockquote>團隊每天重複做的事，哪些可以交給 AI？</blockquote>
-          <p>
-            我會和團隊一起盤點日常工作，選出適合交給 AI 的步驟，再設定 AI 員工、串接既有系統。我們也會約定哪些結果需要人工複核，用實際案件檢驗成效。
-          </p>
+          <blockquote>{t("團隊每天重複做的事，哪些可以交給 AI？")}</blockquote>
+          <p>{t("我會和團隊一起盤點日常工作，選出適合交給 AI 的步驟，再設定 AI 員工、串接既有系統。我們也會約定哪些結果需要人工複核，用實際案件檢驗成效。")}</p>
         </div>
       </section>
 
       <section className="about-list page-container reveal-section">
         <div className="section-label">
-          <span>工作經歷</span>
+          <span>{t("工作經歷")}</span>
           <span>／ CAREER</span>
         </div>
         <div>
           {experience.map(([years, company, role, description]) => (
-            <article className="practice-row" key={company}>
+            <article className="practice-row" key={t(company)}>
               <ArrowRight aria-hidden="true" />
-              <h2>{company}</h2>
-              <p>{years} · {role}<br />{description}</p>
+              <h2>{t(company)}</h2>
+              <p>{t(years)} · {t(role)}<br />{t(description)}</p>
             </article>
           ))}
         </div>
@@ -61,7 +59,7 @@ export default function AboutPage() {
 
       <section className="contact-row page-container reveal-section">
         <div className="section-label">
-          <span>聯絡我</span>
+          <span>{t("聯絡我")}</span>
           <span>／ CONTACT</span>
         </div>
         <a
@@ -70,8 +68,8 @@ export default function AboutPage() {
           rel="noopener noreferrer"
         >
           <Mail aria-hidden="true" />
-          <span>合作、交流或任何想法，歡迎來信</span>
-          <strong>Google 聯絡表單</strong>
+          <span>{t("合作、交流或任何想法，歡迎來信")}</span>
+          <strong>{t("Google 聯絡表單")}</strong>
           <ArrowRight aria-hidden="true" />
         </a>
       </section>

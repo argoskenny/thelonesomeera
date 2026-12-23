@@ -26,5 +26,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...mainRoutes, ...articleRoutes];
+  return [...mainRoutes, ...articleRoutes].map(entry => {
+    const en = entry.url.endsWith(".html") && !entry.url.endsWith("/selfiecat.html")
+      ? entry.url.replace(/\.html$/, ".en.html") : entry.url + "?lang=en";
+    return { ...entry, alternates: { languages: { "zh-Hant": entry.url + "?lang=zh", en } } };
+  });
 }

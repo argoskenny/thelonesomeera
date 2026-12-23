@@ -40,7 +40,8 @@ const en: Record<MessageKey,string> = {
   license:'Both field recordings are licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0</a>. This game uses the Freesound MP3 previews, with loop crossfades and location-based mixing. The original creator does not endorse this game.',
   sceneCredit:'Scene: this project’s existing Blender night market assets. 44 original low-poly character designs: 102 browsing pedestrians and 154 stall and shop workers. Shopping is an ambient animation; transactions and combat are not included.',
 };
-const requested=new URLSearchParams(location.search).get('lang');
+const siteLanguage = (window as Window & { tleLanguage?: { current: string; save: (lang: string) => void } }).tleLanguage;
+const requested=siteLanguage?.current ?? new URLSearchParams(location.search).get('lang');
 let saved:string|null=null;
 try { saved=localStorage.getItem('night-market-language'); } catch { /* Direct language links still work without storage. */ }
 let locale: Locale = resolveLocale(requested, saved, navigator.languages, navigator.language);
@@ -55,4 +56,4 @@ export function translatePage(){
   const toggle=document.getElementById('language')!;
   toggle.textContent=locale==='en'?'繁體中文':'English';toggle.setAttribute('aria-label',locale==='en'?'切換為繁體中文':'Switch to English');
 }
-export function changeLocale(){locale=locale==='en'?'zh-Hant':'en';try{localStorage.setItem('night-market-language',locale);}catch{}const url=new URL(location.href);url.searchParams.set('lang',locale==='en'?'en':'zh');history.replaceState(null,'',url);translatePage();}
+export function changeLocale(){locale=locale==='en'?'zh-Hant':'en';siteLanguage?.save(locale==='en'?'en':'zh');try{localStorage.setItem('night-market-language',locale);}catch{}const url=new URL(location.href);url.searchParams.set('lang',locale==='en'?'en':'zh');history.replaceState(null,'',url);translatePage();}

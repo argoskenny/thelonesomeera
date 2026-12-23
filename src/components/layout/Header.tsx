@@ -17,7 +17,7 @@ export default function Header() {
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDetailsElement>(null);
-  const { paused, toggle } = useMotion();
+  const { en, paused, toggle } = useMotion();
 
   useEffect(() => {
     const onScroll = () => header.current?.toggleAttribute("data-scrolled", window.scrollY > 20);
@@ -43,7 +43,7 @@ export default function Header() {
       aria-current={pathname === href || pathname.startsWith(href + "/") ? "page" : undefined}
       onClick={() => { if (menu.current) menu.current.open = false; }}
     >
-      {label}
+      {en && href === "/" ? "Home" : label}
     </Link>
   ));
 
@@ -51,12 +51,20 @@ export default function Header() {
     <header className="site-header" ref={header}>
       <div className="site-header__inner">
         <Link href="/" className="brand">The Lonesome Era</Link>
-        <nav className="site-nav site-nav--desktop" aria-label="主要導覽">{links}</nav>
+        <nav className="site-nav site-nav--desktop" aria-label={en ? "Navigation" : "主要導覽"}>{links}</nav>
+        <a
+          className="language-toggle"
+          href={pathname + (en ? "?lang=zh" : "?lang=en")}
+          hrefLang={en ? "zh-Hant" : "en"}
+          aria-label={en ? "切換至繁體中文" : "Switch to English"}
+        >
+          {en ? "繁中" : "EN"}
+        </a>
         <button
           className="motion-toggle"
           type="button"
-          aria-label={paused ? "播放主視覺動畫" : "暫停主視覺動畫"}
-          title={paused ? "播放動態" : "暫停動態"}
+          aria-label={en ? (paused ? "Play animation" : "Pause animation") : paused ? "播放主視覺動畫" : "暫停主視覺動畫"}
+          title={en ? (paused ? "Play" : "Pause") : paused ? "播放動態" : "暫停動態"}
           onClick={toggle}
         >
           {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
@@ -72,11 +80,11 @@ export default function Header() {
             }
           }}
         >
-          <summary className="menu-button" aria-label="導覽選單" aria-controls="mobile-site-navigation">
+          <summary className="menu-button" aria-label={en ? "Menu" : "導覽選單"} aria-controls="mobile-site-navigation">
             <Menu className="menu-icon menu-icon--open" aria-hidden="true" />
             <X className="menu-icon menu-icon--close" aria-hidden="true" />
           </summary>
-          <nav id="mobile-site-navigation" className="site-nav site-nav--mobile" aria-label="手機主要導覽">
+          <nav id="mobile-site-navigation" className="site-nav site-nav--mobile" aria-label={en ? "Mobile navigation" : "手機主要導覽"}>
             {links}
           </nav>
         </details>

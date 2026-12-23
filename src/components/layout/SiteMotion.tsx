@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
-const MotionContext = createContext({ paused: true, toggle: () => {} });
+const MotionContext = createContext({ en: false, paused: true, toggle: () => {} });
 export const useMotion = () => useContext(MotionContext);
 
 const preference = "(prefers-reduced-motion: reduce)";
@@ -13,7 +13,7 @@ function subscribe(notify: () => void) {
   return () => media.removeEventListener("change", notify);
 }
 
-export default function SiteMotion({ children }: { children: React.ReactNode }) {
+export default function SiteMotion({ children, en }: { children: React.ReactNode; en: boolean }) {
   const pathname = usePathname();
   const reduced = useSyncExternalStore(subscribe, () => matchMedia(preference).matches, () => true);
   const [override, setOverride] = useState<boolean>();
@@ -42,7 +42,7 @@ export default function SiteMotion({ children }: { children: React.ReactNode }) 
   }, [paused, pathname]);
 
   return (
-    <MotionContext.Provider value={{ paused, toggle: () => setOverride(!paused) }}>
+    <MotionContext.Provider value={{ en, paused, toggle: () => setOverride(!paused) }}>
       <div className="site" data-motion={paused ? "still" : "on"}>{children}</div>
     </MotionContext.Provider>
   );

@@ -47,7 +47,7 @@ export function Hero() {
     <LogCanvas images={images} motion={motion} /><Nav />
     <div className={styles.headingGroup}>
       <h1 className={styles.headline} aria-label="Every layer tells a story." data-reveal="headline">
-        {['Every layer','tells a story.'].map((line,index) => <span key={line} aria-hidden="true" data-line className={`${styles.line} ${index ? styles.sans : styles.serif}`}>{[...line].map((char,i) => <span className={styles.character} key={i}>{char}</span>)}</span>)}
+        {(document.documentElement.lang === 'zh-Hant' ? ['每一層','都有故事。'] : ['Every layer','tells a story.']).map((line,index) => <span key={line} aria-hidden="true" data-line className={`${styles.line} ${index ? styles.sans : styles.serif}`}>{[...line].map((char,i) => <span className={styles.character} key={i}>{char}</span>)}</span>)}
       </h1>
       <p className={`${styles.body} ${styles.lead}`} data-reveal="lead">Turn forgotten records, scattered logs, and silent activity into something readable.</p>
     </div>

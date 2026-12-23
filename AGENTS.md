@@ -60,6 +60,14 @@ Add the post metadata to `src/data/blog-posts.ts` and update `public/rss.xml` wh
 - New public demo links use `/showcase/<project>/...`; do not add root-level aliases for individual demos. `public/selfiecat.html` is the documented product-page exception, not a route alias.
 - Preserve each demo's required Vite `base` or HTML `<base>` so nested assets resolve from its `/showcase/<project>/` URL.
 
+## Bilingual publishing
+
+- Every new Demo, collection, child experience and standalone tool must support Traditional Chinese and English. Localize instructions, settings, dialogs, validation, live HUD, canvas text, subtitles, accessibility labels and result screens. Preserve proper names, code examples and in-world Taiwanese signs.
+- Use the site's shared `tle-lang` preference. An explicit `?lang=zh` or `?lang=en` takes priority, then the saved choice, then the first browser language. Chinese locales use Traditional Chinese. Other locales default to English. Always provide a keyboard- and touch-accessible manual switch.
+- Supply English catalogue copy in `src/data/english.json`, a project dictionary in `public/locales/` or a native bilingual implementation, and English social metadata via `scripts/demo-language.ts`. Run the focused build and `npm run build` to publish the alternate HTML files alongside the originals. Keep both language versions in sync.
+- Blog posts need a complete matching `<slug>.en.html` article with localized metadata, reciprocal hreflang links and the shared language control.
+- Verify the public URL with Chinese and non-Chinese browser settings, both switch directions, persistence across navigation, and mobile and desktop layouts. Check dynamic screens as well as the initial view.
+
 ## Coding Style and UI Conventions
 
 - Follow nearby formatting; use 2-space indentation in CSS, JavaScript, TypeScript, and Vue.

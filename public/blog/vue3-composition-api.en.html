@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="How to organize and maintain logic in real projects." name="description"/>
+<meta content="A Closer Look at the Vue 3 Composition API" name="keywords"/>
+<meta content="#07111d" name="theme-color"/>
+<meta content="dark" name="color-scheme"/>
+<link href="https://thelonesomeera.com/blog/vue3-composition-api.en.html" rel="canonical"/>
+<link href="/rss.xml" rel="alternate" title="The Lonesome Era Blog RSS" type="application/rss+xml"/>
+<meta content="article" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="The Lonesome Era" property="og:site_name"/>
+<meta content="A Closer Look at the Vue 3 Composition API | The Lonesome Era" property="og:title"/>
+<meta content="How to organize and maintain logic in real projects." property="og:description"/>
+<meta content="https://thelonesomeera.com/blog/vue3-composition-api.en.html" property="og:url"/>
+<meta content="https://thelonesomeera.com/images/creative-studio.png" property="og:image"/>
+<meta content="A Closer Look at the Vue 3 Composition API" property="og:image:alt"/>
+<meta content="2024-03-10T00:00:00+08:00" property="article:published_time"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="A Closer Look at the Vue 3 Composition API | The Lonesome Era" name="twitter:title"/>
+<meta content="How to organize and maintain logic in real projects." name="twitter:description"/>
+<meta content="https://thelonesomeera.com/images/creative-studio.png" name="twitter:image"/>
+<meta content="A Closer Look at the Vue 3 Composition API" name="twitter:image:alt"/>
+<title>A Closer Look at the Vue 3 Composition API | The Lonesome Era</title>
+<link href="/favicon.ico" rel="icon"/>
+<link href="/blog/article.css" rel="stylesheet"/>
+<link href="https://thelonesomeera.com/blog/vue3-composition-api.html" hreflang="zh-Hant" rel="alternate"/>
+<link href="https://thelonesomeera.com/blog/vue3-composition-api.en.html" hreflang="en" rel="alternate"/>
+<script data-article="true" src="/language.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to article</a>
+<header class="site-header">
+<nav aria-label="Navigation" class="site-nav">
+<a aria-label="The Lonesome Era home" class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</nav>
+</header>
+<main class="article-shell" id="article">
+<article class="article-container">
+<a class="back-button" href="/blog">
+<svg aria-hidden="true" fill="none" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+<span>Back to blog</span>
+</a>
+<h1 class="article-title">A Closer Look at the Vue 3 Composition API</h1>
+<div class="article-meta">
+<time class="article-date" datetime="2024-03-10">March 10, 2024</time>
+<span class="article-category">Vue.js</span>
+<span class="article-reading-time">About 12 minutes to read</span>
+</div>
+<div class="article-content">
+<p>Vue 3’s Composition API is a revolutionary change. It allows us to organize component logic in a more flexible and composable manner. In development… <strong>The Lonesome Era</strong> During the development of the website, I made extensive use of the Composition API. In this article, I will share my experiences and best practices from actual implementation.</p>
+<h2>Why choose the Composition API?</h2>
+<p>In the Options API of Vue 2, we often encounter the following problems:</p>
+<ul>
+<li><strong>Logical dispersion</strong>: The relevant logic is scattered across different options such as data, methods, and computed properties.</li>
+<li><strong>It’s difficult to reuse</strong>: Cross-component logical reuse requires the use of mixins, which can easily lead to name conflicts.</li>
+<li><strong>Type inference</strong>: Limited TypeScript support</li>
+<li><strong>Large-scale components</strong>: As the functionality increases, the component becomes more difficult to maintain.</li>
+</ul>
+<p>The Composition API solves these problems through a functional approach, enabling us to:</p>
+<blockquote>
+<p>Organize the code based on logical focus, rather than option types</p>
+</blockquote>
+<h2>In-depth analysis of key concepts</h2>
+<h3>Ref vs Reactive: The Twin Stars of Reactive Systems</h3>
+<p>Understanding <code>ref</code> and <code>reactive</code> The key difference lies in the ability to use the Composition API.</p>
+<pre><code class="language-javascript">import { ref, reactive, computed, watch } from 'vue'
+
+export default {
+    setup() {
+        // ref：Used for basic types and single values
+        const count = ref(0)
+        const message = ref('Hello Vue 3')
+
+        // reactive：Used for objects and arrays
+        const state = reactive({
+            user: {
+                name: 'The Lonesome Era',
+                email: 'argoskenny@gmail.com'
+            },
+            posts: [],
+            isLoading: false
+        })
+
+        // ref It needs to be approved. .value Access
+        console.log(count.value) // 0
+        count.value++
+
+        // reactive Direct access to attributes
+        console.log(state.user.name) // 'The Lonesome Era'
+        state.isLoading = true
+
+        return {
+            count,
+            message,
+            state
+        }
+    }
+}</code></pre>
+<h3>Practical skills: Should we choose a ref-based approach, or a reactive approach?</h3>
+<p>In the actual development process, I follow these principles:</p>
+<ul>
+<li><strong>Basic types</strong>: Use it <code>ref</code></li>
+<li><strong>Object status</strong>: Use it <code>reactive</code></li>
+<li><strong>Form data</strong>: Use it <code>reactive</code> It’s more convenient</li>
+<li><strong>API response</strong>: Select based on the data structure</li>
+</ul>
+<pre><code class="language-javascript">// ✅ Recommended model
+const useUserData = () =&gt; {
+    // Used in simple mode ref
+    const isLoading = ref(false)
+    const error = ref(null)
+
+    // Complex objects are used reactive
+    const userData = reactive({
+        profile: {},
+        preferences: {},
+        statistics: {}
+    })
+
+    return {
+        isLoading,
+        error,
+        userData
+    }
+}</code></pre>
+<h2>Combinative functions: The art of logical reuse</h2>
+<p>The greatest advantage of the Composition API is its logical reuse. Let’s see how to create reusable composite functions:</p>
+<h3>Responsive state management</h3>
+<pre><code class="language-javascript">// composables/useResponsiveDesign.js
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+
+export function useResponsiveDesign() {
+    const windowWidth = ref(window.innerWidth)
+
+    const updateWidth = () =&gt; {
+        windowWidth.value = window.innerWidth
+    }
+
+    onMounted(() =&gt; {
+        window.addEventListener('resize', updateWidth)
+    })
+
+    onUnmounted(() =&gt; {
+        window.removeEventListener('resize', updateWidth)
+    })
+
+    const isMobile = computed(() =&gt; windowWidth.value &lt;= 768)
+    const isTablet = computed(() =&gt; windowWidth.value &gt; 768 &amp;&amp; windowWidth.value &lt;= 1024)
+    const isDesktop = computed(() =&gt; windowWidth.value &gt; 1024)
+
+    const deviceType = computed(() =&gt; {
+        if (isMobile.value) return 'mobile'
+        if (isTablet.value) return 'tablet'
+        return 'desktop'
+    })
+
+    return {
+        windowWidth,
+        isMobile,
+        isTablet,
+        isDesktop,
+        deviceType
+    }
+}</code></pre>
+<h3>API data retrieval</h3>
+<pre><code class="language-javascript">// composables/useApi.js
+import { ref, reactive } from 'vue'
+
+export function useApi() {
+    const loading = ref(false)
+    const error = ref(null)
+
+    const request = async (url, options = {}) =&gt; {
+        loading.value = true
+        error.value = null
+
+        try {
+            const response = await fetch(url, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                },
+                ...options
+            })
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`)
+            }
+
+            const data = await response.json()
+            return data
+        } catch (err) {
+            error.value = err.message
+            throw err
+        } finally {
+            loading.value = false
+        }
+    }
+
+    return {
+        loading,
+        error,
+        request
+    }
+}
+
+// Composite functions for specific APIs
+export function useArticles() {
+    const { loading, error, request } = useApi()
+    const articles = ref([])
+
+    const fetchArticles = async () =&gt; {
+        try {
+            const data = await request('/api/articles')
+            articles.value = data
+        } catch (err) {
+            console.error('Failed to fetch articles:', err)
+        }
+    }
+
+    const createArticle = async (articleData) =&gt; {
+        try {
+            const newArticle = await request('/api/articles', {
+                method: 'POST',
+                body: JSON.stringify(articleData)
+            })
+            articles.value.push(newArticle)
+            return newArticle
+        } catch (err) {
+            console.error('Failed to create article:', err)
+            throw err
+        }
+    }
+
+    return {
+        articles,
+        loading,
+        error,
+        fetchArticles,
+        createArticle
+    }
+}</code></pre>
+<h2>Real-world example: The Lonesome Era website architecture</h2>
+<p>Let's take a look at how the Composition API is used in actual projects. Here is a simplified version of the main components of the website:</p>
+<h3>Main application module</h3>
+<pre><code class="language-javascript">// App.vue (setup some of them)
+import { ref, computed, onMounted, watch } from 'vue'
+import { useResponsiveDesign } from './composables/useResponsiveDesign'
+import { useNavigation } from './composables/useNavigation'
+import { useArticles } from './composables/useArticles'
+
+export default {
+    setup() {
+        // Responsive design
+        const { isMobile, isTablet, deviceType } = useResponsiveDesign()
+
+        // Navigation status
+        const {
+            currentSection,
+            mobileMenuOpen,
+            changeSection,
+            toggleMobileMenu
+        } = useNavigation()
+
+        // Article information
+        const { articles, loading, fetchArticles } = useArticles()
+
+        // Adjust the number of articles displayed based on the type of device.
+        const displayedArticles = computed(() =&gt; {
+            const maxArticles = isMobile.value ? 3 : 5
+            return articles.value.slice(0, maxArticles)
+        })
+
+        // The monitoring device changes; the phone menu is automatically closed.
+        watch(deviceType, (newType, oldType) =&gt; {
+            if (oldType === 'mobile' &amp;&amp; newType !== 'mobile') {
+                mobileMenuOpen.value = false
+            }
+        })
+
+        // Initialization
+        onMounted(() =&gt; {
+            fetchArticles()
+        })
+
+        return {
+            // Responsive state
+            currentSection,
+            mobileMenuOpen,
+            isMobile,
+            isTablet,
+            deviceType,
+
+            // Information
+            displayedArticles,
+            loading,
+
+            // Methods
+            changeSection,
+            toggleMobileMenu
+        }
+    }
+}</code></pre>
+<h3>Navigate logical composite functions</h3>
+<pre><code class="language-javascript">// composables/useNavigation.js
+import { ref, nextTick } from 'vue'
+
+export function useNavigation() {
+    const currentSection = ref('home')
+    const mobileMenuOpen = ref(false)
+
+    const sections = ['home', 'projects', 'articles', 'observations', 'about']
+
+    const changeSection = async (section) =&gt; {
+        if (!sections.includes(section)) {
+            console.warn(`Invalid section: ${section}`)
+            return
+        }
+
+        currentSection.value = section
+        mobileMenuOpen.value = false
+
+        // Update URL
+        updateURL(section)
+
+        // Scroll to the top
+        await nextTick()
+        scrollToTop()
+
+        // Page analysis and tracking
+        trackPageView(section)
+    }
+
+    const toggleMobileMenu = () =&gt; {
+        mobileMenuOpen.value = !mobileMenuOpen.value
+
+        // Prevent background scrolling
+        document.body.style.overflow = mobileMenuOpen.value ? 'hidden' : ''
+    }
+
+    const updateURL = (section) =&gt; {
+        if (history.pushState) {
+            history.pushState(null, null, `#${section}`)
+        } else {
+            window.location.hash = section
+        }
+    }
+
+    const scrollToTop = () =&gt; {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        })
+    }
+
+    const trackPageView = (section) =&gt; {
+        // Google Analytics Or other analysis tools
+        if (typeof gtag !== 'undefined') {
+            gtag('config', 'GA_MEASUREMENT_ID', {
+                page_title: `${section} | The Lonesome Era`,
+                page_location: window.location.href
+            })
+        }
+    }
+
+    return {
+        currentSection,
+        mobileMenuOpen,
+        sections,
+        changeSection,
+        toggleMobileMenu
+    }
+}</code></pre>
+<h2>Advanced techniques and best practices</h2>
+<h3>1. Use computed properties for data transformation</h3>
+<pre><code class="language-javascript">// Complex computational properties
+const useProjectsFilter = (projects) =&gt; {
+    const searchQuery = ref('')
+    const selectedCategory = ref('all')
+    const sortBy = ref('date')
+
+    const filteredProjects = computed(() =&gt; {
+        let result = projects.value
+
+        // Search and filter
+        if (searchQuery.value) {
+            const query = searchQuery.value.toLowerCase()
+            result = result.filter(project =&gt;
+                project.title.toLowerCase().includes(query) ||
+                project.description.toLowerCase().includes(query) ||
+                project.tags.some(tag =&gt; tag.toLowerCase().includes(query))
+            )
+        }
+
+        // Classification and filtering
+        if (selectedCategory.value !== 'all') {
+            result = result.filter(project =&gt;
+                project.category === selectedCategory.value
+            )
+        }
+
+        // Sorting
+        result.sort((a, b) =&gt; {
+            switch (sortBy.value) {
+                case 'date':
+                    return new Date(b.date) - new Date(a.date)
+                case 'title':
+                    return a.title.localeCompare(b.title)
+                case 'popularity':
+                    return b.views - a.views
+                default:
+                    return 0
+            }
+        })
+
+        return result
+    })
+
+    return {
+        searchQuery,
+        selectedCategory,
+        sortBy,
+        filteredProjects
+    }
+}</code></pre>
+<h3>2. Flexible use of lifecycle hooks</h3>
+<pre><code class="language-javascript">// Combine multiple lifecycle logics
+const usePageAnalytics = () =&gt; {
+    const startTime = ref(Date.now())
+    const pageViews = ref(0)
+
+    onMounted(() =&gt; {
+        // Record the loading time of the page
+        startTime.value = Date.now()
+        pageViews.value++
+
+        // Sending page browsing events
+        sendAnalyticsEvent('page_view', {
+            page: window.location.pathname,
+            timestamp: startTime.value
+        })
+    })
+
+    onUnmounted(() =&gt; {
+        // Calculate the duration of stay
+        const duration = Date.now() - startTime.value
+
+        sendAnalyticsEvent('page_leave', {
+            page: window.location.pathname,
+            duration: duration
+        })
+    })
+
+    return {
+        pageViews
+    }
+}
+
+const useKeyboardShortcuts = () =&gt; {
+    const handleKeydown = (event) =&gt; {
+        // ESC Key to close the menu
+        if (event.key === 'Escape') {
+            // Send a custom event
+            document.dispatchEvent(new CustomEvent('close-menu'))
+        }
+
+        // Ctrl/Cmd + K Open the search.
+        if ((event.ctrlKey || event.metaKey) &amp;&amp; event.key === 'k') {
+            event.preventDefault()
+            document.dispatchEvent(new CustomEvent('open-search'))
+        }
+    }
+
+    onMounted(() =&gt; {
+        document.addEventListener('keydown', handleKeydown)
+    })
+
+    onUnmounted(() =&gt; {
+        document.removeEventListener('keydown', handleKeydown)
+    })
+}</code></pre>
+<h3>3. Incorrect handling and boundary conditions</h3>
+<pre><code class="language-javascript">// Effective error handling mechanisms
+const useAsyncData = (fetchFn, options = {}) =&gt; {
+    const data = ref(null)
+    const loading = ref(false)
+    const error = ref(null)
+    const retryCount = ref(0)
+
+    const {
+        immediate = true,
+        maxRetries = 3,
+        retryDelay = 1000
+    } = options
+
+    const execute = async (...args) =&gt; {
+        loading.value = true
+        error.value = null
+
+        try {
+            const result = await fetchFn(...args)
+            data.value = result
+            retryCount.value = 0
+            return result
+        } catch (err) {
+            error.value = err
+
+            // Automatic retrying
+            if (retryCount.value &lt; maxRetries) {
+                retryCount.value++
+                setTimeout(() =&gt; {
+                    execute(...args)
+                }, retryDelay * retryCount.value)
+            }
+
+            throw err
+        } finally {
+            loading.value = false
+        }
+    }
+
+    const retry = () =&gt; {
+        retryCount.value = 0
+        execute()
+    }
+
+    if (immediate) {
+        execute()
+    }
+
+    return {
+        data,
+        loading,
+        error,
+        retryCount,
+        execute,
+        retry
+    }
+}</code></pre>
+<h2>Efficiency optimization strategies</h2>
+<h3>1. Use shallowRef and shallowReactive appropriately.</h3>
+<pre><code class="language-javascript">import { shallowRef, shallowReactive } from 'vue'
+
+// When only reactive root levels are required
+const largeDataSet = shallowRef([])
+const config = shallowReactive({
+    theme: 'dark',
+    language: 'zh-TW',
+    features: {} // No need for deep-responsive behavior.
+})</code></pre>
+<h3>2. Use markRaw to avoid unnecessary reactive operations.</h3>
+<pre><code class="language-javascript">import { markRaw } from 'vue'
+
+// Third-party library instances do not require reactive behavior.
+const chart = markRaw(new Chart(canvas, config))
+const map = markRaw(new google.maps.Map(element, options))</code></pre>
+<h2>Perfect integration with TypeScript</h2>
+<p>The Composition API provides excellent support for TypeScript:</p>
+<pre><code class="language-javascript">// Type-safe composite functions
+interface User {
+    id: number
+    name: string
+    email: string
+}
+
+interface ApiResponse<t> {
+    data: T
+    message: string
+    status: number
+}
+
+export function useUser() {
+    const user = ref<user null="" |="">(null)
+    const loading = ref<boolean>(false)
+    const error = ref<string null="" |="">(null)
+
+    const fetchUser = async (id: number): Promise<user null="" |=""> =&gt; {
+        loading.value = true
+        error.value = null
+
+        try {
+            const response = await fetch(`/api/users/${id}`)
+            const result: ApiResponse<user> = await response.json()
+
+            user.value = result.data
+            return result.data
+        } catch (err) {
+            error.value = err instanceof Error ? err.message : 'Unknown error'
+            return null
+        } finally {
+            loading.value = false
+        }
+    }
+
+    return {
+        user: readonly(user),
+        loading: readonly(loading),
+        error: readonly(error),
+        fetchUser
+    }
+}</user></user></string></boolean></user></t></code></pre>
+<h2>Summary</h2>
+<p>The Composition API is not just a new API; it represents a new way of thinking:</p>
+<ul>
+<li><strong>Logical combination</strong>: Organize code based on functions, not options</li>
+<li><strong>Reusability</strong>: Implementing logical reuse through composite functions</li>
+<li><strong>Type safety</strong>: Better TypeScript support</li>
+<li><strong>Flexibility</strong>: Adaptable to various complex scenarios</li>
+<li><strong>Testable</strong>: Pure functions are easier to test.</li>
+</ul>
+<p>During the development of The Lonesome Era, the Composition API allowed me to:</p>
+<blockquote>
+<p>Create a clearer and more maintainable code structure, while maintaining Vue’s simplicity and responsive features</p>
+</blockquote>
+<p>If you are still using the Options API, I strongly recommend trying the Composition API. It won’t disappoint you; instead, it will help you appreciate the power and flexibility of Vue 3.</p>
+<hr/>
+<p><em>Want to learn more about Vue 3 practical skills? Feel free to explore our other technical articles, or check out… <a href="/">The Lonesome Era</a> Complete original code implementation.</em></p>
+</div>
+</article>
+</main>
+<footer class="site-footer">
+<div class="footer-inner">
+<div>
+<a class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<p class="footer-copy">When writing programs, it’s also important to maintain the warmth of everyday life.</p>
+</div>
+<ul aria-label="Footer navigation" class="footer-nav">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

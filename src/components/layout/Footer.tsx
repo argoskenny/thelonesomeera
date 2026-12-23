@@ -1,3 +1,4 @@
+import { siteCopy } from "@/lib/copy";
 import Link from "next/link";
 import { ArrowUpRight, Mail, Rss } from "lucide-react";
 
@@ -8,7 +9,8 @@ const footerNavigation = [
   { href: "/about", label: "About" },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const { t } = await siteCopy();
   return (
     <footer className="site-footer">
       <Link href="/" className="footer-wordmark">THE LONESOME ERA<ArrowUpRight aria-hidden="true" /></Link>
@@ -20,19 +22,19 @@ export default function Footer() {
           </p>
         </div>
 
-        <nav className="footer-nav" aria-label="頁尾導覽">
+        <nav className="footer-nav" aria-label={t("頁尾導覽")}>
           {footerNavigation.map((item) => (
             <Link key={item.href} href={item.href}>
-              {item.label}
+              {t(item.label)}
             </Link>
           ))}
         </nav>
 
         <div className="footer-actions">
-          <a href="mailto:argoskenny@gmail.com" aria-label="寄信給 The Lonesome Era">
+          <a href="mailto:argoskenny@gmail.com" aria-label={t("寄信給 The Lonesome Era")}>
             <Mail aria-hidden="true" />
           </a>
-          <a href="/rss.xml" aria-label="訂閱 RSS">
+          <a href="/rss.xml" aria-label={t("訂閱 RSS")}>
             <Rss aria-hidden="true" />
           </a>
         </div>

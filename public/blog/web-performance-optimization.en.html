@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Resource loading, caching and the metrics that matter." name="description"/>
+<meta content="Web Performance: From Load Time to User Experience" name="keywords"/>
+<meta content="#07111d" name="theme-color"/>
+<meta content="dark" name="color-scheme"/>
+<link href="https://thelonesomeera.com/blog/web-performance-optimization.en.html" rel="canonical"/>
+<link href="/rss.xml" rel="alternate" title="The Lonesome Era Blog RSS" type="application/rss+xml"/>
+<meta content="article" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="The Lonesome Era" property="og:site_name"/>
+<meta content="Web Performance: From Load Time to User Experience | The Lonesome Era" property="og:title"/>
+<meta content="Resource loading, caching and the metrics that matter." property="og:description"/>
+<meta content="https://thelonesomeera.com/blog/web-performance-optimization.en.html" property="og:url"/>
+<meta content="https://thelonesomeera.com/images/creative-studio.png" property="og:image"/>
+<meta content="Web Performance: From Load Time to User Experience" property="og:image:alt"/>
+<meta content="2024-02-28T00:00:00+08:00" property="article:published_time"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Web Performance: From Load Time to User Experience | The Lonesome Era" name="twitter:title"/>
+<meta content="Resource loading, caching and the metrics that matter." name="twitter:description"/>
+<meta content="https://thelonesomeera.com/images/creative-studio.png" name="twitter:image"/>
+<meta content="Web Performance: From Load Time to User Experience" name="twitter:image:alt"/>
+<title>Web Performance: From Load Time to User Experience | The Lonesome Era</title>
+<link href="/favicon.ico" rel="icon"/>
+<link href="/blog/article.css" rel="stylesheet"/>
+<link href="https://thelonesomeera.com/blog/web-performance-optimization.html" hreflang="zh-Hant" rel="alternate"/>
+<link href="https://thelonesomeera.com/blog/web-performance-optimization.en.html" hreflang="en" rel="alternate"/>
+<script data-article="true" src="/language.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to article</a>
+<header class="site-header">
+<nav aria-label="Navigation" class="site-nav">
+<a aria-label="The Lonesome Era home" class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</nav>
+</header>
+<main class="article-shell" id="article">
+<article class="article-container">
+<a class="back-button" href="/blog">
+<svg aria-hidden="true" fill="none" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+<span>Back to blog</span>
+</a>
+<h1 class="article-title">Web Performance: From Load Time to User Experience</h1>
+<div class="article-meta">
+<time class="article-date" datetime="2024-02-28">February 28, 2024</time>
+<span class="article-category">Performance</span>
+<span class="article-reading-time">It takes about 13 minutes to read.</span>
+</div>
+<div class="article-content">
+<p>In modern web development, performance not only affects the user experience but also directly impacts SEO rankings and conversion rates. This article shares my experiences in optimizing websites. <strong>The Lonesome Era</strong> Practical experience during the website development process, from Core Web Vitals metrics to specific optimization techniques.</p>
+<h2>The importance of performance optimization</h2>
+<blockquote>
+<p>For every additional 1 second increase in page load time, the conversion rate decreases by 7%.</p>
+</blockquote>
+<p>Google's research shows that performance has a direct impact on user behavior:</p>
+<ul>
+<li><strong>3-second rule</strong>: If the wait time exceeds 3 seconds, 53% of users will leave the page.</li>
+<li><strong>SEO Impact</strong>: Core Web Vitals are ranking factors for Google.</li>
+<li><strong>Conversion rate</strong>: A 1% improvement in the conversion rate per 100ms</li>
+<li><strong>User satisfaction</strong>: Fast loading directly affects the brand impression.</li>
+</ul>
+<h2>In-depth analysis of Core Web Vitals</h2>
+<p>Google's Core Web Vitals consist of three key metrics:</p>
+<h3>1. Largest Contentful Paint (LCP)</h3>
+<p><strong>Target: &lt; 2.5 seconds</strong></p>
+<p>The LCP measurement page mainly shows the time it takes to complete the loading process. Optimization strategy:</p>
+<pre><code class="language-html">&lt;!-- Optimized image loading --&gt;
+&lt;img src="hero-image.webp"
+     alt="Main content images"
+     loading="eager"
+     fetchpriority="high"
+     width="800"
+     height="600"&gt;
+
+&lt;!-- Preload key resources --&gt;
+&lt;link rel="preload" href="hero-image.webp" as="image"&gt;
+&lt;link rel="preload" href="critical.css" as="style"&gt;</code></pre>
+<h3>2. First Input Delay (FID)</h3>
+<p><strong>Target: &lt; 100 milliseconds</strong></p>
+<p>FID measures the time it takes for a user to interact with a browser's response for the first time. Key areas for optimization:</p>
+<pre><code class="language-javascript">// Use requestIdleCallback to handle non-critical tasks
+function performNonCriticalTask() {
+    if ('requestIdleCallback' in window) {
+        requestIdleCallback(() =&gt; {
+            // Execute non-critical tasks
+            initializeAnalytics();
+            loadSecondaryContent();
+        });
+    } else {
+        // Downgrade processing
+        setTimeout(() =&gt; {
+            initializeAnalytics();
+            loadSecondaryContent();
+        }, 1000);
+    }
+}
+
+// Event delegation reduces event listeners
+document.addEventListener('click', (event) =&gt; {
+    if (event.target.matches('.nav-item')) {
+        handleNavigation(event);
+    } else if (event.target.matches('.card-link')) {
+        handleCardClick(event);
+    }
+});
+
+// Anti-shake processing for frequent events
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () =&gt; {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+const handleScroll = debounce(() =&gt; {
+    // Rolling processing logic
+}, 16); // Agreement/Contract 60fps</code></pre>
+<h3>3. Cumulative Layout Shift (CLS)</h3>
+<p><strong>Target: &lt; 0.1</strong></p>
+<p>CLS measures visual stability. Strategies to avoid layout shifts:</p>
+<pre><code class="language-css">/* Leave space for the image */
+.image-container {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background-color: #f0f0f0;
+    position: relative;
+}
+
+.image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* Leave space for dynamic content */
+.dynamic-content {
+    min-height: 200px;
+    position: relative;
+}
+
+.loading-placeholder {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}</code></pre>
+<h2>Image optimization strategies</h2>
+<p>Images typically account for 60-70% of the total size of a webpage, making them a key area for optimization.</p>
+<h3>Modern image formats</h3>
+<pre><code class="language-html">&lt;!-- The picture element is used to provide multiple formats. --&gt;
+&lt;picture&gt;
+    &lt;source srcset="image.avif" type="image/avif"&gt;
+    &lt;source srcset="image.webp" type="image/webp"&gt;
+    &lt;img src="image.jpg" alt="Descriptive text" loading="lazy"&gt;
+&lt;/picture&gt;
+
+&lt;!-- Responsive images --&gt;
+&lt;img srcset="small.webp 480w,
+             medium.webp 768w,
+             large.webp 1200w"
+     sizes="(max-width: 480px) 100vw,
+            (max-width: 768px) 50vw,
+            33vw"
+     src="medium.webp"
+     alt="Responsive images"&gt;</code></pre>
+<h3>Delayed loading implementation</h3>
+<pre><code class="language-javascript">// Advanced implementation of Intersection Observer API
+class LazyImageLoader {
+    constructor() {
+        this.imageObserver = null;
+        this.images = [];
+        this.init();
+    }
+
+    init() {
+        if ('IntersectionObserver' in window) {
+            this.imageObserver = new IntersectionObserver(
+                this.handleIntersection.bind(this),
+                {
+                    rootMargin: '50px 0px',
+                    threshold: 0.01
+                }
+            );
+            this.observeImages();
+        } else {
+            // Downgrade processing: All images will be directly loaded.
+            this.loadAllImages();
+        }
+    }
+
+    observeImages() {
+        const lazyImages = document.querySelectorAll('img[loading="lazy"]');
+        lazyImages.forEach(img =&gt; {
+            this.imageObserver.observe(img);
+        });
+    }
+
+    handleIntersection(entries) {
+        entries.forEach(entry =&gt; {
+            if (entry.isIntersecting) {
+                const img = entry.target;
+                this.loadImage(img);
+                this.imageObserver.unobserve(img);
+            }
+        });
+    }
+
+    loadImage(img) {
+        return new Promise((resolve, reject) =&gt; {
+            const imageLoader = new Image();
+
+            imageLoader.onload = () =&gt; {
+                img.src = imageLoader.src;
+                img.classList.add('loaded');
+                resolve(img);
+            };
+
+            imageLoader.onerror = () =&gt; {
+                img.classList.add('error');
+                reject(new Error(`Failed to load image: ${img.dataset.src}`));
+            };
+
+            imageLoader.src = img.dataset.src || img.src;
+        });
+    }
+}
+
+// Initialization delay loading
+document.addEventListener('DOMContentLoaded', () =&gt; {
+    new LazyImageLoader();
+});</code></pre>
+<h2>JavaScript optimization techniques</h2>
+<h3>Code splitting and dynamic loading</h3>
+<pre><code class="language-javascript">// Implementing code splitting for dynamic import
+const loadModule = async (moduleName) =&gt; {
+    try {
+        const module = await import(`./modules/${moduleName}.js`);
+        return module.default;
+    } catch (error) {
+        console.error(`Failed to load module: ${moduleName}`, error);
+        return null;
+    }
+};
+
+// Separation of code at the routing level
+const router = {
+    async navigate(route) {
+        const routeModule = await loadModule(route);
+        if (routeModule) {
+            routeModule.init();
+        }
+    }
+};
+
+// Functional-level delay loading
+class FeatureLoader {
+    static async loadGameEngine() {
+        if (!this.gameEngine) {
+            const GameEngine = await import('./game/engine.js');
+            this.gameEngine = new GameEngine.default();
+        }
+        return this.gameEngine;
+    }
+
+    static async loadAnalytics() {
+        if (navigator.connection &amp;&amp; navigator.connection.saveData) {
+            // Do not load the analysis tool in the low-traffic mode.
+            return null;
+        }
+
+        const analytics = await import('./analytics/tracker.js');
+        return analytics.default;
+    }
+}
+
+// Using Web Workers to handle heavy tasks
+class WorkerManager {
+    constructor() {
+        this.workers = new Map();
+    }
+
+    async createWorker(name, scriptPath) {
+        if (!this.workers.has(name)) {
+            const worker = new Worker(scriptPath);
+            this.workers.set(name, worker);
+        }
+        return this.workers.get(name);
+    }
+
+    async processData(workerName, data) {
+        const worker = await this.createWorker(workerName, './workers/data-processor.js');
+
+        return new Promise((resolve, reject) =&gt; {
+            worker.postMessage(data);
+
+            worker.onmessage = (event) =&gt; {
+                resolve(event.data);
+            };
+
+            worker.onerror = (error) =&gt; {
+                reject(error);
+            };
+        });
+    }
+}</code></pre>
+<h3>Memory management and garbage collection</h3>
+<pre><code class="language-javascript">// The Object Pool mode reduces garbage collection
+class ObjectPool {
+    constructor(createFn, resetFn, maxSize = 100) {
+        this.createFn = createFn;
+        this.resetFn = resetFn;
+        this.maxSize = maxSize;
+        this.pool = [];
+        this.active = new Set();
+    }
+
+    acquire() {
+        let obj;
+        if (this.pool.length &gt; 0) {
+            obj = this.pool.pop();
+        } else {
+            obj = this.createFn();
+        }
+
+        this.active.add(obj);
+        return obj;
+    }
+
+    release(obj) {
+        if (this.active.has(obj)) {
+            this.active.delete(obj);
+            this.resetFn(obj);
+
+            if (this.pool.length &lt; this.maxSize) {
+                this.pool.push(obj);
+            }
+        }
+    }
+
+    clear() {
+        this.pool.length = 0;
+        this.active.clear();
+    }
+}
+
+// Cleaning up event listeners
+class EventManager {
+    constructor() {
+        this.listeners = new Map();
+        this.abortController = new AbortController();
+    }
+
+    addEventListener(element, event, handler, options = {}) {
+        const finalOptions = {
+            ...options,
+            signal: this.abortController.signal
+        };
+
+        element.addEventListener(event, handler, finalOptions);
+
+        // Recorded for subsequent cleanup
+        const key = `${element.tagName}-${event}`;
+        if (!this.listeners.has(key)) {
+            this.listeners.set(key, []);
+        }
+        this.listeners.get(key).push({ element, event, handler });
+    }
+
+    cleanup() {
+        this.abortController.abort();
+        this.listeners.clear();
+    }
+}</code></pre>
+<h2>Implementation of caching strategies</h2>
+<h3>HTTP caching optimization</h3>
+<pre><code class="language-javascript">// Service Worker Cache strategy
+const CACHE_NAME = 'the-lonesome-era-v1';
+const STATIC_CACHE = 'static-v1';
+const DYNAMIC_CACHE = 'dynamic-v1';
+
+const STATIC_ASSETS = [
+    '/',
+    '/style.css',
+    '/app.js',
+    '/assets/imgs/blog_icon.png',
+    '/favicon.ico'
+];
+
+// Installation stage: caching static resources
+self.addEventListener('install', (event) =&gt; {
+    event.waitUntil(
+        caches.open(STATIC_CACHE)
+            .then(cache =&gt; cache.addAll(STATIC_ASSETS))
+            .then(() =&gt; self.skipWaiting())
+    );
+});
+
+// Activation stage: Cleaning up old cache items
+self.addEventListener('activate', (event) =&gt; {
+    event.waitUntil(
+        caches.keys().then(cacheNames =&gt; {
+            return Promise.all(
+                cacheNames.map(cacheName =&gt; {
+                    if (cacheName !== STATIC_CACHE &amp;&amp; cacheName !== DYNAMIC_CACHE) {
+                        return caches.delete(cacheName);
+                    }
+                })
+            );
+        }).then(() =&gt; self.clients.claim())
+    );
+});
+
+// Request for interception: Implement caching strategies
+self.addEventListener('fetch', (event) =&gt; {
+    const { request } = event;
+    const url = new URL(request.url);
+
+    // Static resources: Cache priority
+    if (STATIC_ASSETS.includes(url.pathname)) {
+        event.respondWith(cacheFirst(request));
+    }
+    // API Request: Network priority
+    else if (url.pathname.startsWith('/api/')) {
+        event.respondWith(networkFirst(request));
+    }
+    // Image resources: Cache first, default image displayed in case of failure
+    else if (request.destination === 'image') {
+        event.respondWith(cacheFirstWithFallback(request, '/assets/imgs/placeholder.png'));
+    }
+    // Other resources: Network priority
+    else {
+        event.respondWith(networkFirst(request));
+    }
+});
+
+// Cache optimization policy
+async function cacheFirst(request) {
+    const cachedResponse = await caches.match(request);
+    if (cachedResponse) {
+        return cachedResponse;
+    }
+
+    try {
+        const networkResponse = await fetch(request);
+        const cache = await caches.open(DYNAMIC_CACHE);
+        cache.put(request, networkResponse.clone());
+        return networkResponse;
+    } catch (error) {
+        console.error('Cache first strategy failed:', error);
+        throw error;
+    }
+}
+
+// Network Priority Policy
+async function networkFirst(request) {
+    try {
+        const networkResponse = await fetch(request);
+        const cache = await caches.open(DYNAMIC_CACHE);
+        cache.put(request, networkResponse.clone());
+        return networkResponse;
+    } catch (error) {
+        const cachedResponse = await caches.match(request);
+        if (cachedResponse) {
+            return cachedResponse;
+        }
+        throw error;
+    }
+}</code></pre>
+<h3>Browser cache optimization</h3>
+<pre><code class="language-javascript">// Smart pre-load
+class IntelligentPreloader {
+    constructor() {
+        this.prefetchQueue = new Set();
+        this.observer = null;
+        this.init();
+    }
+
+    init() {
+        // Listening to mouse hover events
+        document.addEventListener('mouseover', this.handleMouseOver.bind(this));
+
+        // Monitors the visible area
+        this.observer = new IntersectionObserver(
+            this.handleIntersection.bind(this),
+            { rootMargin: '100px' }
+        );
+
+        // Observe all the links.
+        document.querySelectorAll('a[href]').forEach(link =&gt; {
+            this.observer.observe(link);
+        });
+    }
+
+    handleMouseOver(event) {
+        if (event.target.tagName === 'A' &amp;&amp; event.target.href) {
+            this.prefetchResource(event.target.href);
+        }
+    }
+
+    handleIntersection(entries) {
+        entries.forEach(entry =&gt; {
+            if (entry.isIntersecting &amp;&amp; entry.target.href) {
+                this.prefetchResource(entry.target.href);
+            }
+        });
+    }
+
+    prefetchResource(url) {
+        if (this.prefetchQueue.has(url)) return;
+
+        // Check the network status.
+        if (navigator.connection &amp;&amp; navigator.connection.effectiveType === 'slow-2g') {
+            return;
+        }
+
+        this.prefetchQueue.add(url);
+
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = url;
+        document.head.appendChild(link);
+    }
+}
+
+// Resource priority management
+class ResourcePriorityManager {
+    static setImagePriority(img, priority = 'auto') {
+        if ('fetchPriority' in HTMLImageElement.prototype) {
+            img.fetchPriority = priority;
+        }
+    }
+
+    static preloadCriticalResources() {
+        const criticalResources = [
+            { href: '/style.css', as: 'style' },
+            { href: '/app.js', as: 'script' },
+            { href: '/assets/fonts/main.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }
+        ];
+
+        criticalResources.forEach(resource =&gt; {
+            const link = document.createElement('link');
+            link.rel = 'preload';
+            Object.assign(link, resource);
+            document.head.appendChild(link);
+        });
+    }
+}</code></pre>
+<h2>Efficiency monitoring and analysis</h2>
+<h3>Real User Monitoring (RUM)</h3>
+<pre><code class="language-javascript">// Performance monitoring category
+class PerformanceMonitor {
+    constructor() {
+        this.metrics = {};
+        this.observer = null;
+        this.init();
+    }
+
+    init() {
+        // Monitoring Core Web Vitals
+        this.observeLCP();
+        this.observeFID();
+        this.observeCLS();
+
+        // Monitor other indicators
+        this.observeNavigationTiming();
+        this.observeResourceTiming();
+    }
+
+    observeLCP() {
+        if ('PerformanceObserver' in window) {
+            const observer = new PerformanceObserver((list) =&gt; {
+                const entries = list.getEntries();
+                const lastEntry = entries[entries.length - 1];
+                this.metrics.lcp = lastEntry.startTime;
+                this.sendMetric('LCP', lastEntry.startTime);
+            });
+
+            observer.observe({ entryTypes: ['largest-contentful-paint'] });
+        }
+    }
+
+    observeFID() {
+        if ('PerformanceObserver' in window) {
+            const observer = new PerformanceObserver((list) =&gt; {
+                const entries = list.getEntries();
+                entries.forEach(entry =&gt; {
+                    this.metrics.fid = entry.processingStart - entry.startTime;
+                    this.sendMetric('FID', this.metrics.fid);
+                });
+            });
+
+            observer.observe({ entryTypes: ['first-input'] });
+        }
+    }
+
+    observeCLS() {
+        let clsValue = 0;
+        let clsEntries = [];
+
+        if ('PerformanceObserver' in window) {
+            const observer = new PerformanceObserver((list) =&gt; {
+                const entries = list.getEntries();
+                entries.forEach(entry =&gt; {
+                    if (!entry.hadRecentInput) {
+                        clsValue += entry.value;
+                        clsEntries.push(entry);
+                    }
+                });
+
+                this.metrics.cls = clsValue;
+                this.sendMetric('CLS', clsValue);
+            });
+
+            observer.observe({ entryTypes: ['layout-shift'] });
+        }
+    }
+
+    observeNavigationTiming() {
+        window.addEventListener('load', () =&gt; {
+            const navigation = performance.getEntriesByType('navigation')[0];
+
+            const metrics = {
+                dns: navigation.domainLookupEnd - navigation.domainLookupStart,
+                tcp: navigation.connectEnd - navigation.connectStart,
+                ttfb: navigation.responseStart - navigation.requestStart,
+                download: navigation.responseEnd - navigation.responseStart,
+                domReady: navigation.domContentLoadedEventEnd - navigation.navigationStart,
+                loadComplete: navigation.loadEventEnd - navigation.navigationStart
+            };
+
+            Object.entries(metrics).forEach(([key, value]) =&gt; {
+                this.sendMetric(key.toUpperCase(), value);
+            });
+        });
+    }
+
+    sendMetric(name, value) {
+        // Sent to the analysis service
+        if (navigator.sendBeacon) {
+            const data = JSON.stringify({
+                metric: name,
+                value: value,
+                url: window.location.href,
+                userAgent: navigator.userAgent,
+                timestamp: Date.now()
+            });
+
+            navigator.sendBeacon('/api/analytics/performance', data);
+        }
+    }
+}
+
+// Enable performance monitoring
+document.addEventListener('DOMContentLoaded', () =&gt; {
+    new PerformanceMonitor();
+});</code></pre>
+<h2>Practical optimization cases</h2>
+<p>Taking the The Lonesome Era website as an example, here are the specific optimization results:</p>
+<h3>Comparison before and after optimization</h3>
+<table>
+<thead>
+<tr>
+<th>Indicators</th>
+<th>Before optimization</th>
+<th>After optimization</th>
+<th>Improvement extent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LCP</td>
+<td>4.2s</td>
+<td>1.8s</td>
+<td>-57%</td>
+</tr>
+<tr>
+<td>FID</td>
+<td>180ms</td>
+<td>45ms</td>
+<td>-75%</td>
+</tr>
+<tr>
+<td>CLS</td>
+<td>0.25</td>
+<td>0.05</td>
+<td>-80%</td>
+</tr>
+<tr>
+<td>Total file size</td>
+<td>2.1MB</td>
+<td>890KB</td>
+<td>-58%</td>
+</tr>
+<tr>
+<td>Load time</td>
+<td>5.8s</td>
+<td>2.1s</td>
+<td>-64%</td>
+</tr>
+</tbody>
+</table>
+<h3>Key optimization measures</h3>
+<ol>
+<li><strong>Image optimization</strong>: WebP format + responsive images → 70% reduction in image size</li>
+<li><strong>Code splitting</strong>: Dynamic loading of non-key functions → 45% reduction in initial loading</li>
+<li><strong>CSS Optimization</strong>: Key CSS properties are loaded inline, while non-key CSS properties are loaded asynchronously.</li>
+<li><strong>Service Worker</strong>: Intelligent caching strategy → 80% increase in retrieval speed</li>
+<li><strong>Pre-loaded policies</strong>: Key resources are pre-loaded + intelligent retrieval</li>
+</ol>
+<h2>Summary and recommendations</h2>
+<p>Web performance optimization is a continuous process that requires:</p>
+<ul>
+<li><strong>Establish a baseline</strong>: Use tools like Lighthouse and WebPageTest for testing.</li>
+<li><strong>Continuously monitor</strong>Implementing RUM to achieve a realistic user experience</li>
+<li><strong>Step-by-step optimization</strong>: Let's start with the issue that has the greatest impact.</li>
+<li><strong>Testing and verification</strong>: It's necessary to test the results after each optimization.</li>
+<li><strong>Users have priority</strong>: Always focusing on the user experience</li>
+</ul>
+<blockquote>
+<p>Remember: Performance optimization is not a one-time task, but rather part of the development process. Every piece of code and every resource can affect the user experience.</p>
+</blockquote>
+<p>Through systematic performance optimization, we can not only improve user satisfaction, but also enhance SEO rankings, ultimately leading to better business outcomes.</p>
+<hr/>
+<p><em>Want to learn more about performance optimization techniques? You can check out our other technical articles, or use developer tools for analysis. <a href="/">The Lonesome Era</a> Efficiency implementation of the website</em></p>
+</div>
+</article>
+</main>
+<footer class="site-footer">
+<div class="footer-inner">
+<div>
+<a class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<p class="footer-copy">When writing programs, it’s also important to maintain the warmth of everyday life.</p>
+</div>
+<ul aria-label="Footer navigation" class="footer-nav">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

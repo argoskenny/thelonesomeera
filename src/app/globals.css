@@ -312,3 +312,19 @@ svg { width: 1.35em; height: 1.35em; flex-shrink: 0; stroke-width: 1.8; }
   .footer-actions { margin-right: -10px; gap: 0; }
   .site-footer__copyright { font-size: 11px; }
 }
+
+.language-toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: clamp(12px, 3vw, 48px);
+  font: 600 13px/1 var(--font-mono);
+  white-space: nowrap;
+}
+.language-toggle:hover { color: var(--accent); }
+@media (max-width: 480px) {
+  .site-header .brand { font-size: 14px; letter-spacing: .15em; }
+  .language-toggle { margin-left: auto; }
+  .site-header .motion-toggle { margin-left: 0; }
+}

@@ -219,9 +219,10 @@ let preferred;
 try { preferred = localStorage.getItem("preferredLanguage"); } catch {}
 const detected = (navigator.languages || [navigator.language])
   .map(matchLanguage).find(language => Object.hasOwn(translations, language));
-applyLanguage(Object.hasOwn(translations, preferred) ? preferred : detected || "en");
+applyLanguage(window.tleLanguage?.current ?? (Object.hasOwn(translations, preferred) ? preferred : detected || "en"));
 
 languagePicker.addEventListener("change", () => {
   applyLanguage(languagePicker.value);
+  window.tleLanguage?.save(languagePicker.value.startsWith("zh") ? "zh" : "en");
   try { localStorage.setItem("preferredLanguage", languagePicker.value); } catch {}
 });

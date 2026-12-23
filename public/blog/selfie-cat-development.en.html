@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="From a playful idea to touch controls, camera access and product design." name="description"/>
+<meta content="Selfie Cat: When a Paw Presses the Shutter" name="keywords"/>
+<meta content="#07111d" name="theme-color"/>
+<meta content="dark" name="color-scheme"/>
+<link href="https://thelonesomeera.com/blog/selfie-cat-development.en.html" rel="canonical"/>
+<link href="/rss.xml" rel="alternate" title="The Lonesome Era Blog RSS" type="application/rss+xml"/>
+<meta content="article" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="The Lonesome Era" property="og:site_name"/>
+<meta content="Selfie Cat: When a Paw Presses the Shutter | The Lonesome Era" property="og:title"/>
+<meta content="From a playful idea to touch controls, camera access and product design." property="og:description"/>
+<meta content="https://thelonesomeera.com/blog/selfie-cat-development.en.html" property="og:url"/>
+<meta content="https://thelonesomeera.com/images/creative-studio.png" property="og:image"/>
+<meta content="Selfie Cat: When a Paw Presses the Shutter" property="og:image:alt"/>
+<meta content="2025-05-20T00:00:00+08:00" property="article:published_time"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Selfie Cat: When a Paw Presses the Shutter | The Lonesome Era" name="twitter:title"/>
+<meta content="From a playful idea to touch controls, camera access and product design." name="twitter:description"/>
+<meta content="https://thelonesomeera.com/images/creative-studio.png" name="twitter:image"/>
+<meta content="Selfie Cat: When a Paw Presses the Shutter" name="twitter:image:alt"/>
+<title>Selfie Cat: When a Paw Presses the Shutter | The Lonesome Era</title>
+<link href="/favicon.ico" rel="icon"/>
+<link href="/blog/article.css" rel="stylesheet"/>
+<link href="https://thelonesomeera.com/blog/selfie-cat-development.html" hreflang="zh-Hant" rel="alternate"/>
+<link href="https://thelonesomeera.com/blog/selfie-cat-development.en.html" hreflang="en" rel="alternate"/>
+<script data-article="true" src="/language.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to article</a>
+<header class="site-header">
+<nav aria-label="Navigation" class="site-nav">
+<a aria-label="The Lonesome Era home" class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</nav>
+</header>
+<main class="article-shell" id="article">
+<article class="article-container">
+<a class="back-button" href="/blog">
+<svg aria-hidden="true" fill="none" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+<span>Back to blog</span>
+</a>
+<h1 class="article-title">Selfie Cat: When a Paw Presses the Shutter</h1>
+<div class="article-meta">
+<time class="article-date" datetime="2025-05-20">May 20, 2025</time>
+<span class="article-category">iOS development</span>
+<span class="article-reading-time">About 5 minutes of reading time</span>
+</div>
+<div class="article-content">
+<p>Hello everyone! Today, I would like to share with you the process of developing the small pet app “Selfie Cat”. I’ll also share some of my experiences during this process.</p>
+<p>Actually, this is a very simple idea that inspired me:<strong>Let the cat take the photos by itself!</strong><br/>
+            All you need to do is place some movable "toys" on the screen. When cats reach out to catch them, the screen automatically takes a photo. It’s cute and interesting, and the photos can be shared immediately.</p>
+<hr/>
+<h2>📱 What is this app actually doing?</h2>
+<p>The gameplay of “Selfie Cat” is very simple:</p>
+<ul>
+<li>It will appear on the screen <strong>Laser points, bouncing balls, fireworks, fish swimming back and forth</strong> Four types of toy animations</li>
+<li>When the cat touches the screen with its paws, the app will immediately take a photo, capturing that adorable moment! 📸</li>
+<li>Support <strong>iPhone、iPad（iOS 17+）</strong>even <strong>Mac (macOS 14+, M1 chips or higher)</strong> It can also be played～</li>
+</ul>
+<p>And this app is… <strong>Free download</strong>There are some internal upgrade options available, such as more toys, the removal of advertisements, and other decorative elements. You can upgrade whenever you want, without any pressure.</p>
+<hr/>
+<h2>🛠 What challenges do we face in development?</h2>
+<p>To be honest, at first I thought it was a cute idea. But once I actually started writing it, I realized that a cat’s claws are extremely fast, and it’s also very difficult to predict their movements. The technical aspects of this idea aren’t very reliable either!</p>
+<h3>1. Touch response + shutter synchronization</h3>
+<p>A cat's touch isn't as steady as that of a human. It might just disappear in an instant. Therefore, I must make sure to avoid that. <strong>Take photos as soon as the detection is complete; there should be no delay.</strong>。</p>
+<p>I’m using UITouch for touch detection, along with AVFoundation for photography, to ensure both speed and stability.</p>
+<pre><code class="language-swift">// Touch detection synchronized with the shutter release
+override func touchesBegan(_ touches: Set&lt;UITouch&gt;, with event: UIEvent?) {
+    super.touchesBegan(touches, with: event)
+
+    // Trigger the photo-taking function immediately
+    capturePhoto()
+
+    // Play the photo-taking sound effect.
+    playShutterSound()
+
+    // Touch-based feedback
+    let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
+    impactFeedback.impactOccurred()
+}
+
+private func capturePhoto() {
+    guard let captureSession = self.captureSession,
+          captureSession.isRunning else { return }
+
+    let settings = AVCapturePhotoSettings()
+    settings.flashMode = .off // Avoid startling the cat
+
+    photoOutput.capturePhoto(with: settings, delegate: self)
+}</code></pre>
+<h3>2. Animated interactions</h3>
+<p>Toy animations shouldn’t be too complex, otherwise they will slow down the animation process. But at the same time, they need to be engaging enough to capture the attention of viewers. I use SwiftUI and SpriteKit to create interactive elements that are not only cute, but also responsive when touched.</p>
+<pre><code class="language-swift">// Laser dot animation
+struct LaserDotView: View {
+    @State private var position = CGPoint(x: 100, y: 100)
+    @State private var isAnimating = false
+
+    var body: some View {
+        Circle()
+            .fill(Color.red)
+            .frame(width: 15, height: 15)
+            .position(position)
+            .onAppear {
+                startRandomMovement()
+            }
+    }
+
+    private func startRandomMovement() {
+        Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { _ in
+            withAnimation(.easeInOut(duration: 1.2)) {
+                position = CGPoint(
+                    x: CGFloat.random(in: 50...350),
+                    y: CGFloat.random(in: 100...600)
+                )
+            }
+        }
+    }
+}</code></pre>
+<h3>3. After taking the photos, you can add special effects to them.</h3>
+<p>Many people want to share their photos in a beautiful way. That’s why I’ve added simple photo post-processing features, such as adding frames or applying templates. This part uses CoreImage and CoreGraphics, allowing for immediate processing without any lag.</p>
+<pre><code class="language-swift">// Photo filter processing
+func applyPhotoFilter(_ image: UIImage, filterType: PhotoFilter) -&gt; UIImage? {
+    guard let ciImage = CIImage(image: image) else { return nil }
+
+    let context = CIContext()
+    var filteredImage = ciImage
+
+    switch filterType {
+    case .cute:
+        // Cute filters: Add warm colors
+        if let filter = CIFilter(name: "CIColorControls") {
+            filter.setValue(filteredImage, forKey: kCIInputImageKey)
+            filter.setValue(1.2, forKey: kCIInputBrightnessKey)
+            filter.setValue(1.1, forKey: kCIInputSaturationKey)
+            filteredImage = filter.outputImage ?? filteredImage
+        }
+    case .vintage:
+        // Retro filter
+        if let filter = CIFilter(name: "CISepiaTone") {
+            filter.setValue(filteredImage, forKey: kCIInputImageKey)
+            filter.setValue(0.7, forKey: kCIInputIntensityKey)
+            filteredImage = filter.outputImage ?? filteredImage
+        }
+    }
+
+    guard let cgImage = context.createCGImage(filteredImage, from: filteredImage.extent) else {
+        return nil
+    }
+
+    return UIImage(cgImage: cgImage)
+}</code></pre>
+<h3>4. Support for multiple devices</h3>
+<p>From the iPhone to the iPad, and then to the Mac, the proportions and operations of each device are slightly different. I use Auto Layout and SwiftUI’s flexible design to handle these differences.</p>
+<pre><code class="language-swift">// Responsive design
+struct ContentView: View {
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass
+    @Environment(\.verticalSizeClass) var verticalSizeClass
+
+    var body: some View {
+        GeometryReader { geometry in
+            if horizontalSizeClass == .compact {
+                // iPhone Horizontal layout
+                VStack {
+                    CameraView()
+                    ToyControlPanel()
+                }
+            } else {
+                // iPad/Mac Horizontal layout
+                HStack {
+                    CameraView()
+                        .frame(width: geometry.size.width * 0.7)
+                    ToyControlPanel()
+                        .frame(width: geometry.size.width * 0.3)
+                }
+            }
+        }
+    }
+}</code></pre>
+<h3>5. Privacy and consent</h3>
+<p>Since the camera will be used, it’s necessary to clearly specify the purpose and permissions. The app’s privacy policy also states that no personal information will be collected, which is important for users’ peace of mind.</p>
+<pre><code class="language-swift">// Please request camera permissions.
+func requestCameraPermission() {
+    AVCaptureDevice.requestAccess(for: .video) { granted in
+        DispatchQueue.main.async {
+            if granted {
+                self.setupCamera()
+            } else {
+                self.showPermissionAlert()
+            }
+        }
+    }
+}</code></pre>
+<hr/>
+<h2>💡 In addition to technology, there are also these experiences I would like to share:</h2>
+<h3>🎯 Community sharing is a great help for natural dissemination</h3>
+<p>Many users capture adorable moments and can’t help but share them on Instagram or Facebook. In fact, this is even more effective than buying advertisements.</p>
+<h3>🛒 The design of the internal components is also crucial.</h3>
+<p>I adopted the strategy of "free downloads + premium upgrades". This involves providing more toys, decorative elements, or removing advertisements, so that users can have fun and are willing to support the development of the application.</p>
+<h3>🧼 The simpler the UI, the better.</h3>
+<p>As soon as the app opens, four large toy icons appear, making it easy for users to understand how to use it. Many users commented positively about this feature—simplicity is indeed beauty!</p>
+<hr/>
+<h2>🧠 What have I learned? What future ideas do I have?</h2>
+<table>
+<thead>
+<tr>
+<th>-oriented</th>
+<th>Learning and suggestions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Technology</strong></td>
+<td>The focus is on rapid touch detection and photography. A proficient understanding of the platform framework (SwiftUI + AVFoundation) can accelerate the development process.</td>
+</tr>
+<tr>
+<td><strong>UI/UX</strong></td>
+<td>Interactive experiences that are similar to games are very interesting. When designing such experiences, it’s important to consider simplicity and ease of use.</td>
+</tr>
+<tr>
+<td><strong>Business model</strong></td>
+<td>Free downloads + internal purchases are a good starting point. If more sharing features or daily tasks are added, it could become even more engaging.</td>
+</tr>
+<tr>
+<td><strong>Expansion</strong></td>
+<td>In the future, it is possible to support dogs or rabbits as participants. Additionally, features like video recording, AR effects, and even training modes (such as pet reaction games) could also be implemented.</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2>✨ Finally, I would like to say…</h2>
+<p>Although this “Selfie Cat” app is a small-scale project, the technologies involved, design aspects, and concepts related to commercialization are actually quite comprehensive.</p>
+<p>If you are also developing apps related to pets, cameras, and interactive features, I hope this article can give you some inspiration and direction!</p>
+<blockquote>
+<p>Remember: Sometimes, the simplest ideas can lead to the most interesting creations. The key isn’t how complex the technology is, but whether it can address real needs and make people smile.</p>
+</blockquote>
+</div>
+</article>
+</main>
+<footer class="site-footer">
+<div class="footer-inner">
+<div>
+<a class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<p class="footer-copy">When writing programs, it’s also important to maintain the warmth of everyday life.</p>
+</div>
+<ul aria-label="Footer navigation" class="footer-nav">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

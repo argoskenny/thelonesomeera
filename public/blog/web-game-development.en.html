@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Architecture, state and performance lessons from two games." name="description"/>
+<meta content="Building My First Web Games" name="keywords"/>
+<meta content="#07111d" name="theme-color"/>
+<meta content="dark" name="color-scheme"/>
+<link href="https://thelonesomeera.com/blog/web-game-development.en.html" rel="canonical"/>
+<link href="/rss.xml" rel="alternate" title="The Lonesome Era Blog RSS" type="application/rss+xml"/>
+<meta content="article" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="The Lonesome Era" property="og:site_name"/>
+<meta content="Building My First Web Games | The Lonesome Era" property="og:title"/>
+<meta content="Architecture, state and performance lessons from two games." property="og:description"/>
+<meta content="https://thelonesomeera.com/blog/web-game-development.en.html" property="og:url"/>
+<meta content="https://thelonesomeera.com/images/creative-studio.png" property="og:image"/>
+<meta content="Building My First Web Games" property="og:image:alt"/>
+<meta content="2024-03-15T00:00:00+08:00" property="article:published_time"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Building My First Web Games | The Lonesome Era" name="twitter:title"/>
+<meta content="Architecture, state and performance lessons from two games." name="twitter:description"/>
+<meta content="https://thelonesomeera.com/images/creative-studio.png" name="twitter:image"/>
+<meta content="Building My First Web Games" name="twitter:image:alt"/>
+<title>Building My First Web Games | The Lonesome Era</title>
+<link href="/favicon.ico" rel="icon"/>
+<link href="/blog/article.css" rel="stylesheet"/>
+<link href="https://thelonesomeera.com/blog/web-game-development.html" hreflang="zh-Hant" rel="alternate"/>
+<link href="https://thelonesomeera.com/blog/web-game-development.en.html" hreflang="en" rel="alternate"/>
+<script data-article="true" src="/language.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to article</a>
+<header class="site-header">
+<nav aria-label="Navigation" class="site-nav">
+<a aria-label="The Lonesome Era home" class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</nav>
+</header>
+<main class="article-shell" id="article">
+<article class="article-container">
+<a class="back-button" href="/blog">
+<svg aria-hidden="true" fill="none" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+<span>Back to blog</span>
+</a>
+<h1 class="article-title">Building My First Web Games</h1>
+<div class="article-meta">
+<time class="article-date" datetime="2024-03-15">March 15, 2024</time>
+<span class="article-category">Front-end development</span>
+<span class="article-reading-time">About 3 minutes to read</span>
+</div>
+<div class="article-content">
+<p>In this article, I would like to share my experiences from developing two web games: “Hell Rider” and “Sox Shooters”. These two projects were my first attempts to fully implement game development using HTML5, JavaScript, Canvas, Web Audio API, and other technologies. From the initial game design to the final optimization and sound integration, I learned a lot during this process, and we also faced several challenges. Below is a summary and reflection on this development process. I hope it can be helpful to those who want to learn more about front-end game development.</p>
+<hr/>
+<h2>I. Starting from the architecture: designing a clear and organized game module</h2>
+<p>At first, I spent a lot of time on the architectural design. Front-end games, unlike static web pages, require continuous logical updates and numerous state changes. Therefore, modularization is necessary. I divided the entire game into several modules:</p>
+<ul>
+<li><strong>Core of the game engine</strong>Responsible for game loops, unified calls for updates, and drawing logic.</li>
+<li><strong>Scene Manager</strong>: Handling the various transitions between different game scenes, such as the start screen, main game, and end screen.</li>
+<li><strong>Physical systems</strong>: Centralize the management of the lifecycle of all game objects, such as bullets, enemies, and players.</li>
+<li><strong>Physical engine</strong>: Calculate movement, acceleration, gravity, and collision reactions.</li>
+<li><strong>Sound system</strong>: Manage background music and sound effects through the Web Audio API.</li>
+</ul>
+<p>With this design, not only is the logic clearer, but it also facilitates the expansion and debugging of subsequent functions.</p>
+<hr/>
+<h2>II. Game Loop and State Updates</h2>
+<p>The game loop is the foundation of the entire game’s operation. It executes the update logic and repaints the screen at each frame. In JavaScript, I use requestAnimationFrame to implement this loop, ensuring that it can adapt to different device refresh rates.</p>
+<p>In each update, I follow these steps:</p>
+<ol>
+<li>Update the status of all entities.</li>
+<li>Execute collision detection</li>
+<li>Remove objects that are no longer used (such as enemies that have been destroyed).</li>
+<li>After clearing the canvas, redraw the image.</li>
+</ol>
+<p>This structure is simple but practical, ensuring that the overall logic can operate smoothly and consistently.</p>
+<hr/>
+<h2>III. Collision Detection: From AABB to Spatial Segmentation</h2>
+<p>In games, there will inevitably be many instances where objects need to collide with each other. For example, bullets hitting enemies, or cars colliding with obstacles. At first, I used the simplest AABB (Axis-Aligned Box) collision detection method, which works well for most rectangular objects. For circular objects, I used the distance between the centers of the circles to determine collisions.</p>
+<p>However, when the number of entities in the game increases, this N²-based checking method leads to performance bottlenecks. Therefore, I introduced the “spatially segmented grid” approach, which divides the screen into grids of equal size. This way, each entity only needs to perform collision checks with other objects within its own grid, significantly reducing unnecessary computations.</p>
+<p>Such optimizations are particularly important in “Hell Rider”, as the game features multiple vehicles and a large number of obstacles.</p>
+<hr/>
+<h2>IV. Simple yet effective physical systems</h2>
+<p>To make the movement of objects more natural, I designed a basic physical component. The components include:</p>
+<ul>
+<li>Speed and acceleration</li>
+<li>Gravity effect</li>
+<li>Friction simulation</li>
+<li>Collision reactions based on forces</li>
+</ul>
+<p>This makes the movement of vehicles or bullets less rigid. It also allows for fine-tuning of parameters based on different objects, such as adjusting the elasticity coefficient to determine the extent of rebound after a collision.</p>
+<hr/>
+<h2>V. Integrate sound systems to enhance the immersive experience of the game</h2>
+<p>With the addition of sound effects, the gaming experience has significantly improved. I wrote my own AudioManager class using the Web Audio API, which allows for:</p>
+<ul>
+<li>Preload sound resources in advance</li>
+<li>Control the volume of sound effects and background music.</li>
+<li>Adjust the playback speed and loop mode</li>
+</ul>
+<p>This system also supports dynamic volume control. For example, players can adjust the volume of background music and sound effects through the settings page, offering a highly flexible functionality.</p>
+<hr/>
+<h2>VI. Efficiency optimization is essential</h2>
+<p>The performance of a game directly affects the player experience. I have adopted the following optimization strategies during the development process:</p>
+<h3>1. Object Pool</h3>
+<p>Avoid creating a new entity every time a bullet is needed. Instead, reuse existing entities to reduce costs associated with memory allocation and reclamation.</p>
+<h3>2. Rendering optimization</h3>
+<ul>
+<li>Draw only objects in view (frustum culling).</li>
+<li>Process the background and foreground as separate layers</li>
+<li>Use offscreen canvases to pre-define static screens in advance.</li>
+</ul>
+<p>These measures effectively reduce the complexity of rendering, ensuring that the game runs smoothly on both high-end and mid-range devices.</p>
+<hr/>
+<h2>VII. Several key principles learned from real projects</h2>
+<p>This development process wasn’t just about accumulating technical knowledge; it also allowed me to deeply appreciate the importance of several development principles.</p>
+<ul>
+<li><strong>Starting from the basics, and gradually expanding over time</strong>Don’t try to implement all the features from the beginning. The key is to first complete the core gameplay elements first.</li>
+<li><strong>Early considerations for performance and architecture</strong>Otherwise, the cost of subsequent restructuring will be extremely high.</li>
+<li><strong>Modularization is the key to success</strong>A good structure can reduce the pain associated with maintenance and debugging tasks.</li>
+<li><strong>Continuous testing</strong>In particular, it’s important to ensure compatibility across different browsers and devices.</li>
+<li><strong>User experience is prioritized</strong>Technology is just a means to an end. Ultimately, the goal is to make players have fun while playing.</li>
+</ul>
+<hr/>
+<h2>Conclusion</h2>
+<p>The development of web games represents both a technical challenge and a platform for creative expression. Compared to traditional backend or UI development, it involves the design of interactive systems in real time. For me, this project has been a very rewarding experience, and it has also given me a better understanding of the potential of JavaScript and browsers.</p>
+<p>If you also want to try front-end game development, you might want to start with simple shooting games or small platform games. You'll be amazed at the possibilities that JavaScript and Canvas can bring.</p>
+<hr/>
+<p><em>Want to learn more about game development techniques? Feel free to check out our other technical articles, or give it a try yourself. <a href="../showcase/hellrider/index.html">Hell Rider</a> and <a href="../showcase/sox/index.html">Sox Shooting Game</a>。</em></p>
+</div>
+</article>
+</main>
+<footer class="site-footer">
+<div class="footer-inner">
+<div>
+<a class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<p class="footer-copy">When writing programs, it’s also important to maintain the warmth of everyday life.</p>
+</div>
+<ul aria-label="Footer navigation" class="footer-nav">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Two layout models and when to use each." name="description"/>
+<meta content="CSS Grid or Flexbox?" name="keywords"/>
+<meta content="#07111d" name="theme-color"/>
+<meta content="dark" name="color-scheme"/>
+<link href="https://thelonesomeera.com/blog/css-grid-vs-flexbox.en.html" rel="canonical"/>
+<link href="/rss.xml" rel="alternate" title="The Lonesome Era Blog RSS" type="application/rss+xml"/>
+<meta content="article" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="The Lonesome Era" property="og:site_name"/>
+<meta content="CSS Grid or Flexbox? | The Lonesome Era" property="og:title"/>
+<meta content="Two layout models and when to use each." property="og:description"/>
+<meta content="https://thelonesomeera.com/blog/css-grid-vs-flexbox.en.html" property="og:url"/>
+<meta content="https://thelonesomeera.com/images/creative-studio.png" property="og:image"/>
+<meta content="CSS Grid or Flexbox?" property="og:image:alt"/>
+<meta content="2024-03-05T00:00:00+08:00" property="article:published_time"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="CSS Grid or Flexbox? | The Lonesome Era" name="twitter:title"/>
+<meta content="Two layout models and when to use each." name="twitter:description"/>
+<meta content="https://thelonesomeera.com/images/creative-studio.png" name="twitter:image"/>
+<meta content="CSS Grid or Flexbox?" name="twitter:image:alt"/>
+<title>CSS Grid or Flexbox? | The Lonesome Era</title>
+<link href="/favicon.ico" rel="icon"/>
+<link href="/blog/article.css" rel="stylesheet"/>
+<link href="https://thelonesomeera.com/blog/css-grid-vs-flexbox.html" hreflang="zh-Hant" rel="alternate"/>
+<link href="https://thelonesomeera.com/blog/css-grid-vs-flexbox.en.html" hreflang="en" rel="alternate"/>
+<script data-article="true" src="/language.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to article</a>
+<header class="site-header">
+<nav aria-label="Navigation" class="site-nav">
+<a aria-label="The Lonesome Era home" class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<ul class="nav-links">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</nav>
+</header>
+<main class="article-shell" id="article">
+<article class="article-container">
+<a class="back-button" href="/blog">
+<svg aria-hidden="true" fill="none" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>
+<span>Back to blog</span>
+</a>
+<h1 class="article-title">CSS Grid or Flexbox?</h1>
+<div class="article-meta">
+<time class="article-date" datetime="2024-03-05">March 5, 2024</time>
+<span class="article-category">CSS</span>
+<span class="article-reading-time">About 10 minutes of reading</span>
+</div>
+<div class="article-content">
+<p>CSS Grid and Flexbox are the two main pillars of modern CSS layout techniques. However, many developers still struggle to decide when to use one over the other. By… <strong>The Lonesome Era</strong> In the actual application of website development, I will share how to choose the most suitable layout scheme based on different scenarios.</p>
+<h2>Core difference: one-dimensional vs two-dimensional</h2>
+<blockquote>
+<p>Flexbox is a one-dimensional layout system, while Grid is a two-dimensional layout system.</p>
+</blockquote>
+<p>The key to understanding the difference between the two lies here:</p>
+<ul>
+<li><strong>Flexbox</strong>: Perform one-dimensional layout along the main axis</li>
+<li><strong>Grid</strong>: Handle both row and column 2D layouts simultaneously</li>
+</ul>
+<h3>Flexbox: Perfect for inner component layouting</h3>
+<pre><code class="language-css">/* Navigation bar layout - Flexbox The classic applications of… */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.nav-menu {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+}
+
+/* Layout of card content */
+.card-content {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    height: 100%;
+}
+
+.card-content h3 {
+    margin-bottom: auto; /* Push other content to the bottom. */
+}
+
+.card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+}</code></pre>
+<h3>Grid: A powerful layout option at the page level.</h3>
+<pre><code class="language-css">/* Content grid - Grid The ideal scenario */
+.content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+/* Complex page layout */
+.page-layout {
+    display: grid;
+    grid-template-areas:
+        "header header header"
+        "sidebar main aside"
+        "footer footer footer";
+    grid-template-columns: 250px 1fr 200px;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+}
+
+.header { grid-area: header; }
+.sidebar { grid-area: sidebar; }
+.main { grid-area: main; }
+.aside { grid-area: aside; }
+.footer { grid-area: footer; }</code></pre>
+<h2>Practical decision-making tree</h2>
+<p>Here is the decision-making process I used during the actual development:</p>
+<h3>Situations where Flexbox should be used</h3>
+<ul>
+<li>✅ Navigation bar and menu</li>
+<li>✅ Buttons for grouping</li>
+<li>✅ Layout of card content</li>
+<li>✅ Align elements evenly</li>
+<li>✅ Equal-height column layout</li>
+<li>✅ Dynamic content allocation</li>
+</ul>
+<pre><code class="language-css">/* Example: Perfectly centered */
+.center-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Example: equal-height cards */
+.card-container {
+    display: flex;
+    gap: 1rem;
+}
+
+.card {
+    flex: 1; /* Wait for wider allocation */
+    display: flex;
+    flex-direction: column;
+}
+
+/* Example: Responsive navigation */
+.nav-menu {
+    display: flex;
+    gap: 1rem;
+}
+
+@media (max-width: 768px) {
+    .nav-menu {
+        flex-direction: column;
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        background: var(--bg-color);
+        padding: 2rem 0;
+    }
+}</code></pre>
+<h3>Case where Grid is selected</h3>
+<ul>
+<li>✅ Overall page layout</li>
+<li>✅ Card grid</li>
+<li>✅ Complex two-dimensional layout</li>
+<li>✅ Irregular grid patterns</li>
+<li>✅ Overlapping element layout</li>
+</ul>
+<pre><code class="language-css">/* Example: Responsive card grid */
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    padding: 2rem 0;
+}
+
+/* Example: Complex article layout */
+.article-layout {
+    display: grid;
+    grid-template-columns: 1fr min(65ch, 100%) 1fr;
+    grid-template-areas:
+        ". header ."
+        ". content ."
+        ". sidebar .";
+    gap: 2rem;
+}
+
+.article-header { grid-area: header; }
+.article-content { grid-area: content; }
+.article-sidebar { grid-area: sidebar; }
+
+/* Example: Irregular grid */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 200px);
+    gap: 1rem;
+}
+
+.feature-item:nth-child(1) {
+    grid-column: 1 / 3;
+    grid-row: 1 / 3;
+}
+
+.feature-item:nth-child(2) {
+    grid-column: 3 / 5;
+    grid-row: 1 / 2;
+}</code></pre>
+<h2>Combined use: Best practices</h2>
+<p>In actual projects, Grid and Flexbox are often used in combination.</p>
+<pre><code class="language-css">/* The outer layer uses a Grid to define the overall layout. */
+.page-container {
+    display: grid;
+    grid-template-areas:
+        "header"
+        "main"
+        "footer";
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+}
+
+/* The inner layer uses Flexbox to handle the details of components. */
+.header {
+    grid-area: header;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+}
+
+.main {
+    grid-area: main;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    padding: 2rem;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+}
+
+.card-content {
+    flex: 1;
+    padding: 0 1rem 1rem;
+}</code></pre>
+<h2>Applications in responsive design</h2>
+<h3>Grid’s responsive superpower</h3>
+<pre><code class="language-css">/* Adaptive meshing - No need for media inquiries */
+.auto-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+/* Use clamp() Responsive mesh */
+.responsive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(clamp(250px, 30vw, 400px), 1fr));
+    gap: clamp(1rem, 3vw, 2rem);
+}
+
+/* Complex responsive layout */
+.complex-layout {
+    display: grid;
+    gap: 1rem;
+    grid-template-areas:
+        "header header"
+        "main sidebar"
+        "footer footer";
+    grid-template-columns: 2fr 1fr;
+}
+
+@media (max-width: 768px) {
+    .complex-layout {
+        grid-template-areas:
+            "header"
+            "main"
+            "sidebar"
+            "footer";
+        grid-template-columns: 1fr;
+    }
+}</code></pre>
+<h3>Responsive techniques in Flexbox</h3>
+<pre><code class="language-css">/* Responsive navigation menu */
+.nav-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-menu {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+}
+
+@media (max-width: 768px) {
+    .nav-menu {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        background: var(--bg-color);
+        padding: 2rem 0;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .nav-menu.open {
+        transform: translateX(0);
+    }
+}
+
+/* Responsive card layout */
+.card-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.card {
+    flex: 1 1 300px; /* Minimum width 300px，Reachable and flexible */
+    max-width: 400px;
+}</code></pre>
+<h2>Efficiency considerations</h2>
+<h3>The efficiency advantages of Grid</h3>
+<ul>
+<li><strong>Reduce the number of rearrangements</strong>: Two-dimensional calculations with Grid are more efficient.</li>
+<li><strong>Native responsive design</strong>: Reduce JavaScript computations</li>
+<li><strong>GPU acceleration</strong>: Modern browsers perform well in optimization</li>
+</ul>
+<h3>Performance characteristics of Flexbox</h3>
+<ul>
+<li><strong>Dynamic content</strong>: Recompute when the content changes</li>
+<li><strong>Nested effects</strong>: Deep nesting may affect performance.</li>
+<li><strong>Suitable for a small area</strong>: The component-level layout performs well.</li>
+</ul>
+<h2>Common pitfalls and solutions</h2>
+<h3>Common problems with Grid</h3>
+<pre><code class="language-css">/* ❌ Problem: The content of the Grid project is overflowing */
+.grid-item {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+/* ✅ Solution: Set the minimum size. */
+.grid-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* ❌ Problem: The compatibility of Grid in Safari */
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+/* ✅ Solution: Use autoprefixer or manually add prefixes. */
+.grid-container {
+    display: -ms-grid;
+    display: grid;
+    -ms-grid-columns: (minmax(200px, 1fr))[auto-fit];
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}</code></pre>
+<h3>Common problems with Flexbox</h3>
+<pre><code class="language-css">/* ❌ Problem: The heights of elements in the Flex project are not equal */
+.flex-container {
+    display: flex;
+}
+
+.flex-item {
+    background: var(--bg-color);
+}
+
+/* ✅ Solution: Use it align-items */
+.flex-container {
+    display: flex;
+    align-items: stretch; /* Default value, ensure equal height */
+}
+
+/* ❌ Problem: Scaling issues with Flex projects */
+.flex-item {
+    flex: 1;
+    min-width: 200px; /* May cause overflow */
+}
+
+/* ✅ Solution: Properly setting the flex properties. */
+.flex-item {
+    flex: 1 1 200px; /* grow shrink basis */
+    min-width: 0; /* Allowing reduction */
+}</code></pre>
+<h2>Case analysis of real projects</h2>
+<p>Let's take a look at the actual applications on the The Lonesome Era website:</p>
+<h3>Homepage layout strategy</h3>
+<pre><code class="language-css">/* The entire page is used for this purpose. Grid */
+.main-content {
+    display: grid;
+    gap: 0;
+}
+
+/* Used within each block Flexbox */
+.content-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5rem 0;
+}
+
+.section-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 4rem;
+}
+
+/* Content grid usage Grid */
+.content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    width: 100%;
+    max-width: 1200px;
+}
+
+/* The card is used internally. Flexbox */
+.content-card {
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.5rem;
+}
+
+.card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+}</code></pre>
+<h2>Future Outlook</h2>
+<p>CSS layout techniques continue to develop:</p>
+<h3>Container Queries</h3>
+<pre><code class="language-css">/* Future container queries */
+@container (min-width: 400px) {
+    .card {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+    }
+}</code></pre>
+<h3>Subgrid</h3>
+<pre><code class="language-css">/* Match the subnet grids */
+.parent-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.child-grid {
+    display: grid;
+    grid-template-columns: subgrid;
+}</code></pre>
+<h2>Summary</h2>
+<p>The key principles for choosing between Grid and Flexbox:</p>
+<table>
+<thead>
+<tr>
+<th>Scenes</th>
+<th>Recommended solution</th>
+<th>Reasons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overall layout of the page</td>
+<td>Grid</td>
+<td>Two-dimensional control, with clear semantics</td>
+</tr>
+<tr>
+<td>Internal layout of the component</td>
+<td>Flexbox</td>
+<td>One-dimensional alignment, flexible and concise</td>
+</tr>
+<tr>
+<td>Card grid</td>
+<td>Grid</td>
+<td>Self-adaptive row numbers, consistent with the contour</td>
+</tr>
+<tr>
+<td>Navigation menu</td>
+<td>Flexbox</td>
+<td>Dynamic content, aligned neatly in the center</td>
+</tr>
+<tr>
+<td>Complex forms</td>
+<td>Grid</td>
+<td>Precise control over the position</td>
+</tr>
+<tr>
+<td>Buttons for groups</td>
+<td>Flexbox</td>
+<td>Equalize the width of the partitions, and control the spacing between them</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Remember: Grid and Flexbox are not competitive tools, but rather complementary. It's important to understand the characteristics of both and choose the most suitable tool based on specific needs.</p>
+</blockquote>
+<p>In modern Web development, being proficient in both Grid and Flexbox is essential. These technologies enable us to create both aesthetically pleasing and functional layouts, thereby providing a better user experience.</p>
+<hr/>
+<p><em>Want to learn more about CSS techniques? Feel free to check out our other technical articles, or give it a try. <a href="/">The Lonesome Era</a> Responsive layout implementation for the website.</em></p>
+</div>
+</article>
+</main>
+<footer class="site-footer">
+<div class="footer-inner">
+<div>
+<a class="brand" href="/">
+<span aria-hidden="true" class="brand-signal"></span>
+<span class="brand-label">The Lonesome Era</span>
+</a>
+<p class="footer-copy">When writing programs, it’s also important to maintain the warmth of everyday life.</p>
+</div>
+<ul aria-label="Footer navigation" class="footer-nav">
+<li><a href="/">Home</a></li>
+<li><a href="/demo">Demo</a></li>
+<li><a aria-current="page" href="/blog">Blog</a></li>
+<li><a href="/about">About</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

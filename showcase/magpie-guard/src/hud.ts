@@ -4,6 +4,8 @@ import { type Guard, typeName, nest } from './guard'
 import type { Chase } from './flight'
 import { clamp } from './terrain'
 export const el = (name: string) => document.getElementById(name)!
+const localize = (text: string) =>
+  (window as Window & { tleLanguage?: { text: (s: string) => string } }).tleLanguage?.text(text) ?? text
 const pad = (n: number) => String(n).padStart(2, '0')
 const clock = (n: number) => pad(Math.floor(n / 60)) + ':' + pad(n % 60)
 const white = '#fffcf1',
@@ -49,7 +51,7 @@ export class Hud {
       g.textBaseline = 'middle'
       g.fillStyle = color
       g.font = weight + ' ' + size + 'px "Avenir Next",system-ui,"PingFang TC",sans-serif'
-      g.fillText(s, a, b)
+      g.fillText(localize(s), a, b)
     }
     const tile = (a: number, b: number, width: number, height: number, r = 11, color = dark) => {
       g.fillStyle = color
@@ -193,9 +195,9 @@ export class Hud {
       g.textAlign = 'center'
       g.lineWidth = 7
       g.strokeStyle = '#111f29'
-      g.strokeText(game.pop, 0, 0)
+      g.strokeText(localize(game.pop), 0, 0)
       g.fillStyle = left ? gold : blue
-      g.fillText(game.pop, 0, 0)
+      g.fillText(localize(game.pop), 0, 0)
       if (left) text('+' + game.added, -4, 39, 24, white, 920)
       g.restore()
       if (game.flash > 0) {

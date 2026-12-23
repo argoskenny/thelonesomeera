@@ -15,7 +15,6 @@ const removedPaths = [
   "src/lib/services/AIImageService.ts",
   "src/lib/uploadValidation.ts",
   "src/components/ui/MarkdownContent.tsx",
-  "src/proxy.ts",
   "prisma/schema.prisma",
   "prisma/seed.ts",
   "scripts/prepare-prisma-engine.mjs",
@@ -58,6 +57,12 @@ const removedPackages = [
   "tailwindcss",
   "turndown",
 ];
+
+test("the language proxy only matches public site pages", () => {
+  const proxy = readFileSync(path.join(repoRoot, "src/proxy.ts"), "utf8");
+  assert.match(proxy, /matcher: \["\/", "\/demo", "\/demo\/ai-hub", "\/about", "\/blog"\]/);
+  assert.doesNotMatch(proxy, /\/(?:api|admin)\b/);
+});
 
 test("removed backend and styling-tool paths do not return", () => {
   for (const relativePath of removedPaths) {

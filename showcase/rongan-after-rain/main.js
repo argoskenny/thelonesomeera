@@ -21,7 +21,7 @@ function getSaved(key,fallback){
   try{return JSON.parse(localStorage.getItem('rongan-v1-'+key))??fallback;}catch{return fallback;}
 }
 function store(key,value){try{localStorage.setItem('rongan-v1-'+key,JSON.stringify(value));}catch{/* Private browsing can be read-only. */}}
-let lang=getSaved('language','zh')==='en'?'en':'zh';
+let lang=window.tleLanguage?.current ?? getSaved('language',navigator.language.startsWith('zh')?'zh':'en');
 let quality=getSaved('quality','auto');if(!['auto','low','high'].includes(quality))quality='auto';
 let volume=Number(getSaved('volume',.55));if(!Number.isFinite(volume)||volume<0||volume>1)volume=.55;
 let muted=getSaved('muted',false)===true;
@@ -166,7 +166,7 @@ function renderPanel(){
   }
 }
 function switchLanguage(value){
-  lang=value;store('language',lang);translate();if(panel)renderPanel();
+  lang=value;store('language',lang);window.tleLanguage?.save(lang);translate();if(panel)renderPanel();
 }
 function tourLabel(){
   $('#tour-index').textContent='360°　/　'+String(tourIndex+1).padStart(2,'0')+' — 06';

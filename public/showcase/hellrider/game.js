@@ -29,7 +29,7 @@ class Game {
         document.getElementById('game-container').appendChild(this.app.view);
 
         // 顯示加載中訊息
-        const loadingText = new PIXI.Text('資源加載中...', {
+        const loadingText = new PIXI.Text(window.tleLanguage.text('資源加載中...'), {
             fontFamily: 'Arial',
             fontSize: 24,
             fill: 0xffffff
@@ -72,7 +72,7 @@ class Game {
             this.initGame();
         }).catch(error => {
             console.error('資源加載錯誤:', error);
-            loadingText.text = '資源加載失敗，請重新整理頁面';
+            loadingText.text = window.tleLanguage.text('資源加載失敗，請重新整理頁面');
             loadingText.style.fill = 0xff0000;
         });
     }
@@ -264,7 +264,7 @@ class Game {
 
     setupUI() {
         // 分數文字
-        this.scoreText = new PIXI.Text('Distance: 0m', {
+        this.scoreText = new PIXI.Text(window.tleLanguage.text('Distance: 0m'), {
             fontFamily: 'Arial',
             fontSize: 20,
             fill: 0xffffff
@@ -273,7 +273,7 @@ class Game {
         this.scoreText.y = 60;
 
         // 生命文字
-        this.livesText = new PIXI.Text('Lives: 3', {
+        this.livesText = new PIXI.Text(window.tleLanguage.text('Lives: 3'), {
             fontFamily: 'Arial',
             fontSize: 20,
             fill: 0xffffff
@@ -282,7 +282,7 @@ class Game {
         this.livesText.y = 30;
 
         // 遊戲模式文字
-        this.modeText = new PIXI.Text('Mode: Normal', {
+        this.modeText = new PIXI.Text(window.tleLanguage.text('Mode: Normal'), {
             fontFamily: 'Arial',
             fontSize: 20,
             fill: 0xffffff
@@ -368,7 +368,7 @@ class Game {
         background.endFill();
 
         // 按鈕文字
-        const buttonText = new PIXI.Text(text, {
+        const buttonText = new PIXI.Text(window.tleLanguage.text(text), {
             fontFamily: 'Arial',
             fontSize: 24,
             fill: 0xffffff
@@ -405,7 +405,7 @@ class Game {
         overlay.endFill();
 
         // 標題
-        const title = new PIXI.Text('HELL RIDER', {
+        const title = new PIXI.Text(window.tleLanguage.text('HELL RIDER'), {
             fontFamily: 'Arial',
             fontSize: 72,
             fontWeight: 'bold',
@@ -441,7 +441,7 @@ class Game {
         overlay.endFill();
 
         // 遊戲結束文字
-        const gameOverText = new PIXI.Text('GAME OVER', {
+        const gameOverText = new PIXI.Text(window.tleLanguage.text('GAME OVER'), {
             fontFamily: 'Arial',
             fontSize: 48,
             fill: 0xffffff
@@ -451,7 +451,7 @@ class Game {
         gameOverText.y = this.app.screen.height / 2 - 50;
 
         // 最終分數
-        const scoreText = new PIXI.Text(`Final Score: ${this.score}m`, {
+        const scoreText = new PIXI.Text(window.tleLanguage.text(`Final Score: ${this.score}m`), {
             fontFamily: 'Arial',
             fontSize: 24,
             fill: 0xffffff
@@ -484,19 +484,19 @@ class Game {
                 this.baseSpawnInterval = 1000;
                 this.spawnInterval = this.baseSpawnInterval;
                 this.spawnIntervalDecreaseEnabled = false;
-                this.modeText.text = 'Mode: Normal';
+                this.modeText.text = window.tleLanguage.text('Mode: Normal');
                 break;
             case 'hard':
                 this.baseSpawnInterval = 1000;
                 this.spawnInterval = this.baseSpawnInterval;
                 this.spawnIntervalDecreaseEnabled = true;
-                this.modeText.text = 'Mode: Hard';
+                this.modeText.text = window.tleLanguage.text('Mode: Hard');
                 break;
             case 'extreme':
                 this.baseSpawnInterval = 400;
                 this.spawnInterval = this.baseSpawnInterval;
                 this.spawnIntervalDecreaseEnabled = true;
-                this.modeText.text = 'Mode: Extreme';
+                this.modeText.text = window.tleLanguage.text('Mode: Extreme');
                 break;
         }
 
@@ -812,7 +812,7 @@ class Game {
         if (this.player.speed > 0) {
             this.distance += this.player.speed;
             this.score = Math.floor(this.distance / 100);
-            this.scoreText.text = `Distance: ${this.score}m`;
+            this.scoreText.text = window.tleLanguage.text(`Distance: ${this.score}m`);
 
             // 檢查是否需要更新生成間隔
             if (this.spawnIntervalDecreaseEnabled) {
@@ -827,7 +827,7 @@ class Game {
                 }
             }
         }
-        this.livesText.text = `Lives: ${this.maxCollisions - this.collisions}`;
+        this.livesText.text = window.tleLanguage.text(`Lives: ${this.maxCollisions - this.collisions}`);
     }
 
     checkCollision(rect1, rect2) {
@@ -1032,7 +1032,7 @@ class Game {
         this.collisions++;
 
         // 更新UI
-        this.livesText.text = `Lives: ${this.maxCollisions - this.collisions}`;
+        this.livesText.text = window.tleLanguage.text(`Lives: ${this.maxCollisions - this.collisions}`);
 
         // 播放碰撞音效
         this.sounds.explode.load();
@@ -1084,7 +1084,7 @@ class Game {
         if (this.currentState === 'playing') {
             this.spawnIntervalDecreaseEnabled = !this.spawnIntervalDecreaseEnabled;
             if (this.spawnIntervalText) {
-                this.spawnIntervalText.text = `Spawn Interval Decrease: ${this.spawnIntervalDecreaseEnabled ? 'ON' : 'OFF'}`;
+                this.spawnIntervalText.text = window.tleLanguage.text(`Spawn Interval Decrease: ${this.spawnIntervalDecreaseEnabled ? 'ON' : 'OFF'}`);
             }
             // 重置生成間隔
             if (!this.spawnIntervalDecreaseEnabled) {

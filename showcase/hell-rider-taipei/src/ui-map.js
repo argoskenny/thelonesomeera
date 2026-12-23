@@ -1,6 +1,7 @@
 import * as classicWorld from './world.js';
 import { furnitureTypes, roadFurniture } from './road-furniture.js';
 
+const localize = text => globalThis.tleLanguage?.text(text) ?? text;
 const cache = new WeakMap();
 const cellSize = 128;
 function indexBounds(index, value, x1, z1, x2, z2) {
@@ -199,7 +200,7 @@ export function paintMap(canvas, state, expanded) {
       c.font = 'bold 11px system-ui';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      const half = c.measureText(place.name).width / 2 + 3;
+      const half = c.measureText(localize(place.name)).width / 2 + 3;
       const labelY = y + 11;
       if (
         placed.some((label) => Math.abs(label.x - x) < label.half + half && Math.abs(label.y - labelY) < 14)
@@ -210,7 +211,7 @@ export function paintMap(canvas, state, expanded) {
       c.lineWidth = 3;
       c.strokeText(place.name, x, labelY);
       c.fillStyle = '#b5cdbc';
-      c.fillText(place.name, x, labelY);
+      c.fillText(localize(place.name), x, labelY);
     }
     for (const road of streets) {
       if (!road.oneWay || road.length * scale < 22) continue;
@@ -241,7 +242,7 @@ export function paintMap(canvas, state, expanded) {
       if (road.width < 11) continue;
       const x = px((road.from.x + road.to.x) / 2),
         y = pz((road.from.z + road.to.z) / 2) - 8;
-      const half = c.measureText(road.name).width / 2 + 4;
+      const half = c.measureText(localize(road.name)).width / 2 + 4;
       if (
         x < half ||
         x > w - half ||
@@ -253,7 +254,7 @@ export function paintMap(canvas, state, expanded) {
       c.strokeStyle = '#20292a';
       c.strokeText(road.name, x, y);
       c.fillStyle = '#ced6cb';
-      c.fillText(road.name, x, y);
+      c.fillText(localize(road.name), x, y);
     }
     for (const stop of stops) {
       c.fillStyle = stop.kind === 'restaurant' ? '#fcc197' : '#97cfc4';
@@ -326,7 +327,7 @@ export function paintMap(canvas, state, expanded) {
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.fillStyle = '#171e1e';
-        c.fillText(label, x, y + 0.5);
+        c.fillText(localize(label), x, y + 0.5);
       }
     }
   }

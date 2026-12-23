@@ -3,7 +3,7 @@
 (() => {
   if (window.top !== window || document.querySelector("tle-home")) return;
 
-  const route = location.pathname.replace(/^\/showcase\/|^\//, "")
+  const route = location.pathname.replace(/\.en\.html$/, ".html").replace(/^\/showcase\/|^\//, "")
     .replace(/(?:\/index)?\.html$|\/$/, "");
   const [project, scene] = route.split("/");
   const dock = (selector, css, prepend = false) => ({ selector, css, prepend });
@@ -122,7 +122,7 @@
       @media(max-width:600px) { a { font-size:12px; padding-inline:6px; letter-spacing:0; } }
       ${placement[project] || ""}
     </style>
-    <a href="https://www.thelonesomeera.com/" aria-label="回作者官網 The Lonesome Era">← 回作者官網</a>`;
+    <a href="https://thelonesomeera.com/">← ${document.documentElement.lang === "en" ? "Author’s site" : "回作者官網"}</a>`;
 
   for (const type of ["pointerdown", "touchstart", "mousedown", "keydown", "click"]) {
     host.addEventListener(type, event => event.stopPropagation());
