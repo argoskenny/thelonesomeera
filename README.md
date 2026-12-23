@@ -77,7 +77,11 @@ cd /var/www/thelonesomeera
 bash deploy.sh
 ```
 
-`deploy.sh` 在獨立目錄安裝相依、重建 DEMO 與 Next.js、驗證通過後才更新正式站並重啟 PM2。請保持 main 工作區乾淨。成功後會清除暫存目錄。若只需要重新建置目前 checkout，可使用：
+`deploy.sh` 在獨立目錄安裝相依、重建 DEMO 與 Next.js、驗證通過後才更新正式站並重啟 PM2。請保持 main 工作區乾淨。部署前會在獨立連接埠啟動前一版備份，執行該版的 HTTP 測試。正式站本機與公開網址檢查通過且 PM2 儲存成功後，才會輪替備份並清除本專案有標記的建置暫存。首次部署沒有舊版時不建立備份。
+
+備份位於 `/var/www/.thelonesomeera-releases/rollback`。若切換中斷，優先使用同層的 `pending`，下次部署會沿用它。復原時先鎖定與部署相同的 `.git/tle-deploy.lock`，確認工作區乾淨，讀取備份的 `REVISION`，以該版本復原 Git 追蹤檔案（在 main 建立還原提交，保留歷史），再從備份複製 `.next` 與 deploy.sh 的 `OUTPUTS` 所列公開產物到新目錄後替換正式產物。保留原機環境設定和上傳檔案。執行 `pm2 restart thelonesomeera --update-env` 並確認本機 3000 埠、官網及 DEMO 正常後再解鎖。
+
+若只需要重新建置目前 checkout，可使用：
 
 ```bash
 bash deploy.sh --skip-sync

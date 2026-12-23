@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -67,4 +69,52 @@ test("deploy script requires an HTTP health check before reporting success", () 
     deployScript,
     /pm2 start ecosystem\.config\.js[\s\S]+?wait_for_http "\$HEALTHCHECK_URL" "Next\.js"[\s\S]+?部署完成/,
   );
+});
+
+test("failed switches keep the verified snapshot until a healthy retry rotates it", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "tle-rotation-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const functions = deployScript.slice(deployScript.indexOf("prepare_backup()"), deployScript.indexOf("publish_app()"));
+  const run = (commands: string) => spawnSync("bash", ["-euc", `
+    set -o pipefail
+    RELEASES="$PWD/releases"
+    STAGE="$RELEASES/build.12345678"
+    OUTPUTS=(public/showcase .next)
+    OLD_REV=good
+    git() { tar -cf - public; }
+    node() { test -s .next/standalone/server.js; }
+    ${functions}
+    ${commands}
+  `], { cwd: root, encoding: "utf8" });
+  const first = run(`
+    mkdir -p "$STAGE" public/showcase .next/standalone .next/cache
+    mkdir -p releases/rollback/.next/standalone releases/build.abcdefgh releases/build.unmarked
+    echo older > releases/rollback/.next/standalone/server.js
+    touch releases/rollback/.tle-verified releases/build.abcdefgh/.tle-stage .next/cache/junk
+    ln -s "$STAGE" releases/build.symlink1
+    touch "$STAGE/.tle-stage"
+  `);
+  assert.equal(first.status, 0, first.stderr);
+  assert.notEqual(run("prepare_backup").status, 0);
+  const retry = run(`
+    test ! -e releases/pending
+    rm -rf "$STAGE/snapshot"
+    echo good > .next/standalone/server.js
+    prepare_backup
+    echo broken > .next/standalone/server.js
+    OLD_REV=broken
+    prepare_backup
+    grep older releases/rollback/.next/standalone/server.js
+    rotate_backup
+    grep good releases/rollback/REVISION
+    grep good releases/rollback/.next/standalone/server.js
+    test ! -e releases/rollback/.next/cache
+    test ! -e releases/pending
+    test ! -e releases/build.abcdefgh
+    test -d releases/build.unmarked
+    test -L releases/build.symlink1
+    test -d "$STAGE"
+  `);
+  assert.equal(retry.status, 0, retry.stderr);
+  assert.match(deployScript, /wait_for_http "\$HEALTHCHECK_URL" "Next.js"\s+wait_for_http .*"Public demo"[\s\S]+?pm2 save\s+rotate_backup/);
 });

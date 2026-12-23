@@ -99,5 +99,7 @@ Use a short, present-tense commit subject. Pull requests should include:
 
 - Never commit secrets; none are required for static Blog authoring.
 - Production uses `bash deploy.sh` on a clean main checkout. Build and verify the target archive before updating the serving tree and restarting PM2. Do not deploy with a bare Git pull. Preserve the existing Nginx and TLS settings.
+- Keep the deployment lock through cleanup. Before switching, test the previous standalone build and its public assets with its own smoke suite. Keep the verified snapshot in `/var/www/.thelonesomeera-releases/pending` across failed switches and retries. Never archive a failed release over it.
+- After local and public HTTP checks and PM2 save succeed, retain exactly one previous release in `/var/www/.thelonesomeera-releases/rollback` with its Git revision, public assets and standalone server. Clean only this deployment’s temporary files and marked stale build directories there. Never sweep sibling sites, uploads, secrets, or shared caches. See README for recovery.
 - Keep canonical main routes on the primary host. Serve new demos beneath `/showcase/**`; preserve `/selfiecat.html` only as the documented existing product-page exception.
 - For Herd and Android WebView development, follow `showcase/androidtest/HERD_SETUP.md`.

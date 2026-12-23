@@ -16,7 +16,8 @@ FORCE_NGINX_CONFIG=false
 SKIP_SYNC=false
 HEALTHCHECK_URL="http://127.0.0.1:3000/"
 HEALTHCHECK_ATTEMPTS=10
-KEEP_STAGE=false
+RELEASES="/var/www/.thelonesomeera-releases"
+OUTPUTS=(public/showcase public/selfie-cat public/selfiecat.html public/demo-home.js public/locales .next)
 
 for arg in "$@"; do
     case "$arg" in
@@ -52,22 +53,72 @@ sync_repo() {
         return 1
     fi
     # Keep the live Nginx tree and PM2 process intact throughout installation and verification.
-    STAGE=$(mktemp -d "$APP_DIR/../.tle-build.XXXXXXXX")
+    test ! -L "$RELEASES"
+    mkdir -m 700 -p "$RELEASES"
+    STAGE=$(mktemp -d "$RELEASES/build.XXXXXXXX")
+    touch "$STAGE/.tle-stage"
     echo "  $TARGET → $STAGE"
-    trap 'if [ "$KEEP_STAGE" = false ]; then rm -rf -- "$STAGE"; else echo "保留復原檔案 $STAGE"; fi' EXIT
+    trap 'rm -rf -- "$STAGE"' EXIT
     git archive "$TARGET" | tar -x -C "$STAGE"
+}
+
+# Keep a verified snapshot outside the disposable build tree. On retries
+# never replace it with files from an interrupted or unhealthy deployment.
+prepare_backup() {
+    local dir pending="$RELEASES/pending" candidate="$STAGE/snapshot"
+    for dir in "$pending" "$RELEASES/rollback"; do
+        test ! -L "$dir"
+        if [ -e "$dir" ]; then
+            test -f "$dir/.tle-verified"
+            test -s "$dir/.next/standalone/server.js"
+        fi
+    done
+    if [ -d "$pending" ]; then
+        echo "沿用上次切換前已驗證的備份 $(cat "$pending/REVISION")"
+        return
+    fi
+    if [ ! -e .next ] && [ ! -d "$RELEASES/rollback" ]; then
+        echo "首次部署，尚無前一版"
+        return
+    fi
+    mkdir "$candidate"
+    git archive "$OLD_REV" public scripts/smoke-production.mjs src/data package.json | tar -x -C "$candidate"
+    # One archive preserves hard links between standalone and Nginx assets.
+    tar --exclude=.next/cache --exclude=.next/dev -cf - "${OUTPUTS[@]}" | tar -xf - -C "$candidate"
+    echo "$OLD_REV" > "$candidate/REVISION"
+    (
+        cd "$candidate"
+        node --import "$STAGE/node_modules/tsx/dist/loader.mjs" scripts/smoke-production.mjs
+    )
+    touch "$candidate/.tle-verified"
+    mv "$candidate" "$pending"
+}
+
+rotate_backup() {
+    local dir
+    if [ -d "$RELEASES/pending" ]; then
+        if [ -d "$RELEASES/rollback" ]; then
+            mv "$RELEASES/rollback" "$STAGE/expired"
+        fi
+        mv "$RELEASES/pending" "$RELEASES/rollback"
+        echo "保留回滾版本 $(cat "$RELEASES/rollback/REVISION")"
+    fi
+    # Only reclaim marked, abandoned stages under this site's private root.
+    for dir in "$RELEASES"/build.????????; do
+        if [ "$dir" != "$STAGE" ] && [ ! -L "$dir" ] && [ -f "$dir/.tle-stage" ]; then
+            rm -rf -- "$dir"
+        fi
+    done
 }
 
 publish_app() {
     cd "$APP_DIR"
     test "$(git rev-parse HEAD)" = "$OLD_REV"
     test -z "$(git status --porcelain)"
-    # An initial migration also removes formerly tracked bundles. Save the old
-    # standalone server (including its complete public tree) until health checks pass.
-    KEEP_STAGE=true
+    prepare_backup
     git merge --ff-only "$TARGET"
     mkdir -p "$STAGE/previous"
-    for output in public/showcase public/selfie-cat public/selfiecat.html public/demo-home.js public/locales .next; do
+    for output in "${OUTPUTS[@]}"; do
         if [ -e "$output" ]; then
             mv "$output" "$STAGE/previous/${output##*/}"
         fi
@@ -224,10 +275,11 @@ start_app() {
 
     # 確認應用實際可回應，才繼續完成部署。
     wait_for_http "$HEALTHCHECK_URL" "Next.js"
+    wait_for_http "https://thelonesomeera.com/demo" "Public demo"
 
     # 儲存 PM2 設定（開機自啟）
     pm2 save
-    KEEP_STAGE=false
+    rotate_backup
 
     echo ""
     echo "=========================================="
