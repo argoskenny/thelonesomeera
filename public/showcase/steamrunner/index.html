@@ -165,6 +165,15 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;t
 .departing #route,.departing #clock,.departing #vel,.departing #announce{display:none}
 .departing #cut{bottom:12%;text-shadow:0 2px 8px #170903,0 0 22px #120704}
 @media(max-height:650px){.identity{margin-bottom:3vh}.chapters .menu button{height:7.5vh}.chapters .menu{gap:1vh}}
+
+html:lang(en) .menu {letter-spacing:.04em}
+html:lang(en) .chapters .menu {width:min(86vw, max(304px, 18em))}
+html:lang(en) .chapters .menu button {gap:.65em;padding-inline:.85em;white-space:normal}
+html:lang(en) .chapters small {flex:none;padding-right:.75em;letter-spacing:.04em}
+html:lang(en) .subtitle {letter-spacing:.14em}
+@media(max-width:360px){
+  html:lang(en) .chapters .menu {font-size:15px}
+}
 </style>
 </head><body>
 <canvas id="city" aria-label="霧都獵影，第一人稱跑酷遊戲"></canvas>

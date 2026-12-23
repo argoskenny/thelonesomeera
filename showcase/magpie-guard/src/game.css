@@ -690,3 +690,38 @@ body[data-closeup] #ecology {
   #birds { margin-right: auto; }
   #fieldNotes footer { flex-direction: column; }
 }
+
+html:lang(en) h1 {
+  font-size: clamp(38px, min(7vw, 11vh), 120px);
+}
+
+h1 b {
+  padding-right: .2em;
+}
+
+html:lang(en) h1 .whoosh {
+  left: 4em;
+}
+
+.brand {
+  max-width: min(88vw, 32rem);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .actions {
+    width: 90%;
+    bottom: 17%;
+    gap: 3vw;
+    flex-wrap: wrap;
+  }
+  .actions button {
+    letter-spacing: .025em;
+    white-space: nowrap;
+  }
+  .actions .primary {
+    min-width: 33vw;
+  }
+  #guide svg {
+    display: none;
+  }
+}

@@ -44,7 +44,7 @@ window.tleCopy = {
     "回答問題": "Answer the questions",
     "回答問題...": "Answer the question",
     "在反向 AI 聊天室中交換人類與 AI 的角色，體驗由你來回答問題的對話。": "In the reverse AI chat room, you can swap roles with AI. It's up to you to answer the questions in this conversation.",
-    "地": "Earth",
+    "地": "H",
     "地獄廚房": "Hell's Kitchen",
     "地獄廚房 AI": "Hell's Kitchen AI",
     "地獄廚房 AI 下午 05:42": "Hell's Kitchen AI, 5:42 p.m.",

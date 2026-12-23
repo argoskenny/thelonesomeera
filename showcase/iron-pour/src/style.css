@@ -1006,3 +1006,9 @@ button:disabled {
     height: 32px;
   }
 }
+
+:lang(en) h1 {
+  font-size: calc(var(--size) * .42);
+  line-height: 2.8;
+  text-transform: uppercase;
+}

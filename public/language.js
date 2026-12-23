@@ -76,6 +76,17 @@
     const key = normalize(value);
     if (!key) return value;
     let result = Object.hasOwn(messages, key) ? messages[key] : null;
+    // Translate complete sentences with changing values, preserving number order and precision.
+    if (!result && /[0-9]/.test(key)) {
+      const numbers = [];
+      const pattern = key.replace(/\d+(?:\.\d+)?/g, number => {
+        numbers.push(number);
+        return "{" + (numbers.length - 1) + "}";
+      });
+      if (Object.hasOwn(messages, pattern)) {
+        result = messages[pattern].replace(/\{(\d+)\}/g, (_, index) => numbers[index]);
+      }
+    }
     // Counters, key bindings and player stats interpolate numbers at runtime.
     if (!result && en) {
       result = key.replace(/[\u3400-\u9fff]+/g, word => messages[word] || word)

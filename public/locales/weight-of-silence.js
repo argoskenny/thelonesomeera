@@ -16,7 +16,7 @@ window.tleCopy = {
     "無法啟動場景，請確認瀏覽器支援": "The scene cannot be launched. Please ensure that the browser supports it.",
     "無法啟動場景，請確認瀏覽器支援 WebGL 2。": "The scene cannot be launched. Please ensure that the browser supports WebGL 2.",
     "白色雕像的頭顱懸在水面上，碎片與紅花瓣隨風飄散，遠處有鯨魚與拱廊。": "The head of the white statue hung on the water surface, while fragments and red petals drifted in the wind. In the distance, there were whales and archways.",
-    "繪製首幀": "Create the first frame",
+    "繪製首幀": "Rendering first frame…",
     "解析材質": "Analyze the material",
     "載入作品": "Loading",
     "重新載入": "Reload",

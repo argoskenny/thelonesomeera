@@ -74,7 +74,7 @@ window.tleCopy = {
     "製造地 台灣": "Manufactured in Taiwan",
     "觀看": "Watching",
     "觀看 30 秒宣傳片（另開 YouTube）": "Watch the 30-second promotional video (run in a separate YouTube channel)",
-    "計算天空光與兩次彈射": "Calculate the light in the sky and the two impulses",
+    "計算天空光與兩次彈射": "Computing skylight and indirect lighting…",
     "調整鏡頭曝光": "Adjust the camera exposure",
     "請開啟": "Please open it",
     "請開啟 JavaScript 以進入巷弄。": "Please enable JavaScript to proceed to the alley.",

@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
@@ -46,4 +47,37 @@ test("standalone demos and articles include language support", () => {
     assert.match(html, /hreflang="zh-Hant"/);
     assert.match(html, /src="\/language.js"/);
   }
+});
+
+test("gameplay counters and results translate at runtime with changing values", () => {
+  function translator(project: string, language: "en" | "zh") {
+    const context = {
+      URL,
+      window: {},
+      document: {
+        cookie: "",
+        currentScript: { dataset: {} },
+        documentElement: {},
+        addEventListener() {},
+      },
+      location: { href: "https://example.org/showcase/" + project + "/index.html" },
+      navigator: { language },
+    };
+    runInNewContext(readFileSync("public/locales/" + project + ".js", "utf8"), context);
+    runInNewContext(readFileSync("public/language.js", "utf8"), context);
+    return runInNewContext("window.tleLanguage.text", context) as (value: string) => string;
+  }
+
+  const pour = translator("iron-pour", "en");
+  assert.equal(pour("每 4.3 秒一模"), "One mold every 4.3s");
+  assert.equal(pour("白色指標進入綠區（4.5～5.3 公斤）時放開"),
+    "Release when the white marker reaches the green zone (4.5–5.3 kg).");
+  const quest = translator("mini_fantasy", "en");
+  assert.equal(quest("金幣 24　藥水 2"), "Coins 24 · Potions 2");
+  assert.equal(quest("找到 3 顆月光莓　·　開啟 2 個寶箱　·　擊退 10 隻魔物"),
+    "Moonberries: 3 · Chests opened: 2 · Monsters defeated: 10");
+  const kart = translator("colorful_kart", "zh");
+  assert.equal(kart("LAP 2 / 3"), "第 2 / 3 圈");
+  assert.equal(kart("RACE COMPLETE"), "比賽結束");
+  assert.equal(translator("hell-rider-taipei", "en")("完成 1 單"), "1 order completed");
 });

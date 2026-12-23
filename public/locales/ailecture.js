@@ -96,7 +96,7 @@ window.tleCopy = {
     "製作說明": "Instructions for production",
     "複製": "Copying",
     "複製失敗，請手動選取文字進行複製。": "Copying failed. Please manually select the text for copying.",
-    "課程資料與提示範例": "Course materials and tips examples",
+    "課程資料與提示範例": "Course materials and sample prompts",
     "請使用": "Please use it",
     "請撰寫一份市場推廣文案，介紹我們的": "Please write a marketing copyletter to introduce us.",
     "請撰寫一份產品介紹，介紹我們的": "Please write a product description to introduce our product.",

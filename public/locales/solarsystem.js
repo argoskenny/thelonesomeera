@@ -120,7 +120,7 @@ window.tleCopy = {
     "太陽的引力讓八大行星繞著它運行。它的赤道約": "The gravity of the Sun causes the eight planets to orbit around it. Its equator is approximately",
     "太陽系": "Solar system",
     "太陽系3D模擬器": "Solar System 3D Simulator",
-    "太陽系探索": "Exploration of the solar system",
+    "太陽系探索": "Solar System Explorer",
     "太陽系最大的行星，體積是地球的": "The largest planet in the solar system, with a volume that is similar to that of Earth.",
     "太陽系最大行星": "The largest planet in the solar system",
     "太陽系最遠的行星，風速可達": "The farthest planet in the solar system, with wind speeds reaching…",

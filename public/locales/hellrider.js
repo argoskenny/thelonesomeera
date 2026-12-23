@@ -139,7 +139,7 @@ window.tleCopy = {
     "設置音效": "Set the sound effects",
     "變紅": "Turning red",
     "資源加載中": "Loading",
-    "資源加載失敗，請重新整理頁面": "Loading failed. Refresh the page.",
+    "資源加載失敗，請重新整理頁面": "Loading failed. Please refresh.",
     "資源加載錯誤": "Resource loading error",
     "距離減少": "Reduction in distance",
     "車輛": "Vehicles",
@@ -170,7 +170,8 @@ window.tleCopy = {
     "顯示歡迎畫面": "Display the welcome screen",
     "顯示歡迎畫面，隱藏其他容器": "Display the welcome screen, hide other containers",
     "顯示遊戲容器和": "Display the game container and",
-    "顯示遊戲結束畫面": "Display the game completion screen"
+    "顯示遊戲結束畫面": "Display the game completion screen",
+    "資源加載中...": "Loading…"
   },
   "zh": {
     "Audio Off": "音效關閉",
