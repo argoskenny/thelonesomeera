@@ -246,6 +246,11 @@ async function run() {
     chase.air = chase.shake = chase.punch = 0
     chase.update(0.016, 0, bird, input, true, cam.aspect < 1, true)
   }
+  const notes = el('fieldNotes') as HTMLDialogElement
+  el('ecology').onclick = () => {
+    notes.showModal()
+    notes.scrollTop = 0
+  }
   el('guide').onclick = () => guide.showModal()
   el('ok').onclick = el('back').onclick = () => guide.close()
   el('sound').onclick = () => {
@@ -257,7 +262,7 @@ async function run() {
     else await document.documentElement.requestFullscreen().catch(() => {})
   }
   window.addEventListener('keydown', (e) => {
-    if (guide.open || e.metaKey || e.altKey) return
+    if (guide.open || notes.open || e.metaKey || e.altKey) return
     const k = e.code
     if (
       !e.repeat &&
@@ -282,6 +287,7 @@ async function run() {
         e.preventDefault()
         hud.stats = !hud.stats
       }
+      if (k === 'Enter' && e.target === el('ecology')) return
       if (
         mode !== 'play' &&
         (k === 'Enter' || (mode === 'over' && k === 'KeyR') || (mode === 'pause' && k === 'KeyP'))

@@ -647,3 +647,46 @@ body[data-closeup] .shade {
     display: none;
   }
 }
+body:not([data-mode='menu']) #ecology,
+body[data-closeup] #ecology {
+  display: none;
+}
+#ecology {
+  width: auto;
+  padding: 0 16px;
+  border-radius: 24px;
+  gap: 8px;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+#ecology svg { width: 18px; }
+#fieldNotes {
+  overflow: auto;
+  overscroll-behavior: contain;
+  user-select: text;
+  padding: clamp(22px, 3vw, 38px);
+  border-radius: 20px;
+}
+#fieldNotes button {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  height: 40px;
+  width: 40px;
+  font-size: 24px;
+  border-radius: 50%;
+  background: #ffffff13;
+}
+#fieldNotes h2 { margin: 16px 0; font-size: clamp(20px, 5vw, 30px); }
+#fieldNotes h3 { margin: 20px 0 8px; font-size: 18px; color: var(--sun); }
+#fieldNotes p { margin: 8px 0; color: #e0ede6; font-size: 15px; line-height: 1.72; }
+#fieldNotes aside { border-left: 3px solid var(--sun); background: #ffffff0b; padding: 10px 14px; line-height: 1.65; font-size: 14px; margin: 18px 0; }
+#fieldNotes footer { display: flex; flex-wrap: wrap; gap: 10px 18px; color: #acc2b8; font-size: 13px; }
+#fieldNotes a { color: #a6defa; text-underline-offset: 4px; }
+@media (max-width: 635px) {
+  body[data-mode='menu']:not([data-closeup]) .location { display: none; }
+  body[data-mode='menu']:not([data-closeup]) .options { width: 100%; }
+  #ecology { padding: 0 10px; font-size: 12px; gap: 5px; letter-spacing: 0.02em; }
+  #birds { margin-right: auto; }
+  #fieldNotes footer { flex-direction: column; }
+}
