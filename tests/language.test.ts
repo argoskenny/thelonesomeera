@@ -81,3 +81,12 @@ test("gameplay counters and results translate at runtime with changing values", 
   assert.equal(kart("RACE COMPLETE"), "比賽結束");
   assert.equal(translator("hell-rider-taipei", "en")("完成 1 單"), "1 order completed");
 });
+
+test("each demo includes one author homepage link or the shared return control", () => {
+  for (const { href } of demoPages) {
+    const html = readFileSync("public" + href, "utf8");
+    const native = html.match(/<a\b[^>]*href="https:\/\/(?:www\.)?thelonesomeera\.com\/"[^>]*>/gi) ?? [];
+    const shared = html.match(/\bsrc\s*=\s*["']\/demo-home\.js(?:\?[^"']*)?["']/g) ?? [];
+    assert.equal(native.length + shared.length, 1, href);
+  }
+});

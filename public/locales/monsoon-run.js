@@ -1,5 +1,6 @@
 window.tleCopy = {
   "en": {
+    "回作者官網": "Author’s site",
     "R 車輛復位": "R Reset",
     "RT 加速": "RT Gas",
     "X 車輛復位": "X Reset",

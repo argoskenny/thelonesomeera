@@ -268,3 +268,8 @@ body:not(.orthogonal) .rectilinear {
     width: 40px;
   }
 }
+
+/* The wordmark already spells out the title in English. */
+html:lang(en) h1 b {
+  display: none;
+}

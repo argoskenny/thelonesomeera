@@ -1,5 +1,6 @@
 window.tleCopy = {
   "en": {
+    "回作者官網": "Author’s site",
     "光的迴聲": "Echoes of Light",
     "共振": "Resonance",
     "寂靜的重量": "The Weight of Silence",

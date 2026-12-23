@@ -22,6 +22,7 @@ async function run(){
  const ui=await interfaceLayer(),ctx=await world(),c=new Drive(),audio=createAudio()
  const g={car:c,phase:'menu',elapsed:0,penalty:0,cp:0,best:readBest(),record:false,mute:false,pad:false,hide:false,timer:0,fade:0,msg:0,message:''}
  g.touch=navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches
+ const author=document.querySelector('#author')
  const drive=document.querySelector('#drive')
  const held=new Map()
  const pressing=name=>[...held.values()].some(button=>button.dataset.hold===name)
@@ -101,6 +102,7 @@ async function run(){
  }
  ui.onAction(onAction)
  addEventListener('keydown',e=>{
+  if(e.target === author && e.code === 'Enter')return
   if(e.metaKey||e.ctrlKey||e.altKey)return
   const action={KeyR:'reset',KeyC:'cam',KeyH:'hide',KeyM:'sound',KeyF:'full',KeyP:'pause',Escape:g.phase==='finish'?'home':'pause',Enter:'ok',NumpadEnter:'ok',KeyN:'restart',Slash:'help'}[e.code]
   if(action||e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()
@@ -181,6 +183,8 @@ async function run(){
   audio.update(i)
   c.impact=c.land=0
   const visible=g.touch&&(g.phase==='count'||g.phase==='race')
+  const hideAuthor = g.phase !== 'menu'
+  if(author.hidden !== hideAuthor) author.hidden = hideAuthor
   if(drive.hidden===visible){
     drive.hidden=!visible
     if(!visible)clearTouch()

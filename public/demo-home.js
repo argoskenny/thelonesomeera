@@ -14,6 +14,15 @@
   const bottomRight = "bottom right";
 
   const layouts = {
+    "magpie-guard": dock("#menu", "color:white;background:#102b25bf;border:1px solid #ffffff70;border-radius:24px;font-weight:700"),
+    steamrunner: dock("#actions", "color:#f6daa7;background:#0d171ada;border:1px solid #d8b675ac;font-family:var(--serif);letter-spacing:1px", true),
+    inkverse: dock("main", "color:#312d27;background:#faf6ebb8;border-left:3px solid #ad412f;font-family:serif;letter-spacing:2px"),
+    afterimage: dock("#hud", "color:inherit;letter-spacing:1px;border-bottom:1px solid currentColor;padding-inline:0"),
+    "taipei-titans": dock("#home", "color:#fff;border-left:3px solid #ff462f;background:#101721ba;font-weight:800;letter-spacing:1px"),
+    resonance: dock("main", "color:white;background:#0008;border:1px solid #ffffff65;border-radius:20px;font-family:monospace"),
+    "neon-deity": dock("#frame", "color:#ffccd7;background:#190e1cbb;border-left:2px solid #ff275a;font:12px monospace;letter-spacing:2px"),
+    "weight-of-silence": dock(".frame", "color:#f3ecda;font:italic 14px Georgia,serif;border-bottom:1px solid #f3ecda88;text-shadow:0 1px 4px #000"),
+    "iron-pour": dock("#menu .branding", "color:#ffd29a;background:#110f0dd9;border-left:4px solid #f98530;font-weight:800;letter-spacing:1px"),
     selfiecat: dock("header nav", "color:#146656;background:#fff5d9;border:1px solid #d8c49d;border-radius:18px;font-weight:700"),
     "ai-chatroom": dock(".chat-header-row", "color:#ffb345;border-left:3px solid;background:#241f1b;letter-spacing:1px"),
     "ai-chatroom/v2": dock(".main-chat header", "color:inherit;font:600 13px monospace;text-decoration:underline"),
@@ -49,7 +58,7 @@
     taiwan_night_market: dock("#menu footer", "color:#ffcf93;border-left:2px solid #d65d38;letter-spacing:1px;font-weight:700"),
     untamed: dock(".site-header", "font:italic 15px Georgia,serif;color:#fffbe2;text-shadow:0 1px 5px #172215;text-decoration:underline;text-underline-offset:5px"),
 
-    "cybermessager/gpt-6-3-astra-max": dock(".system", "color:#eee6ff;padding-inline:2px;font:12px sans-serif"),
+    "cybermessager/gpt-6-3-astra-max": dock("#chat", "color:#eee6ff;background:#180e21;border-bottom:1px solid #63596e;font:12px monospace", true),
     "cybermessager/chatgpt": dock(".chat header", "color:#d7a4ff;background:#241d39;border-radius:6px;box-shadow:inset 0 0 0 1px #8756bd"),
     "cybermessager/claude": dock(".header", "color:#00ffff;border:1px solid #05adce;background:#171735;box-shadow:2px 2px #fd287e"),
     "cybermessager/gemini": dock(".header", "color:#00ffd1;font:13px monospace;border-left:2px solid"),
@@ -61,7 +70,7 @@
     "signuptest/grok": dock(".register-container", "color:#135eac;border-bottom:1px solid #bad7f8", true),
     "signuptest/qwen": dock(".info-content", "color:#374681;background:#edf1fc;border-radius:16px", true),
 
-    "blackhole/gpt-6-3-astra-max": dock("#guideLinks", "color:#ffd078"),
+    "blackhole/gpt-6-3-astra-max": dock("header", "color:#ffd078;background:#16100dcc;border:1px solid #92633b;border-radius:6px"),
     "blackhole/chatgpt": dock("#ui", "color:#ffb379;border-bottom:1px solid #ba7546"),
     "blackhole/claude": dock("#controls", "color:#8cdbff;border-left:2px solid #388bea"),
     "blackhole/deepseek": dock("#info", "color:#cacaff;background:#232450;border-radius:3px"),
@@ -73,7 +82,7 @@
     "earthmoonsystem/gemini": overlay(bottomRight, "color:#fff;background:#13253fda;border-radius:18px;box-shadow:0 0 12px #76a9ed66"),
     "earthmoonsystem/gemini3": overlay(bottomLeft, "color:#fff;background:#0b1825db;border-left:2px solid #72c4ff"),
     "earthmoonsystem/grok": overlay(topRight, "color:#e2edff;background:#1a2134;border:1px solid #91a4c9;font:13px monospace"),
-    "solarsystem/gpt-6-3-astra-max": dock("#about", "color:#ffda92;padding-inline:0"),
+    "solarsystem/gpt-6-3-astra-max": dock("header", "color:#ffda92;background:#0b1020cc;border:1px solid #867753;border-radius:18px"),
     "solarsystem/chatgpt": dock(".hud", "color:#ffdb99;border:1px solid #ad8b56;border-radius:5px"),
     "solarsystem/claude": dock("#info-panel", "color:#ffd963;font-weight:bold"),
     "solarsystem/deepseek": overlay(bottomRight, "color:#d5efff;background:#192949;border-radius:4px"),
@@ -93,6 +102,17 @@
   }
 
   const placement = {
+    "magpie-guard": ":host{position:absolute;left:6%;bottom:max(4%,env(safe-area-inset-bottom))}",
+    "taipei-titans": ":host{position:absolute;top:5%;left:5%}",
+    "iron-pour": ":host{position:absolute;top:calc(100% + 6px);left:0}",
+    inkverse: ":host{position:fixed;left:5%;bottom:6%;z-index:5}",
+    afterimage: ":host{top:48px;left:0}",
+    resonance: ":host{position:fixed;top:calc(var(--baseline) + env(safe-area-inset-top) + 23px);left:var(--edge);z-index:5}",
+    "neon-deity": ":host{position:absolute;left:var(--edge);top:calc(var(--base) + 58px)}",
+    "weight-of-silence": ":host{position:absolute;left:var(--edge);top:calc(var(--pad) + 46px)}",
+    "solarsystem/gpt-6-3-astra-max": ":host{position:absolute;left:0;top:calc(100% + 10px)}",
+    "blackhole/gpt-6-3-astra-max": ":host{position:absolute;left:0;top:calc(100% + 10px)}",
+    "cybermessager/gemini3": "@media(max-width:540px){:host{margin-left:auto}}",
     selfiecat: "@media(max-width:480px){:host{margin-left:-6px}a{padding-inline:4px}}",
     easylog: ":host{margin-inline:8px}a{border-radius:var(--pill);background:var(--glass);border:1px solid var(--edge)}",
     ashfall: ":host{justify-self:start;width:max-content}",
@@ -100,7 +120,7 @@
     "suprise-demo": scene
       ? "@media(max-width:600px){:host{position:absolute;top:calc(100% + 6px);left:0}}"
       : "@media(max-width:480px){:host{position:absolute;right:5%;top:96px}}",
-    "cybermessager/chatgpt": "@media(max-width:540px){:host{position:absolute;right:10px;top:64px;z-index:5}}",
+    "cybermessager/chatgpt": "@media(max-width:540px){:host{margin-left:auto}}",
     "hell-rider-taipei": "@media(max-width:370px){:host{position:absolute;right:0;top:46px}}",
     untamed: "a{background:#101b0f85;border-radius:3px}",
   };
@@ -120,9 +140,17 @@
       a:hover { filter:brightness(1.18); text-decoration:underline; text-underline-offset:4px; }
       a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
       @media(max-width:600px) { a { font-size:12px; padding-inline:6px; letter-spacing:0; } }
-      ${placement[project] || ""}
+      ${placement[route] || placement[project] || ""}
     </style>
-    <a href="https://thelonesomeera.com/">← ${document.documentElement.lang === "en" ? "Author’s site" : "回作者官網"}</a>`;
+    <a href="https://thelonesomeera.com/"></a>`;
+  const link = root.querySelector("a");
+  function updateLabel() {
+    link.textContent = document.documentElement.lang.startsWith("zh") ? "← 回作者官網" : "← Author’s site";
+  }
+  updateLabel();
+  if (document.querySelector("script[data-native]")) {
+    new MutationObserver(updateLabel).observe(document.documentElement, { attributeFilter: ["lang"] });
+  }
 
   for (const type of ["pointerdown", "touchstart", "mousedown", "keydown", "click"]) {
     host.addEventListener(type, event => event.stopPropagation());
@@ -132,6 +160,9 @@
     if (layout.selector) {
       const parent = document.querySelector(layout.selector);
       if (!parent) return false;
+      if (route === "cybermessager/chatgpt" || route === "cybermessager/gemini3") {
+        parent.style.flexWrap = "wrap";
+      }
       if (project === "selfiecat") {
         const language = parent.querySelector("select");
         if (language) language.style.maxWidth = "clamp(78px, 25vw, 160px)";

@@ -76,6 +76,12 @@ for (const page of demoPages) {
     };
     tags.push(`<script type="application/ld+json" id="demo-work">${JSON.stringify(work).replaceAll("<", "\\u003c")}</script>`);
   }
+  // Some titles have a native link or already load the shared control in their source.
+  const nativeHome = html.includes('href="https://thelonesomeera.com/"') ||
+    html.includes('href="https://www.thelonesomeera.com/"');
+  if (!html.includes("/demo-home.js") && !nativeHome) {
+    tags.push('<script defer src="/demo-home.js"></script>');
+  }
   const cleaned = head
     .replace(/\s*<link rel="alternate" hreflang="(?:zh-Hant|en)"[^>]*>/g, "")
     .replace(/\s*<script src="\/(?:locales\/[^"]+|language.js)"[^>]*><\/script>/g, "")

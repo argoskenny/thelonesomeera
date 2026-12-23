@@ -41,9 +41,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#ui{z-ind
 #drive [data-hold=hand]{position:absolute;bottom:calc(100% + 8px);height:44px;font-size:13px}
 #drive [data-hold=gas]{background:#ffbd17;color:#081012}
 #drive button.pressed{background:white;color:#081012;box-shadow:0 0 0 3px #ffbd17}
-</style>  <script type="module" crossorigin src="./assets/index-7Kytraef.js"></script>
+#author{position:fixed;z-index:2;top:max(16px,env(safe-area-inset-top));left:5%;color:#ffbd16;background:#0f1414d9;border-left:4px solid;padding:9px 12px;font:700 13px Geist,sans-serif;text-decoration:none}
+#author:hover,#author:focus-visible{text-decoration:underline}
+</style>  <script type="module" crossorigin src="./assets/index-C6PhiBs4.js"></script>
 </head>
 <body><canvas id="view"></canvas><canvas id="ui" aria-label="暴雨林道賽車遊戲"></canvas><div id="load"><big>MONSOON <span>RUN</span></big><i></i><div>正在載入林道</div></div>
+<a id="author" href="https://thelonesomeera.com/">← <span>回作者官網</span></a>
 <div id="drive" hidden>
   <div class="left"><button data-hold="left" aria-label="左轉">◀</button><button data-hold="right" aria-label="右轉">▶</button></div>
   <div class="right"><button data-hold="hand">手煞車</button><button data-hold="brake">煞車</button><button data-hold="gas">油門</button></div>
