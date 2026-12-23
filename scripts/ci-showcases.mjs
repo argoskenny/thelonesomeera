@@ -44,7 +44,7 @@ for (const project of projects) {
   console.log(`[ci:showcases] installing ${project}`);
   const result = spawnSync(
     "npm",
-    ["--prefix", projectDir, "ci", "--include=dev"],
+    ["--prefix", projectDir, "ci", "--include=dev", "--no-audit", "--no-fund"],
     {
       cwd: repoRoot,
       stdio: "inherit",

@@ -111,8 +111,10 @@ test("root package has no removed backend or styling dependencies", () => {
     assert.doesNotMatch(script, /prisma|db:(?:generate|push|seed|studio)/i);
   }
 
+  assert.equal(packageJson.scripts.prebuild, "npm run build:standalone");
+  assert.equal(packageJson.scripts.build, "npm run build:site");
   assert.match(
-    packageJson.scripts.build,
+    packageJson.scripts["build:site"],
     /prepare-standalone-assets\.mjs/,
     "the standard build should package public and Next static assets",
   );

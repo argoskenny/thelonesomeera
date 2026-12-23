@@ -20,8 +20,12 @@ build/
 tsconfig.tsbuildinfo
 # 設計原圖，網站使用 public/images/ 下的 WebP
 /generated_images/
-# 注意：public/showcase/ 內為正式站發佈資產，
-# 目前採「建置後提交到 Git」策略，因此不要加到 ignore。
+# Recreated from showcase/ by npm run build:standalone
+/public/showcase/
+/public/selfiecat.html
+/public/selfie-cat/
+/public/locales/
+/public/demo-home.js
 
 # 舊版部署資料安全網：runtime 已不使用 DB／uploads。
 # 保留 ignore，避免既有正式機第一次 git clean 時在備份前誤刪資料。
@@ -57,6 +61,4 @@ public/uploads/*
 # 暫存檔案
 *.tmp
 *.temp 
-
-# Built from the canonical demo HTML during prebuild
-/public/showcase/**/*.en.html
+/.showcase-built

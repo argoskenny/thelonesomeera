@@ -16,7 +16,37 @@ function handleMissing(message) {
   process.exit(1);
 }
 
+// Explicit entry lists keep development files out of the public tree.
+const staticEntries = {
+  "ai-chatroom": ["index.html", "v2.html", "v3.html"],
+  "ailecture": ["prompt.html"],
+  "blackhole": ["chatgpt.html", "claude.html", "deepseek.html", "gemini.html", "gemini3.html", "gpt-6-3-astra-max.html", "grok.html", "kimi.html"],
+  "callofduty": ["codex53.html", "gemini3.html", "gpt-6-3-astra-max.html", "opus46.html"],
+  "cybermessager": ["chatgpt.html", "claude.html", "gemini.html", "gemini3.html", "gpt-6-3-astra-max.html", "grok.html"],
+  "earthmoonsystem": ["chatgpt.html", "claude.html", "gemini.html", "gemini3.html", "grok.html"],
+  "hellrider": ["assets", "game.js", "index.html", "pagebg1.png", "pagebg2.png", "sound", "style.css"],
+  "mini-minecraft": ["assets", "index.html"],
+  "shoot_the_duck": ["assets", "index.html"],
+  "signuptest": ["chatgpt.html", "claude.html", "deepseek.html", "gemini.html", "grok.html", "qwen.html"],
+  "solarsystem": ["chatgpt.html", "claude.html", "deepseek.html", "gemini.html", "gemini3.html", "gpt-6-3-astra-max.html", "grok.html", "kimi.html", "qwen.html"],
+};
+
 const syncTargets = [
+  {
+    name: "_shared",
+    sourceDir: "showcase/_shared/locales",
+    targetDir: "public/locales",
+    entries: fs.readdirSync(path.join(rootDir, "showcase/_shared/locales")).filter(file => file.endsWith(".js")),
+  },
+  ...Object.entries(staticEntries).map(([name, entries]) => ({
+    name, entries, sourceDir: "showcase/" + name, targetDir: "public/showcase/" + name,
+  })),
+  {
+    name: "selfie-cat",
+    sourceDir: "showcase/selfie-cat/assets",
+    targetDir: "public/selfie-cat",
+    entries: ["album.jpg", "camera.jpg", "icon.png", "languages.js", "paw-selfie.webp", "style.css", "toys.jpg"],
+  },
   {
     name: "inkverse",
     sourceDir: "showcase/inkverse",
@@ -155,14 +185,18 @@ function ensureEntriesExist(sourceDir, entries) {
   return null;
 }
 
-const names = process.argv.slice(2).filter((arg) => arg !== "--allow-skip");
+const includeBuilt = process.argv.includes("--include-built");
+const names = process.argv.slice(2).filter((arg) => !["--allow-skip", "--include-built"].includes(arg));
 for (const name of names) {
   if (!syncTargets.some((target) => target.name === name)) {
     console.error(`[sync-static] unknown project: ${name}`);
     process.exit(1);
   }
 }
-const targets = names.length ? syncTargets.filter((target) => names.includes(target.name)) : syncTargets;
+const targets = syncTargets.filter(target => {
+  if (names.length) return names.includes(target.name);
+  return includeBuilt || (!target.sourceDir.endsWith("/dist") && target.name !== "cod2");
+});
 
 for (const target of targets) {
   const sourceDir = path.join(rootDir, target.sourceDir);
@@ -179,6 +213,13 @@ for (const target of targets) {
   if (missingEntry) {
     handleMissing(`[sync-static] missing entry for ${target.name}: ${missingEntry}`);
     continue;
+  }
+
+  if (target.name === "_shared") {
+    fs.copyFileSync(path.join(sourceDir, "../demo-home.js"), path.join(rootDir, "public/demo-home.js"));
+  }
+  if (target.name === "selfie-cat") {
+    fs.copyFileSync(path.join(sourceDir, "../index.html"), path.join(rootDir, "public/selfiecat.html"));
   }
 
   const stagingDir = `${targetDir}.tmp`;

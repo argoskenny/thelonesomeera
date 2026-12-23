@@ -12,7 +12,7 @@ permissions:
 jobs:
   release-gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
 
     steps:
       - name: Check out repository
@@ -21,30 +21,11 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: |
             package-lock.json
-            showcase/neon-deity/package-lock.json
-            showcase/weight-of-silence/package-lock.json
-            showcase/qingtian-lane/package-lock.json
-            showcase/monsoon-run/package-lock.json
-            showcase/taipei-titans/package-lock.json
-            showcase/iron-pour/package-lock.json
-            showcase/mistwood/package-lock.json
-            showcase/ashfall/package-lock.json
-            showcase/hell-rider-3/package-lock.json
-            showcase/hell-rider-2/package-lock.json
-            showcase/hell-rider-taipei/package-lock.json
-            showcase/rongan-after-rain/package-lock.json
-            showcase/course-of-empire/package-lock.json
-            showcase/androidtest/package-lock.json
-            showcase/cod2/package-lock.json
-            showcase/room/package-lock.json
-            showcase/pulsesync/package-lock.json
-            showcase/colorful_kart/package-lock.json
-            showcase/mini_fantasy/package-lock.json
-            showcase/taiwan_night_market/package-lock.json
+            showcase/*/package-lock.json
 
       - name: Install main dependencies
         run: npm ci
@@ -55,5 +36,5 @@ jobs:
       - name: Run release verification
         run: npm run verify:release
 
-      - name: Confirm generated showcase output is current
+      - name: Check demo coverage and reject tracked output
         run: npm run check:generated

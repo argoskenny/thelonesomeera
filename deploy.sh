@@ -16,6 +16,7 @@ FORCE_NGINX_CONFIG=false
 SKIP_SYNC=false
 HEALTHCHECK_URL="http://127.0.0.1:3000/"
 HEALTHCHECK_ATTEMPTS=10
+KEEP_STAGE=false
 
 for arg in "$@"; do
     case "$arg" in
@@ -37,32 +38,41 @@ sync_repo() {
     echo "[1/6] 同步 Git 工作目錄..."
     cd "$APP_DIR"
 
-    if [ "$SKIP_SYNC" = true ]; then
-        echo "  跳過 Git 同步（--skip-sync）"
-        return
+    test "$(git branch --show-current)" = "$GIT_BRANCH"
+    test -z "$(git status --porcelain)" || { echo "工作目錄有未提交變更，停止部署" >&2; return 1; }
+    OLD_REV=$(git rev-parse HEAD)
+    TARGET="$OLD_REV"
+    if [ "$SKIP_SYNC" = false ]; then
+        git fetch "$GIT_REMOTE" "$GIT_BRANCH"
+        TARGET=$(git rev-parse "$GIT_REMOTE/$GIT_BRANCH")
+        git merge-base --is-ancestor "$OLD_REV" "$TARGET"
     fi
+    if [ -n "${EXPECTED_REV:-}" ] && [ "$TARGET" != "$EXPECTED_REV" ]; then
+        echo "遠端版本已變更，停止部署" >&2
+        return 1
+    fi
+    # Keep the live Nginx tree and PM2 process intact throughout installation and verification.
+    STAGE=$(mktemp -d "$APP_DIR/../.tle-build.XXXXXXXX")
+    echo "  $TARGET → $STAGE"
+    trap 'if [ "$KEEP_STAGE" = false ]; then rm -rf -- "$STAGE"; else echo "保留復原檔案 $STAGE"; fi' EXIT
+    git archive "$TARGET" | tar -x -C "$STAGE"
+}
 
-    git rebase --abort 2>/dev/null || true
-    git merge --abort 2>/dev/null || true
-    git cherry-pick --abort 2>/dev/null || true
-    git am --abort 2>/dev/null || true
-
-    echo "  取得最新程式碼：$GIT_REMOTE/$GIT_BRANCH"
-    git fetch "$GIT_REMOTE"
-    git reset --hard "$GIT_REMOTE/$GIT_BRANCH"
-    git clean -fd
-
-    if [ -d "$APP_DIR/showcase/cod2" ]; then
-        if [ -d "$APP_DIR/showcase/cod2/.git" ] || [ -f "$APP_DIR/showcase/cod2/.git" ]; then
-            echo "  清理 cod2 工作目錄..."
-            git -C "$APP_DIR/showcase/cod2" rebase --abort 2>/dev/null || true
-            git -C "$APP_DIR/showcase/cod2" merge --abort 2>/dev/null || true
-            git -C "$APP_DIR/showcase/cod2" cherry-pick --abort 2>/dev/null || true
-            git -C "$APP_DIR/showcase/cod2" am --abort 2>/dev/null || true
-            git -C "$APP_DIR/showcase/cod2" restore --source=HEAD --staged --worktree .
-            git -C "$APP_DIR/showcase/cod2" clean -fd
+publish_app() {
+    cd "$APP_DIR"
+    test "$(git rev-parse HEAD)" = "$OLD_REV"
+    test -z "$(git status --porcelain)"
+    # An initial migration also removes formerly tracked bundles. Save the old
+    # standalone server (including its complete public tree) until health checks pass.
+    KEEP_STAGE=true
+    git merge --ff-only "$TARGET"
+    mkdir -p "$STAGE/previous"
+    for output in public/showcase public/selfie-cat public/selfiecat.html public/demo-home.js public/locales .next; do
+        if [ -e "$output" ]; then
+            mv "$output" "$STAGE/previous/${output##*/}"
         fi
-    fi
+        mv "$STAGE/$output" "$output"
+    done
 }
 
 # ---- 2. 安裝系統依賴（首次部署才需要）----
@@ -94,10 +104,10 @@ install_dependencies() {
 # ---- 3. 安裝 npm 依賴 ----
 install_npm() {
     echo "[3/6] 安裝 npm 依賴..."
-    cd "$APP_DIR"
+    cd "$STAGE"
     # 建置階段需要 TypeScript 與各 showcase 的 Vite/Vitest 等 devDependencies。
     # 即使伺服器環境已設定 NODE_ENV=production，也不能省略它們。
-    npm ci --include=dev
+    npm ci --include=dev --no-audit --no-fund
     npm run ci:showcases
 }
 
@@ -124,7 +134,7 @@ wait_for_http() {
 # ---- 4. 建置 ----
 build_app() {
     echo "[4/6] 建置應用..."
-    cd "$APP_DIR"
+    cd "$STAGE"
 
     # 同一套 release gate 會驗證主站與 showcases、重建發布輸出，
     # 再以 production standalone server 執行 HTTP smoke test。
@@ -135,12 +145,9 @@ build_app() {
 setup_nginx() {
     echo "[5/6] 設定 Nginx..."
 
-    # 讓 Nginx (www-data) 能讀取專案目錄
-    sudo chown -R www-data:www-data "$APP_DIR/public"
-    sudo chown -R www-data:www-data "$APP_DIR/.next/static"
+    # Source and dependencies remain private. Only published assets need read access.
     sudo chmod 755 "$APP_DIR"
-    sudo chmod -R 755 "$APP_DIR/public"
-    sudo chmod -R 755 "$APP_DIR/.next"
+    sudo chmod -R a+rX "$APP_DIR/public/showcase" "$APP_DIR/public/selfie-cat" "$APP_DIR/public/locales" "$APP_DIR/.next/static"
 
     if [ -f "$APP_DIR/nginx.conf" ]; then
         SHOULD_COPY=false
@@ -209,18 +216,18 @@ start_app() {
     echo "[6/6] 啟動應用..."
     cd "$APP_DIR"
 
-    # 停止舊的程序
-    pm2 delete thelonesomeera 2>/dev/null || true
-
-    # 啟動
-    pm2 start ecosystem.config.js
+    if pm2 describe "$SITE_NAME" >/dev/null 2>&1; then
+        pm2 restart "$SITE_NAME" --update-env
+    else
+        pm2 start ecosystem.config.js
+    fi
 
     # 確認應用實際可回應，才繼續完成部署。
     wait_for_http "$HEALTHCHECK_URL" "Next.js"
 
     # 儲存 PM2 設定（開機自啟）
     pm2 save
-    pm2 startup 2>/dev/null || true
+    KEEP_STAGE=false
 
     echo ""
     echo "=========================================="
@@ -237,9 +244,12 @@ start_app() {
 }
 
 # ---- 執行 ----
+exec 9>"$APP_DIR/.git/tle-deploy.lock"
+flock -n 9 || { echo "已有部署正在執行" >&2; exit 1; }
 sync_repo
 install_dependencies
 install_npm
 build_app
+publish_app
 setup_nginx
 start_app

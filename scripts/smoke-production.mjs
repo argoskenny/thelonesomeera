@@ -146,7 +146,13 @@ async function waitUntilReady() {
   throw new Error(`Production server did not become ready.\n${serverFailureDetails()}`);
 }
 
+const { demoPages } = await import("../src/data/demo-pages.ts");
 const checks = [
+  ...demoPages.flatMap(({ href }) => {
+    const pages = [[href, "/language.js"]];
+    if (href !== "/selfiecat.html") pages.push([href.replace(/\.html$/, ".en.html"), 'lang="en"']);
+    return pages;
+  }),
   ["/demo", "/showcase/echoes-of-light/index.html"],
   ["/showcase/echoes-of-light/index.html", "Echoes of Light｜光的迴聲"],
   ["/showcase/resonance/index.html", "RESONANCE｜共振"],

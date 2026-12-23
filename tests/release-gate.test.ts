@@ -14,11 +14,13 @@ test("release verification covers root checks, showcases, builds, and smoke", ()
   const packageJson = JSON.parse(read("package.json"));
   const releaseScript = packageJson.scripts["verify:release"];
 
+  assert.ok(releaseScript.indexOf("build:standalone") < releaseScript.indexOf("verify:root"));
+  assert.match(packageJson.scripts["postbuild:standalone"], /demo-seo\.ts.*check:generated/);
   for (const command of [
     "verify:root",
     "verify:showcases",
     "build:standalone",
-    "npm run build",
+    "npm run build:site",
     "npm run smoke",
   ]) {
     assert.match(releaseScript, new RegExp(command.replace(":", "\\:")));

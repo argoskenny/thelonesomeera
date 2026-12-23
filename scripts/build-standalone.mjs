@@ -141,6 +141,12 @@ const tasks = [
   },
 ];
 
+// Never mix a release with old bundles or removed demo directories.
+if (!allowSkip) {
+  fs.rmSync(path.join(rootDir, ".showcase-built"), { force: true });
+  fs.rmSync(path.join(rootDir, "public/showcase"), { recursive: true, force: true });
+}
+
 for (const task of tasks) {
   const checkPath = path.join(rootDir, task.checkPath);
 
@@ -165,6 +171,9 @@ const syncArgs = ["run", "sync:static"];
 if (allowSkip) {
   syncArgs.push("--", "--allow-skip");
 }
+
+if (!allowSkip) syncArgs.push("--");
+syncArgs.push("--include-built");
 
 const syncResult = spawnSync("npm", syncArgs, {
   cwd: rootDir,

@@ -46,8 +46,8 @@ No migration, seed, database connection, or deployment-time import is involved.
 
 ### Standalone demos
 
-- `showcase/<project>/`: editable source for demos that have a build or sync workflow
-- `public/showcase/<project>/`: deployable output and static-only historical experiments
+- `showcase/<project>/`: canonical sources for all demos, including static HTML
+- `public/showcase/<project>/`: generated, ignored deployment output
 - `scripts/build-standalone.mjs`: umbrella build for source-backed standalone apps
 - `scripts/sync-static-apps.mjs`: controlled source-to-public synchronization
 
@@ -66,7 +66,7 @@ Source-backed apps currently follow these paths:
 | Sigil Keep | `showcase/bpd/` | `public/showcase/bpd/` | Static sync |
 | Mini Fantasy | `showcase/mini_fantasy/` | `public/showcase/mini_fantasy/` | Vite build, then sync |
 
-Other directories under `public/showcase/` may be intentionally static-only demos. They are content, not duplicate source projects, and can be edited in place when no corresponding `showcase/<project>/` exists.
+Register static experiments under `showcase/` with explicit publish entries in `scripts/sync-static-apps.mjs`. The Selfie Cat page and assets are generated from `showcase/selfie-cat/`.
 
 `public/selfiecat.html` is the one intentional legacy product-page exception. It remains at `/selfiecat.html` because it has an established public URL and is linked from the Demo catalog; it is content, not a second main-site route or redirect fallback.
 
@@ -76,7 +76,7 @@ Other directories under `public/showcase/` may be intentionally static-only demo
 2. Edit Blog content only in `public/blog/<slug>.html`; keep list metadata small and static.
 3. For a source-backed demo, edit `showcase/<project>/` and regenerate its `public/showcase/<project>/` output.
 4. Do not hand-edit generated JavaScript, CSS, or asset bundles in a source-backed public output.
-5. For a static-only demo, `public/showcase/<project>/` is its source of truth.
+5. Never commit generated demo files. Static HTML also lives under `showcase/<project>/`.
 6. New independent demos should default to `showcase/<project>/` source and publish to the matching `public/showcase/<project>/` path.
 7. New Demo URLs use `/showcase/<project>/...`; do not recreate old root aliases such as `/cod2/` or `/pulsesync/`. Preserve the documented `/selfiecat.html` product-page exception.
 
@@ -98,7 +98,7 @@ npm run build:standalone
 
 This command fails when a registered source project or publish entry is missing, so a release cannot silently retain stale output. `npm run build:standalone -- --allow-skip` is reserved for intentional partial local checkouts and must not be used for deployment.
 
-For the complete production gate, run `npm run verify:release`. It covers root lint, type checks and tests; showcase lint, type checks and tests; all standalone builds; the Next.js production build; and HTTP smoke checks against the standalone server. CI then runs `npm run check:generated` to reject source/output drift.
+For the complete production gate, run `npm run verify:release`. It covers root lint, type checks and tests; showcase lint, type checks and tests; all standalone builds; the Next.js production build; and HTTP smoke checks against the standalone server. CI then runs `npm run check:generated` to check generated pages and reject tracked output. The standalone bundle uses hard links to generated demo files on the same filesystem and copies them where links are unavailable.
 
 After changing an interactive page, verify the affected route in a browser. A complete release check should cover `/`, `/demo`, `/blog`, `/about`, at least one direct `/blog/<slug>.html` article, and the changed `/showcase/**` route.
 

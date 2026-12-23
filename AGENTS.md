@@ -18,17 +18,18 @@ Keep global navigation and primary calls to action within this structure. Demo r
 - `src/data/demos.ts`: the static Demo catalog.
 - `src/data/blog-posts.ts`: the static Blog metadata catalog.
 - `public/blog/`: standalone Blog HTML and the shared `article.css` reading stylesheet.
-- `showcase/<project>/`: editable sources for independently built demos.
-- `public/showcase/<project>/`: deployed demo output and static-only demos.
+- `showcase/<project>/`: only source of truth for every demo, including static experiments and Selfie Cat.
+- `public/showcase/<project>/`: ignored, disposable build output. Never edit, force-add or commit this tree.
 - `scripts/`: standalone build and source-to-public sync workflows.
 
 The site does not use a Blog database, CMS, admin console, article API, or upload service. Do not introduce one for article authoring.
 
 ## Build and Development Commands
 
-- `npm run dev` runs the main Next.js site.
+- On a clean checkout run `npm ci --include=dev` and `npm run ci:showcases` first.
+- `npm run dev` and `npm test` generate missing initial demo output. After source changes run `npm run build:standalone` to refresh it.
 - `npm run lint` checks the main source tree.
-- `npm run build` creates the production Next.js build.
+- `npm run build` rebuilds all demos before packaging Next.js. Use `npm run verify:release` for release validation and HTTP checks of every catalogued language variant.
 - `npm run build:standalone` refreshes all source-backed demo outputs.
 - `npm run sync:static` syncs static demo sources into `public/showcase/`.
 - `npm run build:androidtest` refreshes the Android WebView demo.
@@ -54,8 +55,10 @@ Add the post metadata to `src/data/blog-posts.ts` and update `public/rss.xml` wh
 - Set `model` in `src/data/demos.ts` for every new Demo card using the verified model name and version. DemoCard displays it after the other tags. Confirm missing attribution with the author and never infer it from another project.
 - Provide a distinct 1200×630 JPEG in `public/images/demo-og/` for each new demo page and check its canonical, OG and Twitter metadata after the build.
 
-- When `showcase/<project>/` exists, it is the source of truth. Never hand-edit its generated bundle under `public/showcase/<project>/`.
-- When a demo exists only under `public/showcase/<project>/`, that static directory is its source of truth.
+- Maintain every standalone demo under `showcase/<project>/`. Register the allowed static files in `scripts/sync-static-apps.mjs` or add the build, lockfile and dependency installation to `scripts/build-standalone.mjs` and `scripts/ci-showcases.mjs`. Publish only runtime files.
+- Maintain Selfie Cat in `showcase/selfie-cat/index.html` and `assets/`. Both `public/selfiecat.html` and `public/selfie-cat/` are generated and ignored. Preserve the public URLs.
+- A full build clears the output, syncs assets, publishes SEO and bilingual HTML and removes intermediate bundles. Never store original files under generated directories. Keep a themed, accessible author homepage link on each demo title screen.
+- Run `npm run check:generated` before committing. It rejects tracked output. Keep demo controls and dictionaries in `showcase/_shared/demo-home.js` and `showcase/_shared/locales/`. The site-wide `public/language.js` also serves Blog posts.
 - New standalone demos should use matching source and public paths: `showcase/<project>/` to `public/showcase/<project>/`.
 - New public demo links use `/showcase/<project>/...`; do not add root-level aliases for individual demos. `public/selfiecat.html` is the documented product-page exception, not a route alias.
 - Preserve each demo's required Vite `base` or HTML `<base>` so nested assets resolve from its `/showcase/<project>/` URL.
@@ -64,7 +67,7 @@ Add the post metadata to `src/data/blog-posts.ts` and update `public/rss.xml` wh
 
 - Every new Demo, collection, child experience and standalone tool must support Traditional Chinese and English. Localize instructions, settings, dialogs, validation, live HUD, canvas text, subtitles, accessibility labels and result screens. Preserve proper names, code examples and in-world Taiwanese signs.
 - Use the site's shared `tle-lang` preference. An explicit `?lang=zh` or `?lang=en` takes priority, then the saved choice, then the first browser language. Chinese locales use Traditional Chinese. Other locales default to English. Always provide a keyboard- and touch-accessible manual switch.
-- Supply English catalogue copy in `src/data/english.json`, a project dictionary in `public/locales/` or a native bilingual implementation, and English social metadata via `scripts/demo-language.ts`. Run the focused build and `npm run build` to publish the alternate HTML files alongside the originals. Keep both language versions in sync.
+- Supply English catalogue copy in `src/data/english.json`, a project dictionary in `showcase/_shared/locales/` or a native bilingual implementation, and English social metadata via `scripts/demo-language.ts`. Run the focused build and `npm run build` to publish the alternate HTML files alongside the originals. Keep both language versions in sync.
 - Blog posts need a complete matching `<slug>.en.html` article with localized metadata, reciprocal hreflang links and the shared language control.
 - Verify the public URL with Chinese and non-Chinese browser settings, both switch directions, persistence across navigation, and mobile and desktop layouts. Check dynamic screens as well as the initial view.
 
@@ -90,11 +93,11 @@ Use a short, present-tense commit subject. Pull requests should include:
 - a clear description of the affected page or demo;
 - screenshots or recordings for visible UI changes;
 - the build, lint, and browser checks performed;
-- a note when generated `public/showcase/` output changed.
+- the affected public URLs and any changes to the build or sync rules. Exclude generated output.
 
 ## Security and Deployment
 
 - Never commit secrets; none are required for static Blog authoring.
-- Production continues to use the checked-in Next.js standalone, PM2, and Nginx deployment model.
+- Production uses `bash deploy.sh` on a clean main checkout. Build and verify the target archive before updating the serving tree and restarting PM2. Do not deploy with a bare Git pull. Preserve the existing Nginx and TLS settings.
 - Keep canonical main routes on the primary host. Serve new demos beneath `/showcase/**`; preserve `/selfiecat.html` only as the documented existing product-page exception.
 - For Herd and Android WebView development, follow `showcase/androidtest/HERD_SETUP.md`.

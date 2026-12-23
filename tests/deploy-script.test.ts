@@ -40,6 +40,13 @@ test("deploy script runs the complete release verification gate", () => {
   assert.doesNotMatch(deployScript, /npm run build:standalone\n/);
 });
 
+test("deployment validates a clean archive before replacing live demo files", () => {
+  assert.match(deployScript, /git archive "\$TARGET"/);
+  assert.match(deployScript, /git merge --ff-only/);
+  assert.doesNotMatch(deployScript, /git reset --hard|git clean -fd/);
+  assert.match(deployScript, /build_app\npublish_app\nsetup_nginx\nstart_app/);
+});
+
 test("deploy script preserves existing SSL configuration", () => {
   assert.match(deployScript, /偵測到現有 SSL\/Certbot 設定，跳過寫入/);
 });

@@ -20,15 +20,17 @@ public/
   blog/                # Blog HTML、共用文章樣式
   showcase/<project>/  # 對外發佈的獨立 Demo 成品
   selfiecat.html       # Selfie Cat 既有產品展示頁
-showcase/<project>/    # 有原始碼與建置流程的獨立 Demo
+showcase/<project>/    # 所有獨立 Demo 的唯一維護位置
 scripts/               # Standalone build 與同步腳本
 ```
 
-`showcase/<project>/` 是可建置 Demo 的 source of truth；對應的 `public/showcase/<project>/` 是部署輸出。部分早期單檔實驗只有 `public/showcase/` 版本，仍可作為靜態 Demo 維護。
+所有 DEMO（含純靜態實驗）均維護於 `showcase/<project>/`。Selfie Cat 來源是 `showcase/selfie-cat/`，發布後保留原網址。共用的回官網控制項和翻譯字典維護於 `showcase/_shared/`。Git 忽略產出的 `public/showcase/`、`public/selfiecat.html`、`public/selfie-cat/`、`public/demo-home.js` 和 `public/locales/`。
 
 ## Development
 
 ```bash
+npm ci --include=dev
+npm run ci:showcases
 npm run dev
 npm run lint
 npm run build
@@ -38,7 +40,7 @@ npm run verify:release
 
 `npm run build` 會一併封裝 standalone 所需的 `public/` 與 Next.js static assets；完成後可直接用 `npm start` 驗證 production 產物。
 
-`npm run verify` 會檢查主站與所有具測試／型別檢查的 showcase；`npm run verify:release` 還會重建全部發布輸出，啟動 production standalone server 並檢查主路由、文章與 demo。CI 另以 `npm run check:generated` 確認提交的 `public/showcase/` 沒有落後來源。
+`npm run verify` 會檢查主站與所有具測試／型別檢查的 showcase；`npm run verify:release` 還會重建全部發布輸出，啟動 production standalone server 並檢查主路由、文章與 demo。CI 另以 `npm run check:generated` 確認產物完整且沒有被 Git 追蹤。
 
 常用的獨立 Demo 指令：
 
@@ -47,11 +49,12 @@ npm run build:androidtest
 npm run build:colorful_kart
 npm run build:mini_fantasy
 npm run build:untamed
+npm run sync:static -- colorful_kart mini_fantasy untamed
 npm run sync:static
 npm run build:standalone
 ```
 
-修改有 source project 的 Demo 時，只修改 `showcase/<project>/`，再執行對應 build 或 `npm run build:standalone` 刷新 `public/showcase/<project>/`。不要直接手改產出的 bundle。
+所有 Demo 都只修改 `showcase/<project>/`，再執行對應 build 或 `npm run build:standalone` 刷新 `public/showcase/<project>/`。不要直接手改產出的 bundle。
 
 `build:standalone` 與 `sync:static` 預設採 fail-closed：缺少任何已登錄的來源或發布入口就會失敗，避免沿用舊 bundle。只有刻意使用不完整的本機 checkout 時，才可加上 `-- --allow-skip` 明確略過缺項；正式發佈不可使用此選項。
 
@@ -74,7 +77,7 @@ cd /var/www/thelonesomeera
 bash deploy.sh
 ```
 
-`deploy.sh` 會同步指定分支、安裝相依、刷新 standalone Demo、建置 Next.js 並重啟 PM2。若只需要重新建置目前 checkout，可使用：
+`deploy.sh` 在獨立目錄安裝相依、重建 DEMO 與 Next.js、驗證通過後才更新正式站並重啟 PM2。請保持 main 工作區乾淨。成功後會清除暫存目錄。若只需要重新建置目前 checkout，可使用：
 
 ```bash
 bash deploy.sh --skip-sync
