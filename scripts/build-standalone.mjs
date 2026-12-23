@@ -24,6 +24,11 @@ const tasks = [
     command: ["npm", "run", "build:qingtian-lane"],
   },
   {
+    name: "magpie-guard",
+    checkPath: "showcase/magpie-guard/package.json",
+    command: ["npm", "run", "build:magpie-guard"],
+  },
+  {
     name: "steamrunner",
     checkPath: "showcase/steamrunner/package.json",
     command: ["npm", "run", "build:steamrunner"],

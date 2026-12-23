@@ -61,6 +61,7 @@ test("sitemap lists canonical pages, the Hell Rider series and standalone articl
     "/about",
     "/demo/ai-hub",
     "/showcase/qingtian-lane/index.html",
+    "/showcase/magpie-guard/index.html",
     "/showcase/monsoon-run/index.html",
     "/showcase/taipei-titans/index.html",
     "/showcase/echoes-of-light/index.html",
@@ -137,7 +138,7 @@ test("each demo and collection has distinct preview image content", () => {
 
 test("interactive artwork metadata matches each work and its own image", () => {
   const descriptions = new Set<string>();
-  const slugs = ["resonance", "neon-deity", "weight-of-silence", "inkverse"];
+  const slugs = ["resonance", "neon-deity", "weight-of-silence", "inkverse", "magpie-guard"];
   for (const slug of slugs) {
     const href = "/showcase/" + slug + "/index.html";
     const page = demoPages.find(item => item.href === href);

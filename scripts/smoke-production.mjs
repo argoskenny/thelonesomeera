@@ -155,6 +155,8 @@ const checks = [
   ["/showcase/echoes-of-light/index.html", "/showcase/neon-deity/index.html"],
   ["/showcase/weight-of-silence/index.html", "寂靜的重量"],
   ["/showcase/echoes-of-light/index.html", "/showcase/weight-of-silence/index.html"],
+  ["/showcase/magpie-guard/index.html", "藍鵲巴頭！"],
+  ["/demo", "/showcase/magpie-guard/index.html"],
   ["/showcase/steamrunner/index.html", "STEAMRUNNER"],
   ["/demo", "GPT 6.3 Astra Max 製作"],
   ["/showcase/monsoon-run/index.html", "MONSOON RUN"],

@@ -34,6 +34,7 @@
     "build:mini_fantasy": "npm --prefix showcase/mini_fantasy run build",
     "sync:static": "node scripts/sync-static-apps.mjs",
     "build:qingtian-lane": "npm --prefix showcase/qingtian-lane run build",
+    "build:magpie-guard": "npm --prefix showcase/magpie-guard run build -- --outDir ../../public/showcase/magpie-guard --emptyOutDir && node --import tsx scripts/demo-seo.ts",
     "build:steamrunner": "npm --prefix showcase/steamrunner run build -- --publish",
     "build:monsoon-run": "npm --prefix showcase/monsoon-run run build -- --outDir ../../public/showcase/monsoon-run --emptyOutDir",
     "build:neon-deity": "npm --prefix showcase/neon-deity run build",

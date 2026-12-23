@@ -1,0 +1,27 @@
+{
+  "name": "magpie-guard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4207",
+    "build": "tsc --noEmit && vite build --base=./",
+    "test": "node --experimental-strip-types --test test/*.test.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4208",
+    "offline": "npm run build && node tools/offline.mjs",
+    "test:hero": "node tools/bird/pose-check.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.185.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "playwright": "1.66.1",
+    "sharp": "0.35.6"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

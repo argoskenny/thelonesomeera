@@ -53,7 +53,14 @@ for (const page of demoPages) {
   if (page.seo) {
     const work = {
       "@context": "https://schema.org",
-      "@type": page.works ? "CollectionPage" : "CreativeWork",
+      "@type": page.works ? "CollectionPage" : slug === "magpie-guard" ? "VideoGame" : "CreativeWork",
+      ...(slug === "magpie-guard" && {
+        gamePlatform: "Web browser",
+        applicationCategory: "GameApplication",
+        isAccessibleForFree: true,
+        playMode: "https://schema.org/SinglePlayer",
+        creditText: "GPT 6.3 Astra Max 製作",
+      }),
       hasPart: page.works?.map(item => ({
         "@type": "CreativeWork", name: item.title, url: SITE_ORIGIN + item.href,
       })),
