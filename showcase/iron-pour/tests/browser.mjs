@@ -31,6 +31,7 @@ try {
     }).observe(document.querySelector('#hud'), { attributeFilter: ['hidden'] })
   })
   await click('[data-level="1"]')
+  await click('[data-do="begin"]')
   await page.waitForSelector('#hud', { timeout: 15000 })
   const cdp = await page.context().newCDPSession(page)
   const now = () => page.evaluate(() => (performance.now() - window.startTime) / 1000)

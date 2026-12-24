@@ -16,6 +16,7 @@ try {
   await page.evaluate(() => document.fonts.ready)
   await snap('menu')
   await page.locator('#start').click()
+  await page.click('[data-do="begin"]')
   await page.locator('#hud').waitFor({ timeout: 12000 })
   await page.waitForTimeout(300)
   await snap('play')

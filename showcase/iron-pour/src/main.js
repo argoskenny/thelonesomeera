@@ -10,6 +10,7 @@ import {
   displayKg,
   clamp,
 } from './game.js'
+import { RankedGame, operatorName } from './ranking.js'
 import { FoundryAudio } from './audio.js'
 import { icon } from './icons.js'
 import { decorateMenu } from './menu.js'
@@ -31,11 +32,11 @@ const two = (n) => String(n).padStart(2, '0')
 const clock = (s) => two(Math.floor(Math.ceil(s) / 60)) + ':' + two(Math.ceil(s) % 60)
 const touchQuery = window.matchMedia('(pointer: coarse)')
 const configKey = 'iron-pour.1'
-let prefs = { level: 1, muted: false }
+let prefs = { level: 1, muted: false, name: '' }
 try {
   const saved = JSON.parse(localStorage.getItem(configKey))
   if (saved && Number.isSafeInteger(saved.level)) {
-    prefs = { level: clamp(saved.level, 1, LEVEL_COUNT), muted: !!saved.muted }
+    prefs = { level: clamp(saved.level, 1, LEVEL_COUNT), muted: !!saved.muted, name: operatorName(saved.name) }
   }
 } catch {
   /* Private browsing can disable storage. */
@@ -132,6 +133,7 @@ function closeDialog() {
 }
 function hideDialog() {
   if (modal === 'result') return
+  if (modal === 'board' && game?.state === 'finished') return showResult()
   if (modal === 'pause') resume()
   else closeDialog()
 }
@@ -188,6 +190,105 @@ function levels() {
   )
 }
 
+function register(index) {
+  dialog(
+    'operator',
+    'LEVEL ' + two(index),
+    '作業人員名稱',
+    `<input id="operator" aria-labelledby="modalTitle" aria-describedby="nameHint nameError"
+      placeholder="輸入暱稱" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+    <p id="nameHint">名稱和成績會公開在排行榜。留空可練習，不登榜。</p>
+    <p id="nameError" role="alert"></p>`,
+    [['begin', 'play', '開始遊戲']],
+  )
+  const input = el('operator')
+  input.value = prefs.name
+  input.focus()
+  input.select()
+  input.oninput = () => {
+    el('nameError').textContent = ''
+    input.removeAttribute('aria-invalid')
+  }
+  input.onkeydown = (event) => {
+    if (event.key === 'Enter' && !event.isComposing && !event.repeat) begin()
+  }
+  function begin() {
+    const name = operatorName(input.value)
+    if (!name && input.value.trim()) {
+      el('nameError').textContent = '限 1 至 12 字，以文字或數字開頭，可用空格、點、底線和連字號。'
+      input.setAttribute('aria-invalid', 'true')
+      input.focus()
+      return
+    }
+    prefs.name = name
+    start(index)
+  }
+  el('dialog').querySelector('[data-do="begin"]').onclick = begin
+}
+
+const endpoint = '/showcase/iron-pour/leaderboard'
+async function requestBoard(level, submission) {
+  const response = await fetch(endpoint + '?level=' + level, {
+    signal: AbortSignal.timeout(12000),
+    cache: 'no-store',
+    ...(submission && {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(submission),
+    }),
+  })
+  if (!response.ok) throw new Error('Leaderboard ' + response.status)
+  return response.json()
+}
+
+function board() {
+  const returning = game?.state === 'finished'
+  dialog(
+    'board',
+    'TOP 10',
+    '排行榜',
+    `<div class="boardLevels" role="group" aria-label="關卡選擇">
+      ${Array.from({ length: LEVEL_COUNT }, (_, i) =>
+        `<button data-level="${i + 1}" aria-label="關卡 ${i + 1}">${two(i + 1)}</button>`,
+      ).join('')}
+    </div>
+    <p class="boardHint">每關取同名最高分，同分先達成者優先。</p>
+    <div id="rankings" aria-live="polite"></div>`,
+    returning ? [['close', 'arrow', '返回成績']] : [['close', 'home', '回主選單']],
+  )
+  const tabs = el('dialog').querySelectorAll('[data-level]')
+  async function load(level) {
+    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(+tab.dataset.level === level)))
+    // A later selection or closed dialog detaches this request's target.
+    const panel = document.createElement('div')
+    el('rankings').replaceChildren(panel)
+    panel.textContent = '讀取中…'
+    try {
+      const rows = await requestBoard(level)
+      if (!rows.length) {
+        panel.textContent = '本關尚無成績，來挑戰第一名！'
+        return
+      }
+      panel.innerHTML = '<table><thead><tr><th>名次</th><th>作業人員名稱</th><th>分數</th></tr></thead><tbody></tbody></table>'
+      const body = panel.querySelector('tbody')
+      for (const [index, entry] of rows.entries()) {
+        const row = body.insertRow()
+        if (entry.name.toLowerCase() === prefs.name.toLowerCase()) row.className = 'mine'
+        row.insertCell().textContent = two(index + 1)
+        const name = row.insertCell()
+        name.translate = false
+        name.textContent = entry.name
+        row.insertCell().textContent = String(entry.score)
+      }
+    } catch {
+      panel.innerHTML = '<p>無法讀取排行榜。</p><button class="secondary">重新載入</button>'
+      panel.querySelector('button').onclick = () => load(level)
+    }
+  }
+  tabs.forEach(tab => tab.onclick = () => load(+tab.dataset.level))
+  load(prefs.level)
+}
+
 function clearInputs() {
   keys.clear()
   touchAim = touchButton = null
@@ -207,7 +308,7 @@ async function start(index) {
       const { createScene } = await import('./scene.js')
       stage = await createScene(canvas)
     }
-    const next = new Game(index)
+    const next = prefs.name ? new RankedGame(index) : new Game(index)
     stage.resize()
     stage.reset()
     stage.draw(next, 0)
@@ -263,16 +364,55 @@ function stats() {
   </div>`
 }
 
+let ranking
 function result() {
-  const level = game.level.index
   audio.cue('end')
   clearInputs()
+  ranking = { message: prefs.name ? '本關未澆注，不列入排名。' : '練習模式，不列入排名。' }
+  if (prefs.name && game.completed + game.failed > 0) submit(ranking)
+  showResult()
+}
+
+async function submit(state) {
+  const level = game.level.index
+  const name = prefs.name
+  state.message = '成績送出中…'
+  state.pending = true
+  state.failed = false
+  try {
+    const rows = await requestBoard(level, { name, level, score: game.score, trace: game.trace })
+    const i = rows.findIndex(entry => entry.name.toLowerCase() === name.toLowerCase())
+    state.message = i < 0 ? '本次未進入前十名。' : `最高分 ${rows[i].score} 分，排名第 ${i + 1} 名`
+  } catch {
+    state.failed = true
+    state.message = '成績未確認，請重試。'
+  }
+  state.pending = false
+  if (state === ranking && modal === 'result') updateRanking()
+}
+
+function updateRanking() {
+  el('rankStatus').textContent = ranking.message
+  el('retry').hidden = !ranking.failed
+  el('viewBoard').disabled = !!ranking.pending
+}
+
+function showResult() {
+  const level = game.level.index
   const actions = [
     level < LEVEL_COUNT ? ['next', 'arrow', '下一關'] : ['levels', 'layers', '關卡選擇'],
     ['restart', 'reset', '再玩一次'],
     ['home', 'home', '回主選單'],
   ]
-  dialog('result', 'LEVEL ' + two(level), '本關成績', stats(), actions, false)
+  dialog('result', 'LEVEL ' + two(level), '本關成績', stats() + `
+    <div class="rankResult">
+      <b id="operatorResult" translate="no"></b>
+      <p id="rankStatus" role="status"></p>
+      <button id="retry" data-do="retry" hidden>重新送出</button>
+      <button id="viewBoard" data-do="board">${icon('cup')}排行榜</button>
+    </div>`, actions, false)
+  el('operatorResult').textContent = prefs.name
+  updateRanking()
 }
 
 el('dialog').onclick = (e) => {
@@ -280,7 +420,14 @@ el('dialog').onclick = (e) => {
   if (!button) return
   switch (button.dataset.do) {
     case 'level':
-      start(+button.dataset.level)
+      register(+button.dataset.level)
+      break
+    case 'board':
+      board()
+      break
+    case 'retry':
+      submit(ranking)
+      updateRanking()
       break
     case 'resume':
       resume()
@@ -307,7 +454,8 @@ el('dialog').onclick = (e) => {
 el('shade').onclick = (e) => {
   if (e.target === el('shade')) hideDialog()
 }
-el('start').onclick = () => start(prefs.level)
+el('start').onclick = () => register(prefs.level)
+el('leaderboard').onclick = board
 el('select').onclick = levels
 el('instructions').onclick = instructions
 el('pause').onclick = pause

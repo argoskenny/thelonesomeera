@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { tmpdir } from "node:os";
 import fs from "node:fs";
 import { createServer as createNetServer } from "node:net";
 import path from "node:path";
@@ -45,10 +47,13 @@ if (!fs.existsSync(serverPath)) {
   throw new Error("Missing production server. Run npm run build before npm run smoke.");
 }
 
+// Never write test names to the live leaderboard, including during rollback checks.
+const scoresDir = fs.mkdtempSync(path.join(tmpdir(), "tle-smoke-"));
 const server = spawn(process.execPath, [serverPath], {
   cwd: repoRoot,
   env: {
     ...process.env,
+    IRON_POUR_DIR: scoresDir,
     HOSTNAME: hostname,
     NEXT_TELEMETRY_DISABLED: "1",
     NODE_ENV: "production",
@@ -213,6 +218,19 @@ try {
   console.log(`[smoke] testing ${baseUrl}`);
   await waitUntilReady();
 
+  const board = baseUrl + "/showcase/iron-pour/leaderboard?level=1";
+  // A short pour at the initial opening followed by the end of the round.
+  const submitted = await fetch(board, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: baseUrl },
+    body: JSON.stringify({ name: "Smoke", level: 1, score: -50, trace: [true, [500000, 0, 0], false, 29500000] }),
+    signal: AbortSignal.timeout(5000),
+  });
+  assert.equal(submitted.status, 200);
+  const scores = await fetch(board, { signal: AbortSignal.timeout(5000) });
+  assert.deepEqual(await scores.json(), [{ name: "Smoke", score: -50 }]);
+  console.log("[smoke] Iron Pour submission and leaderboard verified");
+
   for (const [route, expectedText] of checks) {
     const response = await fetch(`${baseUrl}${route}`, {
       headers: { "Accept-Language": "zh-TW" },
@@ -237,4 +255,5 @@ try {
   }
 } finally {
   await stopServer();
+  fs.rmSync(scoresDir, { recursive: true, force: true });
 }

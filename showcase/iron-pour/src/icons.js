@@ -1,5 +1,6 @@
 const paths = {
   play: '<path fill="currentColor" stroke="none" d="M5 3.8a1.3 1.3 0 0 1 2-1L21 11a1.2 1.2 0 0 1 0 2L7 21.2a1.3 1.3 0 0 1-2-1Z"/>',
+  cup: '<path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10"/>',
   layers: '<path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/>',
   book: '<path d="M12 5Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1v15"/>',
   sound: '<path d="M11 3v18l-6-5H2V8h3Zm4 5q4 4 0 8m3-11q7 7 0 14"/>',

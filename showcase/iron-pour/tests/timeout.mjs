@@ -10,6 +10,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(process.env.URL || 'http://127.0.0.1:5173/', { waitUntil: 'networkidle' })
   await page.click('#start')
+  await page.click('[data-do="begin"]')
   await page.waitForSelector('#hud')
   await page.mouse.move(490, 490)
   await page.mouse.down()

@@ -17,6 +17,7 @@ try {
   await page.waitForSelector('#start')
   const click = (selector) => page.locator(selector).dispatchEvent('click')
   await click('#start')
+  await click('[data-do="begin"]')
   await page.waitForSelector('#hud', { timeout: 8000 })
   const step = async (ms) => {
     await page.clock.fastForward(ms)
@@ -123,6 +124,7 @@ try {
   await click('[data-do=levels]')
   assert.equal(await page.locator('.levelRow:enabled').count(), 5)
   await click('[data-level="4"]')
+  await click('[data-do="begin"]')
   assert.equal(await page.innerText('#clock'), '01:00')
   assert.deepEqual(errors, [])
 } finally {

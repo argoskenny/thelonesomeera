@@ -1012,3 +1012,150 @@ button:disabled {
   line-height: 2.8;
   text-transform: uppercase;
 }
+
+/* Operator sign-in and the per-level score board. */
+#operator {
+  width: 100%;
+  font-weight: 600;
+  line-height: 1.4;
+  font-family: inherit;
+  font-size: 18px;
+  padding: 13px 15px;
+  border: 1px solid #ffffff50;
+  border-radius: 3px;
+  background: #090e11;
+  color: var(--light);
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: manipulation;
+}
+#operator:focus {
+  outline: 2px solid var(--fire);
+  outline-offset: 2px;
+}
+#dialog #nameHint,
+#dialog #nameError,
+#dialog .boardHint {
+  font-size: 14px;
+  margin-top: 12px;
+}
+#dialog #nameError {
+  color: #ffaba2;
+}
+.boardLevels {
+  display: flex;
+  gap: 6px;
+}
+.boardLevels button {
+  flex: 1;
+  height: 44px;
+  border: 1px solid #ffffff40;
+  font: 700 20px var(--narrow);
+  border-radius: 3px;
+}
+.boardLevels [aria-pressed=true] {
+  background: var(--fire);
+  border-color: var(--fire);
+  color: #1c110b;
+}
+#rankings {
+  text-align: center;
+  margin-top: 16px;
+  touch-action: pan-y;
+}
+#rankings .secondary {
+  margin: 10px auto 0;
+  padding: 0 16px;
+}
+#rankings table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+#rankings th {
+  color: #bfc6cb;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#rankings td,
+#rankings th {
+  border-bottom: 1px solid #ffffff20;
+  padding: 7px 6px;
+}
+#rankings td:nth-child(2),
+#operatorResult {
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+#rankings :is(th,td):last-child {
+  text-align: right;
+}
+#rankings td:is(:first-child,:last-child) {
+  font: 700 21px var(--narrow);
+}
+#rankings tbody tr:first-child td:first-child {
+  color: #ffbe66;
+}
+#rankings .mine {
+  background: #ff76261a;
+  box-shadow: inset 2px 0 var(--fire);
+}
+.rankResult {
+  margin-top: 12px;
+  text-align: center;
+}
+.rankResult button {
+  display: inline-flex;
+  min-height: 40px;
+  padding: 0 8px;
+  color: #ffa765;
+  gap: 6px;
+}
+.rankResult button:disabled {
+  color: #abb2b7;
+}
+#dialog:has(.rankResult) footer {
+  margin-top: 8px;
+}
+@media (orientation: landscape) {
+  .mainMenu {
+    min-width: 220px;
+  }
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  .mainMenu {
+    --size: 19vh;
+    transform: translateY(-39%);
+  }
+  nav {
+    margin-top: 3vh;
+    gap: 2px;
+  }
+}
+@media (orientation: portrait) {
+  .mainMenu {
+    min-width: min(220px, 76vw);
+  }
+}
+@media (max-width: 500px) {
+  #dialog h2 {
+    font-size: clamp(20px, 6.5vw, 27px);
+    letter-spacing: 0.04em;
+  }
+  #dialog .primary {
+    font-size: 17px;
+    padding: 0 1em;
+  }
+  #dialog header {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 565px) {
+  #shade {
+    padding-bottom: max(48px, calc(env(safe-area-inset-bottom) + 44px));
+  }
+  body:has(#shade:not([hidden])) #tle-language {
+    bottom: max(6px, env(safe-area-inset-bottom)) !important;
+  }
+}
