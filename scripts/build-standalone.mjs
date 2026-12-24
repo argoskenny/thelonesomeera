@@ -19,6 +19,11 @@ function handleMissing(message) {
 
 const tasks = [
   {
+    name: "trash-dash",
+    checkPath: "showcase/trash-dash/package.json",
+    command: ["npm", "run", "build:trash-dash"],
+  },
+  {
     name: "qingtian-lane",
     checkPath: "showcase/qingtian-lane/package.json",
     command: ["npm", "run", "build:qingtian-lane"],

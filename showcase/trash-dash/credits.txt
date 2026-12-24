@@ -1,0 +1,21 @@
+垃圾車！等我一下！ / Trash Truck! Wait for Me!
+
+Original game, geometry, movement and rendering for The Lonesome Era.
+Cover and facade, shop, temple and compactor texture plates generated with OpenAI ImageGen.
+Street ambience, flip-flops, scooter, crowd reaction and spill foley generated with Sound.
+Truck chime uses the upper line of the opening strain of Ludwig van Beethoven's
+Für Elise, WoO 59. Ludwig Nohl, Neue Briefe Beethovens (Cotta, Stuttgart, 1867),
+p. 28. Public domain. Rendered locally from the first edition.
+https://commons.wikimedia.org/wiki/File:Beethoven_WoO_59_Erstausgabe.png
+
+Shared source assets from ELSEWHERE in this repository
+- Raohe night market. Stall graphics, food, brushed steel and canvas surface textures.
+- Project PLATEAU SDK Toolkits for Unity, MLIT Japan. MIT license follows.
+  Human and vehicle meshes and textures, adapted for Moonbridge and Hanami.
+  https://github.com/Project-PLATEAU/PLATEAU-SDK-Toolkits-for-Unity
+- Scooter from the site owner's pink_scooter.glb, NIGHTFALL mobile mesh.
+- Poly Haven CC0 scans and HDRI
+  https://polyhaven.com/a/asphalt_02
+  https://polyhaven.com/a/concrete_wall_007
+  https://polyhaven.com/a/metal_plate
+  https://polyhaven.com/a/kloppenheim_06_puresky

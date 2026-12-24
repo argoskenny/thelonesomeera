@@ -85,6 +85,20 @@ export const demos: Demo[] = [
   },
   {
     category: "遊戲",
+    title: "垃圾車！等我一下！",
+    description:
+      "才剛洗好澡，巷口就響起〈給愛麗絲〉。踩著藍白拖閃過逆向阿伯和突然開的車門，趁垃圾車停靠，把兩袋垃圾都投進車斗。",
+    image: "/showcase/trash-dash/cover.webp",
+    href: "/showcase/trash-dash/index.html",
+    tags: ["Three.js", "第三人稱跑酷", "台灣街景"],
+    model: "GPT-6",
+    seo: {
+      description: "穿著藍白拖追垃圾車！在雨後的台灣街頭閃機車、跳路障、滑過低矮招牌，趁清潔隊停靠投進兩袋垃圾。支援鍵盤和手機觸控的第三人稱 3D 跑酷遊戲。",
+      imageAlt: "雨後的台灣街道上，穿白吊嘎、藍白拖的男子提著兩大袋垃圾追趕亮著警示燈的黃色垃圾車。",
+    },
+  },
+  {
+    category: "遊戲",
     title: "STEAMRUNNER｜霧都獵影",
     description:
       "從鐘樓一躍而下，沿牆奔跑、甩出鉤索，穿過巡邏艇的探照燈，在熔爐爆炸前趕上飛船。GPT 6.3 Astra Max 製作。",

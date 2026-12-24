@@ -38,7 +38,7 @@ const extra: Record<string, [string, string]> = {
 
 export function languageTags(href: string) {
   const key = href.split("/")[2] ?? "selfiecat";
-  const native = ["selfiecat", "taiwan_night_market", "rongan-after-rain"].includes(key);
+  const native = ["selfiecat", "taiwan_night_market", "rongan-after-rain", "trash-dash"].includes(key);
   const dictionary = "/locales/" + key + ".js";
   if (!native && !existsSync("public" + dictionary)) throw new Error("Missing " + dictionary);
   const title = copy.get(href)?.[0] ?? extra[href.slice("/showcase/".length).replace(/(\/index)?\.html$/, "")]?.[0];
