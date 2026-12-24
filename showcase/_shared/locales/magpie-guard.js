@@ -2,7 +2,7 @@ window.tleCopy = {
   "en": {
     "E 回巢": "E · Return",
     "E 飛回巢邊": "E · Return to nest",
-    "GPT 6.3 Astra Max 製作。": "Created using GPT 6.3 and Astra Max.",
+    "GPT 6.3 Astra 製作。": "Created using GPT 6.3 Astra.",
     "W 往前飛": "W flies forward",
     "WebGL 繪圖中斷": "WebGL rendering interrupted",
     "· P 暫停": "· P: Pause",

@@ -62,7 +62,7 @@ for (const page of demoPages) {
         applicationCategory: "GameApplication",
         isAccessibleForFree: true,
         playMode: "https://schema.org/SinglePlayer",
-        ...(slug === "magpie-guard" && { creditText: "GPT 6.3 Astra Max 製作" }),
+        ...(slug === "magpie-guard" && { creditText: "GPT 6.3 Astra 製作" }),
       }),
       hasPart: page.works?.map(item => ({
         "@type": "CreativeWork", name: item.title, url: SITE_ORIGIN + item.href,

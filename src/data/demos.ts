@@ -73,13 +73,13 @@ export const demos: Demo[] = [
     category: "遊戲",
     title: "藍鵲巴頭！｜台灣藍鵲護巢遊戲",
     description:
-      "三隻雛鳥等你守護。從榕樹上俯衝，巴一下靠近鳥巢的路人，遇到撐傘的記得等他收傘！GPT 6.3 Astra Max 製作。",
+      "三隻雛鳥等你守護。從榕樹上俯衝，巴一下靠近鳥巢的路人，遇到撐傘的記得等他收傘！GPT 6.3 Astra 製作。",
     image: "/showcase/magpie-guard/cover.jpg",
     href: "/showcase/magpie-guard/index.html",
     tags: ["3D 飛行", "台灣藍鵲", "護巢挑戰"],
-    model: "GPT 6.3 Astra Max",
+    model: "GPT 6.3 Astra",
     seo: {
-      description: "在《藍鵲巴頭！》扮演台灣藍鵲，飛越臺北公園，俯衝巴頭、閃開雨傘，守護三隻雛鳥 90 秒。也能自由巡飛，近看雛鳥討食。免費瀏覽器 3D 遊戲，支援鍵鼠和觸控。GPT 6.3 Astra Max 製作。",
+      description: "在《藍鵲巴頭！》扮演台灣藍鵲，飛越臺北公園，俯衝巴頭、閃開雨傘，守護三隻雛鳥 90 秒。也能自由巡飛，近看雛鳥討食。免費瀏覽器 3D 遊戲，支援鍵鼠和觸控。GPT 6.3 Astra 製作。",
       imageAlt: "《藍鵲巴頭！》台灣藍鵲站在榕樹枝上，守著巢裡的三隻雛鳥，後方是公園草坪和涼亭。",
     },
   },
@@ -91,7 +91,7 @@ export const demos: Demo[] = [
     image: "/showcase/trash-dash/cover.webp",
     href: "/showcase/trash-dash/index.html",
     tags: ["Three.js", "第三人稱跑酷", "台灣街景"],
-    model: "GPT-6",
+    model: "GPT 6.3 Astra",
     seo: {
       description: "穿著藍白拖追垃圾車！在雨後的台灣街頭閃機車、跳路障、滑過低矮招牌，趁清潔隊停靠投進兩袋垃圾。支援鍵盤和手機觸控的第三人稱 3D 跑酷遊戲。",
       imageAlt: "雨後的台灣街道上，穿白吊嘎、藍白拖的男子提著兩大袋垃圾追趕亮著警示燈的黃色垃圾車。",

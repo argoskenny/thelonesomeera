@@ -1,6 +1,6 @@
 # 藍鵲巴頭！
 
-GPT 6.3 Astra Max 製作。從網站根目錄執行 `npm ci --prefix showcase/magpie-guard` 和 `npm run build:magpie-guard`，即可更新網站上的遊戲與分享資訊。
+GPT 6.3 Astra 製作。從網站根目錄執行 `npm ci --prefix showcase/magpie-guard` 和 `npm run build:magpie-guard`，即可更新網站上的遊戲與分享資訊。
 
 在榕蔭森林公園的老榕樹上，三隻雛鳥正等著你。站在巢邊，看到黃色標記時按左鍵，台灣藍鵲就會飛向走近的路人。聽到「啪」一聲後，按 E 飛回枝頭。想先熟悉飛行，可以選「自由巡飛」，不限時、漏掉路人也不扣機會。
 
