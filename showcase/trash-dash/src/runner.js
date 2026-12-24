@@ -2,6 +2,7 @@ import * as T from 'three'
 import { vec, mesh, lit, group, box, egg, loft, contact, pi, point, place, rng, bake } from './kit.js'
 import { smooth, clamp } from './chase.js'
 
+import { runnerHead } from './head.js'
 import { footfall, solveLeg, loadMotion } from './motion.js'
 
 const plastic=lit(0x1c2028,.295,.135)
@@ -11,7 +12,7 @@ plastic.onBeforeCompile=shader=>{
     roughnessFactor+=.065*sin(vViewPosition.y*170.+vViewPosition.x*93.);
   `)
 }
-const skin=lit(0xbe7954,.56)
+const skin=lit(0xb87557,.69)
 skin.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
     float rim=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.);
@@ -33,7 +34,6 @@ indigo.onBeforeCompile=s=>{
 }
 const rubber=lit(0x18489b,.55)
 const sole=lit(0xbcb5a5,.72)
-const hair=lit(0x171315,.53)
 const creases=(p,t,v)=>{
   const a=.006*Math.sin(11*t+v*3.25)*(.48+v)
   p.z+=a*Math.cos(t)
@@ -67,40 +67,6 @@ export function bag(parent) {
   return g
 }
 
-function head(root,a) {
-  // Reuse the textured PLATEAU head at bind pose. Keep the T-shirt and shoes
-  // on background walkers only. The runner has a separate articulated suit.
-  let face
-  a.man.scene.traverse(o=>{ if(o.isMesh && o.material.map) face=o })
-  const geom=face.geometry.clone(), index=geom.index, p=geom.attributes.position, kept=[]
-  for (let i=0;i<index.count;i+=3) {
-    const tri=[index.getX(i),index.getX(i+1),index.getX(i+2)]
-    if(tri.every(j=>p.getY(j)>1.49&&Math.abs(p.getX(j))<.134))kept.push(...tri)
-  }
-  geom.setIndex(kept)
-  geom.translate(0,-1.475,-.065)
-  const h=mesh(root,geom,face.material.clone())
-  h.rotation.y=pi
-  h.scale.setScalar(1.035)
-  for(const side of [-1,1]){
-    egg(root,skin,side*.092,.116,.009,.014,.037,.021).rotation.z=-side*.16
-    egg(root,0x914a36,side*.099,.118,.023,.008,.022,.009)
-  }
-  const r=rng(776)
-  const locks=group(root)
-  egg(locks,hair,0,.193,.014,.099,.094,.105)
-  for(let j=0;j<276;j++) {
-    const t=r()*pi*2,f=r()*1.57
-    const length=.029+r()*.043
-    const x=.088*Math.cos(t)*Math.cos(f),z=.102*Math.sin(t)*Math.cos(f)
-    const y=.189+.086*Math.sin(f)
-    const l=mesh(locks,new T.ConeGeometry(.006+r()*.008,length,5),j%3?hair:0x271e1b,x,y,z+.021)
-    l.rotation.x=1.9-1.6*f+r()*.64
-    l.rotation.z=-x*4+r()*.8
-  }
-  bake(locks,lit(0xffffff,.42))
-}
-
 // A continuous anatomical base under a ribbed, bound cotton singlet.
 function shirt(parent,a) {
   const back=(v,t,h)=>{
@@ -110,12 +76,22 @@ function shirt(parent,a) {
     v.z-=.026*smooth((v.y-.443)/.15)
     v.x+=.004*Math.sin(t*4)*Math.sin(h*pi)
   }
-  mesh(parent,loft([
+  const torso=mesh(parent,loft([
     [.101,.149,.094],[.205,.158,.101],[.264,.168,.102],[.309,.18,.111],
     [.358,.198,.114],[.396,.212,.106],[.421,.221,.093],[.449,.209,.08],
-    [.464,.183,.077],[.476,.142,.076],[.487,.101,.069],[.509,.076,.066],
-    [.535,.065,.065],[.592,.061,.067],[.629,.068,.065]
+    [.464,.187,.08],[.476,.14,.071],[.489,.104,.066],[.501,.085,.063],[.52,.072,.064],
+    [.542,.061,.062],[.588,.057,.064],[.629,.061,.063]
   ],72,back),skin)
+  // The chin shades the throat even when the street key light is behind us.
+  const pSkin=torso.geometry.attributes.position, tint=[]
+  for(let i=0;i<pSkin.count;i++){
+    const occlusion=1-.65*smooth((pSkin.getY(i)-.433)/.150)
+    tint.push(occlusion,occlusion,occlusion)
+  }
+  torso.geometry.setAttribute('color',new T.Float32BufferAttribute(tint,3))
+  torso.material=skin.clone()
+  torso.material.vertexColors=true
+  torso.material.onBeforeCompile=skin.onBeforeCompile
   const fabric=lit(0xfff9ed,.81,0,a.jersey)
   a.jersey.repeat.set(1.5,1)
   fabric.bumpMap=a.jersey
@@ -127,7 +103,7 @@ function shirt(parent,a) {
     [.116,.171,.114,.006],[.151,.166,.109],[.182,.17,.112],
     [.212,.167,.11],[.246,.176,.115],[.271,.182,.116],[.296,.188,.12],
     [.334,.203,.125],[.365,.213,.124],[.394,.221,.117],[.428,.228,.104],
-    [.452,.22,.094],[.469,.199,.085],[.48,.159,.082],[.493,.12,.072],
+    [.452,.227,.096],[.466,.201,.084],[.48,.16,.079],[.494,.115,.072],
     [.506,.089,.065],[.512,.074,.057]
   ]
   const geometry=loft(shape,104,(v,t,h,i)=>{
@@ -138,23 +114,23 @@ function shirt(parent,a) {
     v.z+=f*Math.cos(t)
     v.y+=loose*(.011*Math.sin(3*t+h*11)+.01*Math.cos(t)+.004*Math.sin(11*t+h*3))
   })
-  const p=geometry.attributes.position, attr=new Float32Array(p.count)
+  const p=geometry.attributes.position
   const drift=p.clone()
   for(let j=0;j<p.count;j++){
-    const x=Math.abs(p.getX(j)),y=p.getY(j),z=p.getZ(j)
-    const opening=.188-.058*Math.sin(clamp((y-.249)*4.45)*pi)
-    const neck=.511-(z>0?.155:.168)*Math.exp(-x*x/.0069)
-    const edge=Math.min(y<.245?.09:opening-x, neck-y+smooth((x-.06)/.048)*.12)
-    attr[j]=edge
+    const y=p.getY(j)
     const loose=(1-smooth((y+.08)/.32))
-    drift.setXYZ(j,p.getX(j)+.017*loose,y+.021*Math.sin(p.getX(j)*20+y*18)*loose,z+.022*loose)
+    drift.setXYZ(j,p.getX(j)+.017*loose,y+.021*Math.sin(p.getX(j)*20+y*18)*loose,p.getZ(j)+.022*loose)
   }
-  geometry.setAttribute('edge',new T.BufferAttribute(attr,1))
   geometry.morphAttributes.position=[drift]
   fabric.onBeforeCompile=s=>{
-    s.vertexShader='attribute float edge; varying float vEdge;\n'+s.vertexShader.replace('void main() {','void main() { vEdge=edge;')
-    s.fragmentShader='varying float vEdge;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    s.vertexShader='varying vec3 basePosition;\n'+s.vertexShader.replace('void main() {','void main() { basePosition=position;')
+    s.fragmentShader='varying vec3 basePosition;\n'+s.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
+      // Cut the neckline in rest space, independent of the cloth triangulation.
+      float x=abs(basePosition.x), y=basePosition.y;
+      float opening=.185-.052*sin(clamp((y-.249)*4.45,0.,1.)*3.14159)-.024*smoothstep(.398,.464,y);
+      float neck=.52-(basePosition.z>0.?.163:.177)*exp(-x*x/.0078);
+      float vEdge=min(y<.245?.09:opening-x,neck-y+smoothstep(.066,.112,x)*.105);
       if(vEdge<0.) discard;
       float rim=smoothstep(.001,.004,vEdge)*(1.-smoothstep(.011,.016,vEdge));
       float rib=sin(vMapUv.x*940.+sin(vMapUv.y*14.)*2.);
@@ -246,7 +222,7 @@ function limb(body,torso,side) {
     [-.327,.049,.048],[-.31,.045,.045,.003],[-.29,.043,.046,.006],
     [-.271,.042,.046,.006],[-.246,.046,.052,.006],[-.218,.05,.058,.006],
     [-.192,.055,.065,.006],[-.147,.057,.071],[-.096,.054,.063],[-.068,.059,.068,.005],
-    [-.028,.071,.077,.007],[.015,.067,.072,.005],[.043,.053,.057],[.056,.029,.032],[.059,.012,.013]
+    [-.028,.071,.077,.007],[.015,.067,.072,.005],[.043,.053,.057],[.056,.029,.032],[.059,.012,.013],[.06,.001,.001]
   ])
   const hand=group(lower,0,-.294,0)
   egg(hand,skin,0,0,0,.043,.064,.044)
@@ -277,7 +253,7 @@ export function runner(scene,a) {
   mesh(pants,loft([[-.155,.157,.105,.018],[-.117,.184,.123,.026],
     [-.071,.194,.127,.023],[-.035,.193,.131,.017],[.045,.153,.114]],40,creases),lit(0x192743,.79))
   const neck=group(torso,0,.508,-.036)
-  head(neck,a)
+  const expression=runnerHead(neck,a.runner)
   const arms=[limb(body,torso,-1),limb(body,torso,1)]
   body.traverse(o=>{ if(o.isMesh)o.castShadow=true })
   cloth.castShadow=false
@@ -324,6 +300,7 @@ export function runner(scene,a) {
       .062*Math.cos(f-.31)*walk-.31*turn-.086*skid+hit*.235*Math.sin(g.time*18)+weightShift,'YXZ')
     pants.rotation.y=pelvis
     cloth.morphTargetInfluences[0]=.52*Math.sin(f+.36)*walk+.34*drive
+    expression(.09+.18*drive+.18*tired+.58*hit, .16*air+.68*hit+.27*win)
     neck.rotation.set(-lean*.74-.031*Math.cos(2*f)*walk,-.144*Math.sin(f-.3)*walk-.11*turn,-torso.rotation.z*.61)
     for(const arm of arms) {
       const {side,thigh,shin,foot,upper,lower,hand,sack,shoe}=arm

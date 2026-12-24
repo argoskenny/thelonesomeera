@@ -1,7 +1,7 @@
 垃圾車！等我一下！ / Trash Truck! Wait for Me!
 
 Original game, geometry, movement and rendering for The Lonesome Era.
-Cover and facade, shop, temple and compactor texture plates generated with OpenAI ImageGen.
+Runner portrait, cover, facade, shop, temple and compactor texture plates generated with OpenAI ImageGen.
 Street ambience, flip-flops, scooter, crowd reaction and spill foley generated with Sound.
 Truck chime uses the upper line of the opening strain of Ludwig van Beethoven's
 Für Elise, WoO 59. Ludwig Nohl, Neue Briefe Beethovens (Cotta, Stuttgart, 1867),

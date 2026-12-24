@@ -183,7 +183,7 @@ export async function assets() {
   const glb=new GLTFLoader().setPath('art/')
   const all={}
   const files = {
-    jersey:'jersey.webp', shops:'shops.webp', shops2:'shops2.webp', flats:'flats.webp', truck:'truck.webp', temple:'temple.webp',
+    runner:'runner.webp', jersey:'jersey.webp', shops:'shops.webp', shops2:'shops2.webp', flats:'flats.webp', truck:'truck.webp', temple:'temple.webp',
     road:'asphalt-color.jpg', normal:'asphalt-normal.jpg', rough:'asphalt-roughness.jpg',
     weave:'canvas-weave.webp',brushed:'steel-roughness.webp',boards:'lightboxes.webp',
     food:'food-wells.webp',counter:'counter-surfaces.webp',
