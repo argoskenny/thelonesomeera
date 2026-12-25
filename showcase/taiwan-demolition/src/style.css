@@ -105,7 +105,7 @@ kbd { font: 700 12px Arial,sans-serif; opacity: .85 }
 #actions kbd { border: 1px solid; border-radius: 3px; padding: 1px 4px }
 #stick,#attack,:is(#clock,#message,#combo,#target):empty { display: none }
 @media(hover:hover) {
-  #options button:hover,#modes button:hover,nav button:hover,#actions button:hover,#tools button:hover { background: white; color: #161815; border-color: white }
+  #options button:hover,#modes button:hover,nav button:hover,#actions button:enabled:hover,#tools button:hover { background: white; color: #161815; border-color: white }
   #help:hover, footer a:hover { color: var(--yellow) }
 }
 @media(pointer:coarse), (max-width:760px) {
@@ -338,4 +338,18 @@ body[data-low-quality=true] #hud *, body[data-low-quality=true] nav button { bac
   #guide div { padding: 4px 0; font-size: 13px }
   #report { margin: 5px 0; line-height: 1.35; font-size: 13px }
   #options { margin-top: 10px }
+}
+
+#cleanup { position: relative; overflow: hidden }
+.cleanup-label { display: grid }
+.cleanup-label span { grid-area: 1/1 }
+#cleanup.selected [data-t=cleanup], #cleanup:not(.selected) [data-t=clearing] { visibility: hidden }
+#cleanup:disabled { cursor: default; opacity: .6 }
+#cleanup.selected { opacity: 1 }
+#cleanup.selected::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 4px; background: #754209;
+  transform-origin: left; transform: scaleX(var(--progress,0));
+}
+@media (max-width: 334px) {
+  #actions { gap: 3px; right: 7px }
 }

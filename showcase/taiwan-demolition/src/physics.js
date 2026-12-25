@@ -70,6 +70,8 @@ export class Site {
     this.map = new Map()
     this.limbs = new Map()
     this.moving = new Set()
+    this.clearing = []
+    this.cleanupTime = 0
     this.fragments = []
     this.shattered = 0
     this.time = this.tick = this.count = 0
@@ -99,17 +101,22 @@ export class Site {
       if (p.kind === 'sign') p.mass = Math.min(145,p.mass)
       p.max = p.hp = max
       p.value = value
-      p.loose = p.hidden = p.bent = false
+      p.loose = p.hidden = p.bent = p.cleared = false
+      p.fade = 0
       p.quat = new Quaternion().setFromAxisAngle(vec(0,1,0),p.yaw || 0)
       if (p.pieces) {
         p.hinge = null
         if (p.stump) {
           p.mass = p.pieces.reduce((m,q) => q.branch ? m : m+q.mass,0)
           p.stump.hidden = true
+          p.stump.cleared = false
+          p.stump.fade = 0
           p.stump.body = p.stump.collider = null
         }
         for (const q of p.pieces) {
           q.hidden = true
+          q.cleared = false
+          q.fade = 0
           q.body = q.collider = null
         }
       }
@@ -222,6 +229,49 @@ export class Site {
     p.body = p.collider = null
   }
 
+  get canClear() {
+    return !this.clearing.length && (this.moving.size > 0 || !!this.lines?.hasDebris)
+  }
+
+  // Take a snapshot. Retire colliders immediately so the fading pile can't
+  // be hit, re-fracture or block the next swing. Keep its last render pose.
+  clearDebris() {
+    if (!this.canClear) return false
+    const retire = p => {
+      this.falling.delete(p)
+      this.remove(p)
+      p.hinge = null
+      p.cleared = true
+      p.fade = .001
+      this.clearing.push(p)
+    }
+    // Sleeping bodies stay in moving. A severed stump can still be fixed.
+    for (const p of this.moving) retire(p)
+    for (const p of this.parts) if (p.stump?.body) retire(p.stump)
+    this.lines?.clearDebris(this.clearing)
+    this.cleanupTime = 0
+    return true
+  }
+
+  get cleanupProgress() {
+    return Math.min(1,this.cleanupTime / 1.1)
+  }
+
+  advanceCleanup(dt) {
+    if (!this.clearing.length) return
+    this.cleanupTime += dt
+    const t = this.cleanupProgress
+    const fade = t*t*(3-2*t)
+    for (const p of this.clearing) {
+      p.fade = t === 1 ? 0 : Math.max(.001,fade)
+      if (p.kind === 'wire') this.lines.fadeWire(p,fade)
+    }
+    if (t === 1) {
+      this.fragments = this.fragments.filter(p => !p.cleared)
+      this.clearing.length = 0
+    }
+  }
+
   // Test the actual accepted movement, never a spawn, tool change or
   // rejected move. A kick can tip a cone, only machines ram the other props.
   bump(position, direction, heavy) {
@@ -309,7 +359,7 @@ export class Site {
   // Radial transfer is measured to the nearest face, not the piece centre.
   // A hit near a joint loads the adjoining members as well as the target.
   strike(tool, hit, dir) {
-    if (!hit?.part || hit.part.hidden || (hit.limb && !hit.limb.hidden)) return false
+    if (!hit?.part || hit.part.hidden || (hit.limb && (!hit.limb.hidden || hit.limb.cleared))) return false
     const { power } = tools[tool]
     const { point, part } = hit
     // Loose roadside objects cannot transmit a blow like a connected frame.
@@ -455,7 +505,7 @@ export class Site {
   // Release a bough in its current pose and inherit the velocity of its
   // attachment point, whether the tree is upright or already falling.
   snap(tree,q,dir,force) {
-    if (!q.hidden || tree.hidden) return
+    if (!q.hidden || q.cleared || tree.hidden) return
     const spin = vec().copy(tree.body.angvel())
     const arm = q.offset.clone().applyQuaternion(tree.quat)
     const speed = vec().crossVectors(spin,arm).add(tree.body.linvel())
@@ -541,7 +591,7 @@ export class Site {
       this.destroyed.splitTrees++
     }
     for (const [i,q] of p.pieces.entries()) {
-      if (!q.hidden) continue
+      if (!q.hidden || q.cleared) continue
       const arm = q.offset.clone().applyQuaternion(p.quat)
       if (timber) {
         const axis = q.axis.clone().applyQuaternion(p.quat)
@@ -608,7 +658,7 @@ export class Site {
       }
       if (p.stump) {
         for (const q of p.pieces) {
-          if (!q.branch || !q.hidden) continue
+          if (!q.branch || !q.hidden || q.cleared) continue
           if (temp.copy(q.end).applyQuaternion(p.quat).y+p.pos.y < p.h*.068) this.snap(p,q)
         }
         if (tip.y < p.h*.11 || (t > 1.3 && p.speedSq < .35)) this.split(p,false)
@@ -646,14 +696,17 @@ export class Site {
         let best = Infinity, at = 0
         for (let i=0; i<this.fragments.length; ++i) {
           const piece = this.fragments[i]
+          if (piece.cleared) { at = i; break }
           const rank = (piece.kind === 'glass' ? 0 : 5) + (piece.still >= 3 ? 0 : 4) +
             Math.min(4,piece.mass*.002) + i*.004
           if (rank < best) { at = i; best = rank }
           if (rank < 1) break
         }
         const old = this.fragments.splice(at,1)[0]
-        this.remove(old)
-        this.event('recycle', old)
+        if (!old.cleared) {
+          this.remove(old)
+          this.event('recycle', old)
+        }
       }
       this.fragments.push(q)
       this.attach(q, false)

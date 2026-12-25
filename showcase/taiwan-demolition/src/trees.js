@@ -302,12 +302,35 @@ export function treeRenderer(scene, trees) {
     }
   }
   const mark = new T.Vector4()
-  const position = v(), matrix = new T.Matrix4(), scale = v(1,1,1)
+  const position = v(), matrix = new T.Matrix4(), scale = v(1,1,1), turn = new T.Quaternion()
   function sync(q, tree, reset) {
+    // A removed limb must not become an attached branch again. Batched
+    // tree geometry is shared, so fade each section by shrinking its pose.
+    const removed = q.cleared ? q : tree.cleared ? tree : null
+    if (removed) {
+      if (!q.gone) {
+        for (const {batch,id} of q.draw) {
+          if (!removed.fade) batch.setVisibleAt(id,false)
+          else {
+            batch.getMatrixAt(id,matrix)
+            matrix.decompose(position,turn,scale)
+            scale.setScalar(1-removed.fade)
+            batch.setMatrixAt(id,matrix.compose(position,turn,scale))
+          }
+        }
+        q.gone = !removed.fade
+      }
+      return
+    }
+    if (reset) {
+      q.gone = false
+      for (const {batch,id} of q.draw) batch.setVisibleAt(id,true)
+    }
     const attached = q.hidden
     const repaint = reset || q.mark !== tree.scar
     if (!repaint && attached === q.attached && (attached ? !tree.loose : q.body.isSleeping() || q.body.isFixed())) return
     q.attached = attached
+    scale.setScalar(1)
     if (attached) {
       position.copy(q.offset).applyQuaternion(tree.quat).add(tree.pos)
       matrix.compose(position,tree.quat,scale)

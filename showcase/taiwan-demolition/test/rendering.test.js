@@ -65,3 +65,26 @@ test('detail survives crossing 25 metres and does not flicker at the resolution 
   assert.equal(count(100,980),0)
   assert.equal(count(0),1)
 })
+
+test('rubble fades independently of an intact instance and its attribute follows slot compaction', () => {
+  const camera = new T.PerspectiveCamera(65,1,.035,265)
+  const scene = new T.Scene()
+  const a = part(new T.Vector3(0,0,-8))
+  const b = part(new T.Vector3(0,0,-9))
+  b.model.material = a.model.material
+  b.model.geometry = a.model.geometry
+  const draw = buildings(scene,[a,b],shadowReach)
+  draw(camera)
+  const mesh = scene.children[0]
+  const fade = mesh.geometry.attributes.clearing
+  assert.equal(mesh.count,2)
+  Object.assign(a,{loose:true,hidden:true,fade:.5,body:null})
+  draw(camera)
+  assert.equal(fade.getX(0),.5)
+  assert.equal(fade.getX(1),0)
+  a.fade = 0
+  draw(camera)
+  assert.equal(mesh.count,1)
+  assert.equal(fade.getX(0),0)
+  assert.equal(b.graphics[0].slot,0)
+})

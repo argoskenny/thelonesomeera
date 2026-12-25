@@ -141,7 +141,7 @@ export function streetEffects(scene) {
     if (kind === 'timber') {
       shavings(part.stump.pos.clone().setY(part.cutHeight),38)
       for (const q of part.pieces) {
-        if (q.branch && q.hidden) scatterLeaves(q.end.clone().add(part.pos),6,1.4)
+        if (q.branch && q.hidden && !q.cleared) scatterLeaves(q.end.clone().add(part.pos),6,1.4)
       }
     }
     if (kind === 'branch' || kind === 'brush') {
@@ -265,5 +265,10 @@ export function streetEffects(scene) {
     }
   }
   reset()
-  return { reset, burst, update }
+  function clearDebris() {
+    for (const {slots} of pools) for (const p of slots) {
+      if (p.age < p.life) p.age = Math.max(p.age,p.life-.85)
+    }
+  }
+  return { reset, burst, update, clearDebris }
 }

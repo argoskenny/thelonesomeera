@@ -174,6 +174,12 @@ export async function createWorld(canvas, onEvent, lowQuality = false) {
     return equipment.update({ ...player, target, time: site.time, dt })
   }
 
+  function clearDebris() {
+    if (!site.clearDebris()) return
+    fx.clearDebris()
+    effects.clearDebris()
+  }
+
   function draw(dt) {
     syncTrees(false,site.time)
     sync(camera,false,canvas.height,lowQuality)
@@ -189,5 +195,5 @@ export async function createWorld(canvas, onEvent, lowQuality = false) {
       resize()
     }
   }
-  return { site, lines, camera, setQuality, reset, aim, board, move, pose, draw, adjust, renderer }
+  return { site, lines, camera, clearDebris, setQuality, reset, aim, board, move, pose, draw, adjust, renderer }
 }

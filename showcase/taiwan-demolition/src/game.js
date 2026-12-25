@@ -147,7 +147,7 @@ function panel() {
   const lines = touch
     ? [['move', t('walk')], ['look', t('swipe')], ['attack', t('button')], ['use', t('select')], ['slow', t('tilt')]]
     : [['move', 'W A S D · Shift'], ['look', t('mouse')], ['attack', t('fire')], ['use', '1 – 4'],
-      ['view', 'V'], ['slow', 'F'], ['pause', 'Esc / P']]
+      ['view', 'V'], ['slow', 'F'], ['cleanup', 'C'], ['pause', 'Esc / P']]
   show('heading', t(mode))
   const result = mode === 'lost' ? 'gone' : losses ? 'debts' : 'finish'
   sticker($('outcome'), guide ? '' : result)
@@ -401,6 +401,16 @@ function feedback() {
 
 function hud() {
   const { site } = world
+  const cleanup = $('cleanup')
+  const disabled = !site.canClear
+  if (cleanup.disabled !== disabled) cleanup.disabled = disabled
+  if (site.clearing.length) {
+    cleanup.classList.add('selected')
+    cleanup.style.setProperty('--progress',site.cleanupProgress)
+  } else if (cleanup.classList.contains('selected')) {
+    cleanup.classList.remove('selected')
+    cleanup.style.removeProperty('--progress')
+  }
   worksiteProgress(site)
   if (!lowQuality || elapsed >= nextPlan) {
     drawPlan(site)
@@ -448,6 +458,7 @@ function frame(now) {
   rage = Math.max(0, rage - dt * 3)
   anger = Math.max(0, anger - dt * 1.9)
   shake *= Math.exp(-dt * 6)
+  world.site.advanceCleanup(Math.min(real,.1))
   move(dt)
   operate(dt)
   implement = world.pose(player, swing?.target ?? target.target, dt, reduced ? 0 : shake)
@@ -562,10 +573,12 @@ window.addEventListener('keydown', e => {
   if (/^Digit[1-4]$/.test(e.code)) equip(Number(e.code.slice(-1)) - 1)
   if (e.code === 'KeyV') perspective()
   if (e.code === 'KeyF') toggleSlow()
+  if (e.code === 'KeyC') world.clearDebris()
 })
 for (const [i, button] of toolButtons.entries()) button.onclick = () => equip(i)
 $('perspective').onclick = perspective
 $('slow').onclick = toggleSlow
+$('cleanup').onclick = () => { if (mode === 'play') world.clearDebris() }
 $('pause').onclick = () => setMode('pause')
 $('help').onclick = () => { if (!requested) setMode('help') }
 $('free').onclick = () => start(false)
@@ -622,6 +635,7 @@ window.demolition = () => world && ({
   fallen: [...world.site.fallen], totals: [...world.site.totals], pieces: world.site.fragments.length,
   target: target.hit?.point.toArray(), kind: target.hit?.part?.kind, limb: !!target.hit?.limb, inRange: target.inRange,
   calls: world.renderer.info.render.calls, triangles: world.renderer.info.render.triangles,
+  debris: world.site.moving.size, clearing: world.site.clearing.length,
   awake: [...world.site.moving].filter(p => !p.body.isSleeping()).length,
   destroyed: { ...world.site.destroyed },
   fractured: world.site.shattered, ties: world.site.ties.size, lastContact, head: implement?.centre.toArray(),

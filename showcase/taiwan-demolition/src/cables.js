@@ -27,16 +27,16 @@ export function overheadLines(scene) {
       offsite: true, max: 1, value: 650 })
     count += n
   }
-  function draw({first, nodes, diameter, cut}) {
+  function draw({first, nodes, diameter, cut}, fade = 0) {
     for (let i=1; i<nodes.length; i++) {
-      if (i === cut) {
+      if (i === cut || fade === 1) {
         mesh.setMatrixAt(first+i-1,matrix.makeScale(0,0,0))
         continue
       }
       const a = nodes[i-1].p, b = nodes[i].p
       mid.lerpVectors(a,b,.5)
       delta.subVectors(b,a)
-      size.set(diameter,delta.length()+.009,diameter)
+      size.set(diameter*(1-fade),delta.length()+.009,diameter*(1-fade))
       turn.setFromUnitVectors(up,delta.normalize())
       mesh.setMatrixAt(first+i-1,matrix.compose(mid,turn,size))
     }
@@ -57,7 +57,7 @@ export function overheadLines(scene) {
         node.last.copy(node.rest)
       }
       Object.assign(span, { active: 0, cut: 0, left: false, right: false, hp: 1,
-        billed: 0, hidden: false, loose: false, sparks: 0 })
+        billed: 0, cleared: false, hidden: false, loose: false, sparks: 0 })
       draw(span)
     }
   }
@@ -113,6 +113,7 @@ export function overheadLines(scene) {
   function disconnect(pole, site) {
     const attached = ({rest}) => Math.abs(rest.x-pole.x)<.05 && Math.abs(rest.z-pole.z)<1.25
     for (const span of spans) {
+      if (span.cleared) continue
       const last = span.nodes.length-1
       const left = attached(span.nodes[0]), right = attached(span.nodes[last])
       if (!left && !right) continue
@@ -188,5 +189,16 @@ export function overheadLines(scene) {
       if (span.active > 0) { span.active--; draw(span) }
     }
   }
-  return {add, reset, step, ray, sever, impact, disconnect}
+  function clearDebris(queue) {
+    for (const span of spans) {
+      if (!span.cut || span.cleared) continue
+      span.active = span.sparks = 0
+      span.cleared = true
+      queue.push(span)
+    }
+  }
+  return {
+    add, reset, step, ray, sever, impact, disconnect, clearDebris, fadeWire: draw,
+    get hasDebris() { return spans.some(s => s.cut && !s.cleared) }
+  }
 }

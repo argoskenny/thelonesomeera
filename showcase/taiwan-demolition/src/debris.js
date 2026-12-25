@@ -4,14 +4,42 @@ import * as T from 'three'
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js'
 
 const tint = new T.Color()
+const shrink = new T.Vector3()
 const one = new T.Vector3(1, 1, 1)
 const mat = new T.Matrix4(), offset = new T.Matrix4()
 const rand = Math.random
 const signed = () => rand() * 2 - 1
 
-function batch(scene, geo, material, size, shadow = true) {
+// Dither rather than blend: rubble can share a draw call with an intact
+// wall, and overlapping fragments must still write depth during the fade.
+const fadingMaterials = new WeakSet()
+function dissolve(material) {
+  if (fadingMaterials.has(material)) return
+  fadingMaterials.add(material)
+  const compile = material.onBeforeCompile
+  const cacheKey = material.customProgramCacheKey()
+  material.customProgramCacheKey = () => cacheKey + '-dissolve'
+  material.onBeforeCompile = function(shader, renderer) {
+    compile.call(this,shader,renderer)
+    shader.vertexShader = 'attribute float clearing; varying float vClearing;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvClearing = clearing;')
+    shader.fragmentShader = 'varying float vClearing;\n' + shader.fragmentShader.replace(
+      '#include <clipping_planes_fragment>', `
+        #include <clipping_planes_fragment>
+        if (vClearing > 0.) {
+          float grain = fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+          if (grain < vClearing) discard;
+        }`)
+  }
+}
+
+function batch(scene, geo, material, size, solid = true) {
+  if (solid || fadingMaterials.has(material)) {
+    dissolve(material)
+    geo.setAttribute('clearing',new T.InstancedBufferAttribute(new Float32Array(size),1))
+  }
   const mesh = new T.InstancedMesh(geo, material, size)
-  mesh.castShadow = shadow
+  mesh.castShadow = solid
   mesh.receiveShadow = true
   mesh.frustumCulled = false
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -45,19 +73,23 @@ export function buildings(scene, parts, shadowReach) {
     })
   }
   for (const g of groups.values()) {
+    // Geometry prototypes may be shared by several independent batches.
+    const geometry = new T.BufferGeometry()
+    geometry.setIndex(g.geometry.index)
+    for (const [name,attr] of Object.entries(g.geometry.attributes)) geometry.setAttribute(name,attr)
+    g.geometry = geometry
     if (g.material.userData.erodible) {
-      g.geometry = g.geometry.clone()
       g.wounds = new T.InstancedBufferAttribute(new Float32Array(g.count*4),4)
       g.variant = new T.InstancedBufferAttribute(new Float32Array(g.count),1)
       g.geometry.setAttribute('wound',g.wounds)
       g.geometry.setAttribute('variant',g.variant)
     }
     if (g.material.userData.atlas) {
-      g.geometry = g.geometry.clone()
       g.crop = new T.InstancedBufferAttribute(new Float32Array(g.count*4),4)
       g.geometry.setAttribute('crop',g.crop)
     }
     g.mesh = batch(scene, g.geometry, g.material, g.count)
+    g.fade = g.geometry.getAttribute('clearing')
     g.mesh.count = 0
   }
   function insert(item) {
@@ -87,7 +119,7 @@ export function buildings(scene, parts, shadowReach) {
     if (i===last) return
     g.slots[i] = moved
     moved.slot = i
-    for (const attr of [g.mesh.instanceMatrix,g.mesh.instanceColor,g.crop,g.wounds,g.variant]) {
+    for (const attr of [g.mesh.instanceMatrix,g.mesh.instanceColor,g.crop,g.wounds,g.variant,g.fade]) {
       if (!attr) continue
       attr.copyAt(i,attr,last)
       attr.needsUpdate = true
@@ -112,20 +144,21 @@ export function buildings(scene, parts, shadowReach) {
       // Allow for trim overhang, rotating pieces and fixtures such as lamp arms.
       bounds.center.copy(p.pos)
       bounds.radius = p.half.length()+3
-      const culled = p.hidden || !view.intersectsSphere(bounds)
+      const culled = (p.hidden && !p.fade) || !view.intersectsSphere(bounds)
       // Separate thresholds prevent tiny fittings from switching each time
       // dynamic resolution or a small camera shake crosses the cutoff.
       const depth = -(viewMatrix[2]*p.pos.x+viewMatrix[6]*p.pos.y+viewMatrix[10]*p.pos.z+viewMatrix[14])
       const far = p.detailSize*focal < depth*(p.far ? 1.85 : 1.35)
       const omitTrim = lowQuality && p.trim && depth > (p.omitTrim ? 24 : 30)
       if (!force && p.culled===culled && (culled ||
-          (omitTrim===p.omitTrim && far===p.far && p.hp===p.drawnHp && (!p.loose || p.body.isSleeping())))) continue
+          (omitTrim===p.omitTrim && far===p.far && p.hp===p.drawnHp && (!p.loose || (!p.fade && p.body.isSleeping()))))) continue
       p.culled = culled
       p.drawnHp = p.hp
       p.far = far
       p.omitTrim = omitTrim
       mat.compose(p.pos,p.quat,one)
       if (p.bent) mat.multiply(distort)
+      if (p.fade) mat.scale(shrink.setScalar(1-p.fade**4))
       for (const item of p.graphics) {
         if (culled || (far && item.detail) || (omitTrim && item.trim)) {
           hide(item)
@@ -133,6 +166,10 @@ export function buildings(scene, parts, shadowReach) {
         }
         if (item.slot<0) insert(item)
         const {group,slot,local} = item
+        if (p.fade || group.fade.getX(slot)) {
+          group.fade.setX(slot,p.fade || 0)
+          group.fade.needsUpdate = true
+        }
         if (group.wounds) {
           const q = p.scar
           group.wounds.setXYZW(slot,q?.x || 0,q?.y || 0,q?.z || 0,q ? 1-p.hp/p.max : 0)
@@ -202,16 +239,21 @@ export function debris(scene, lowQuality = false) {
     new T.MeshStandardMaterial({ color: 0x743f23, metalness: .61, roughness: .56 }), fragmentLimit*2)
   const bar = new T.Matrix4()
   const fractured = [...chunks.values(), shards, bars]
+  function place(mesh, transform, p) {
+    if (p.fade) transform.scale(shrink.setScalar(1-p.fade**4))
+    mesh.geometry.attributes.clearing.setX(mesh.count,p.fade || 0)
+    mesh.setMatrixAt(mesh.count++,transform)
+  }
   function updateFractures(parts) {
     for (const mesh of fractured) mesh.count = 0
     for (const p of parts) {
-      if (p.hidden) continue
+      if (p.hidden && !p.fade) continue
       if (p.kind === 'glass') {
-        shards.setMatrixAt(shards.count++, mat.compose(p.pos, p.quat, p.half))
+        place(shards,mat.compose(p.pos,p.quat,p.half),p)
         continue
       }
       const piece = chunks.get(p.cell)
-      piece.setMatrixAt(piece.count++, mat.compose(p.pos, p.quat, p.scale))
+      place(piece,mat.compose(p.pos,p.quat,p.scale),p)
       if (lowQuality || p.kind === 'wall' || p.mass < 62) continue
       mat.compose(p.pos, p.quat, one)
       for (const side of [-1, 1]) {
@@ -220,10 +262,13 @@ export function debris(scene, lowQuality = false) {
         bar.scale(one.set(p.half.x*1.86 + .45 + .13*side, 1, 1))
         one.set(1, 1, 1)
         bar.setPosition(side*.07, p.half.y*.35*side, .038*side)
-        bars.setMatrixAt(bars.count++, offset.multiplyMatrices(mat, bar))
+        place(bars,offset.multiplyMatrices(mat,bar),p)
       }
     }
-    for (const mesh of fractured) if (mesh.count) mesh.instanceMatrix.needsUpdate = true
+    for (const mesh of fractured) if (mesh.count) {
+      mesh.instanceMatrix.needsUpdate = true
+      mesh.geometry.attributes.clearing.needsUpdate = true
+    }
   }
 
   const grit = batch(scene, brokenStone(), concrete, 1450, false)
@@ -360,5 +405,10 @@ export function debris(scene, lowQuality = false) {
     for (const mesh of [...pools, ...fractured]) mesh.count = 0
   }
   reset()
-  return { update, reset, burst, setQuality }
+  function clearDebris() {
+    for (const mesh of pools) for (const item of mesh.pool) {
+      if (item.life > 0) item.life = Math.min(item.life,.85)
+    }
+  }
+  return { update, reset, burst, setQuality, clearDebris }
 }

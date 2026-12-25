@@ -1,4 +1,6 @@
 const labels = {
+  cleanup: ['清除已拆除廢棄物', 'Clear demolition debris'],
+  clearing: ['清除中…', 'Clearing…'],
   quality: ['低畫質', 'Low graphics'],
   game: ['台灣建築拆除模擬器', 'Taiwan Demolition Simulator'],
   company: ['永安拆除工程', 'YONG AN DEMOLITION'],
