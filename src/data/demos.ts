@@ -78,7 +78,7 @@ export const demos: Demo[] = [
     imagePosition: "70% center",
     href: "/showcase/taiwan-demolition/index.html",
     tags: ["Three.js", "物理破壞", "台灣街景"],
-    model: "GPT-6 (Codex)",
+    model: "GPT 6.3 Astra",
     seo: {
       description: "《台灣建築拆除模擬器》讓你在台灣老街區操作大槌、電動破碎鎚、怪手和破壞球。用慢動作欣賞結構崩塌，或挑戰 6 分鐘限時拆除。支援鍵鼠及觸控。",
       imageAlt: "陽光下，黃色怪手正拆除永安大飯店的磁磚外牆，碎石從陽台落向街道。",
