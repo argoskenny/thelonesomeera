@@ -13,6 +13,7 @@ window.tleCopy = {
     "下降、降落": "Descend, fall",
     "不限時練習": "Free practice",
     "並重新整理頁面。": "And reorganize the pages",
+    "低畫質": "Low graphics",
     "伸縮陽傘": "Stretchable umbrella",
     "你只是在樹下散步，枝頭上的藍鵲卻可能覺得你離孩子太近了。育雛期間，親鳥會俯衝驅趕靠近巢的「不速之客」，有時一掠而過，腳爪就擦過了人的頭頂。": "You might just be walking under a tree, but a blue magpie may think you’re too close to its chicks. The parents swoop at intruders, sometimes brushing the tops of their heads with their claws.",
     "俯衝巴頭": "Dive attack",

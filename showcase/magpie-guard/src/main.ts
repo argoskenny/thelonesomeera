@@ -25,13 +25,21 @@ function fail(message: unknown) {
     '無法啟動公園，請確認瀏覽器支援 WebGL 2，並重新整理頁面。\n' + String(message)
 }
 const key = 'blueMagpie.guard.1'
+const qualityKey = 'blueMagpie.mobileLow'
 async function run() {
+  // Keep the mobile preference separate from the automatic slow-frame fallback.
+  let mobileLow = touch
+  try {
+    if (touch) mobileLow = localStorage.getItem(qualityKey) !== 'off'
+  } catch {}
   const scene = new T.Scene(),
     canvas = el('world') as HTMLCanvasElement
   const renderer = new T.WebGLRenderer({
     canvas,
     powerPreference: 'high-performance',
-    antialias: true,
+    // The full-quality lens has its own multisampled target. The default
+    // framebuffer's sample count cannot be changed by the mobile switch.
+    antialias: !touch,
     alpha: false,
   })
   renderer.toneMapping = T.AgXToneMapping
@@ -72,7 +80,7 @@ async function run() {
   }
   watch.onclick = () => watchNest(!closeup)
   let mode: Mode = 'load',
-    low = false,
+    low = mobileLow,
     scale = 1,
     time = 0,
     previous = 0,
@@ -89,22 +97,23 @@ async function run() {
   } catch {}
   const resize = () => {
     const w = innerWidth,
-      h = innerHeight
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, Math.sqrt((touch ? 1200000 : 2250000) / (w * h))) * scale,
-    )
+      h = innerHeight,
+      pixels = mobileLow ? 460800 : touch ? 1200000 : 2250000
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, Math.sqrt(pixels / (w * h))) * scale)
     renderer.setSize(w, h, false)
     cam.aspect = w / h
     cam.updateProjectionMatrix()
     hud.resize()
   }
+  const supportsLens = lens.enabled
+  if (mobileLow) lens.enabled = false
   resize()
   window.addEventListener('resize', resize)
   T.DefaultLoadingManager.onProgress = (_, n, total) =>
     (loadbar.style.width = Math.max(9, Math.round((n / total) * 85)) + '%')
   const [sun, land, grove, hero, brood] = await Promise.all([
     light(scene, renderer),
-    createLand(scene, renderer, obs),
+    createLand(scene, renderer, obs, mobileLow),
     createGrove(scene, obs, bird.wood),
     createHero(),
     createNest(scene, bird.wood),
@@ -235,7 +244,29 @@ async function run() {
     el('best').textContent = best.toLocaleString()
     audio.update(cam, [], 0, 0, null, 0)
   }
-  if (touch) bindTouch(canvas, input, pause)
+  const quality = el('quality')
+  if (touch) {
+    bindTouch(canvas, input, pause)
+    quality.hidden = false
+    function showQuality() {
+      quality.setAttribute('aria-checked', String(mobileLow))
+      document.body.toggleAttribute('data-mobile-low', mobileLow)
+    }
+    showQuality()
+    quality.onclick = () => {
+      mobileLow = !mobileLow
+      showQuality()
+      try {
+        localStorage.setItem(qualityKey, mobileLow ? 'on' : 'off')
+      } catch {}
+      low = mobileLow
+      slow = 0
+      scale = 1
+      lens.enabled = supportsLens && !mobileLow
+      land.setMobileLow(mobileLow)
+      resize()
+    }
+  }
   play.onclick = () => start()
   practice.onclick = () => start(true)
   el('homeMenu').onclick = () => {
@@ -289,7 +320,7 @@ async function run() {
         e.preventDefault()
         hud.stats = !hud.stats
       }
-      if (k === 'Enter' && e.target === el('ecology')) return
+      if (k === 'Enter' && (e.target === el('ecology') || e.target === quality)) return
       if (
         mode !== 'play' &&
         (k === 'Enter' || (mode === 'over' && k === 'KeyR') || (mode === 'pause' && k === 'KeyP'))
@@ -506,7 +537,7 @@ async function run() {
       }
       grove.update(time, cam, low)
       land.update(dt, time, cam, bird.pos, low)
-      sun(bird.pos, time, low)
+      sun(bird.pos, time, low, mobileLow)
       renderer.info.reset()
       lens.render(
         renderer,

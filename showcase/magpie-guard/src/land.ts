@@ -43,9 +43,12 @@ export async function light(scene: T.Scene, renderer: T.WebGLRenderer) {
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   let last = 0
-  return (p: T.Vector3, time: number, low: boolean) => {
+  return (p: T.Vector3, time: number, low: boolean, mobileLow: boolean) => {
     fog.density = 0.0051 - 0.0021 * smooth(14, 70, p.y)
+    // The baked canopy shade and the birds' contact shadows stay visible.
+    const shadows = !mobileLow
     if (
+      renderer.shadowMap.enabled !== shadows ||
       time < last ||
       time - last > (low ? 0.115 : 0.044) ||
       Math.abs(p.x - sun.target.position.x) > 0.8 ||
@@ -58,12 +61,13 @@ export async function light(scene: T.Scene, renderer: T.WebGLRenderer) {
         Math.round(p.z * 2) * 0.5,
       )
       sun.position.copy(focus).addScaledVector(sunDir, 36)
-      renderer.shadowMap.needsUpdate = true
+      sun.castShadow = renderer.shadowMap.enabled = shadows
+      renderer.shadowMap.needsUpdate = shadows
       last = time
     }
   }
 }
-function ground(scene: T.Scene, m: T.Texture[], windTime: { value: number }) {
+function ground(scene: T.Scene, m: T.Texture[], windTime: { value: number }, mobileLow: boolean) {
   const [grass, grassN, soil, soilN, brick, brickN] = m
   const mat = new T.MeshStandardMaterial({ map: grass, normalMap: grassN, roughness: 0.86 })
   mat.onBeforeCompile = (s) => {
@@ -140,7 +144,14 @@ function ground(scene: T.Scene, m: T.Texture[], windTime: { value: number }) {
           'normal=normalize(tbn*vec3(disturbance*.95,sqrt(1.-min(.9,dot(disturbance,disturbance)))));',
         )
   }
-  const g = new T.PlaneGeometry(174, 174, 496, 496).rotateX(-pi / 2),
+  const turf = new T.Mesh(groundGeometry(mobileLow), mat)
+  turf.receiveShadow = true
+  scene.add(turf)
+  return turf
+}
+function groundGeometry(mobileLow: boolean) {
+  const segments = mobileLow ? 248 : 496
+  const g = new T.PlaneGeometry(174, 174, segments, segments).rotateX(-pi / 2),
     p = g.attributes.position
   const mask = new Float32Array(p.count * 3)
   for (let i = 0; i < p.count; i++) {
@@ -157,9 +168,7 @@ function ground(scene: T.Scene, m: T.Texture[], windTime: { value: number }) {
   }
   g.setAttribute('terrainMask', new T.BufferAttribute(mask, 3))
   g.computeVertexNormals()
-  const turf = new T.Mesh(g, mat)
-  turf.receiveShadow = true
-  scene.add(turf)
+  return g
 }
 // Interpolated patches of dry and damp ground shared by the sod and blade roots.
 // A separate seed keeps the planting, path and landmark generation unaltered.
@@ -296,7 +305,7 @@ function blades(scene: T.Scene) {
   scene.add(mesh)
   return { mesh, state }
 }
-function scatter(scene: T.Scene) {
+function scatter(scene: T.Object3D) {
   const obj = new T.Object3D(),
     c = new T.Color()
   const geom = new T.BufferGeometry()
@@ -354,7 +363,7 @@ function scatter(scene: T.Scene) {
 
 // Creeping wood sorrel forms low, irregular colonies along the edge of the
 // grassy field. Each plant shares the same mesh and is under 14 cm tall.
-function sorrel(scene: T.Scene) {
+function sorrel(scene: T.Object3D) {
   const plant = new Batch(),
     random = rng(5577),
     green = new T.Color(0x648532)
@@ -646,9 +655,11 @@ async function wetland(scene: T.Scene, obs: Obstacle[], wood: T.Texture, woodN: 
   const shader = lake.material as T.ShaderMaterial
   shader.uniforms.size.value = 23
   shader.uniforms.drop = { value: new T.Vector3(0, 0, -50) }
+  shader.uniforms.mobileLow = { value: false }
   shader.fragmentShader =
-    'uniform vec3 drop;\n' +
+    'uniform vec3 drop; uniform bool mobileLow;\n' +
     shader.fragmentShader
+      .replace('vec3 reflectionSample =', 'vec3 reflectionSample = mobileLow ? vec3(.32,.49,.61) :')
       .replace(
         'vec3 diffuseLight =',
         'float age=time-drop.z;vec2 delta=worldPosition.xz-drop.xy;float len=length(delta); surfaceNormal.xz+=delta/(len+.01)*sin(54.*len-age*25.)*.21*exp(-abs(len-age*4.)*8.-max(0.,age)*7.);surfaceNormal=normalize(surfaceNormal);vec3 diffuseLight =',
@@ -660,13 +671,20 @@ async function wetland(scene: T.Scene, obs: Obstacle[], wood: T.Texture, woodN: 
     clock = 0,
     interval = 0.06
   lake.onBeforeRender = (...args) => {
+    // Avoid rendering the whole park a second time for the reflection.
+    if (shader.uniforms.mobileLow.value) return
     if (clock >= next) {
       next = clock + interval
       reflect(...args)
     }
   }
   return {
-    update(time: number, c: T.PerspectiveCamera, low: boolean) {
+    update(time: number, c: T.PerspectiveCamera, low: boolean, mobileLow: boolean) {
+      shader.uniforms.mobileLow.value = mobileLow
+      if (mobileLow) {
+        shader.uniforms.eye.value.copy(c.position)
+        next = 0
+      }
       clock = time
       interval = c.position.distanceTo(lake.position) < 15 ? (low ? 0.065 : 0.029) : low ? 0.32 : 0.14
       shader.uniforms.time.value = time * 0.28
@@ -676,7 +694,12 @@ async function wetland(scene: T.Scene, obs: Obstacle[], wood: T.Texture, woodN: 
     },
   }
 }
-export async function createLand(scene: T.Scene, renderer: T.WebGLRenderer, obs: Obstacle[]) {
+export async function createLand(
+  scene: T.Scene,
+  renderer: T.WebGLRenderer,
+  obs: Obstacle[],
+  mobileLow: boolean,
+) {
   const basis = new KTX2Loader().setTranscoderPath('./basis/').detectSupport(renderer)
   const jpg = new T.TextureLoader()
   const m = await Promise.all(
@@ -696,14 +719,23 @@ export async function createLand(scene: T.Scene, renderer: T.WebGLRenderer, obs:
   basis.dispose()
   const wet = wetland(scene, obs, m[6], m[7])
   const grass = blades(scene)
-  ground(scene, m, grass.state.clock)
-  scatter(scene)
-  sorrel(scene)
+  const turf = ground(scene, m, grass.state.clock, mobileLow)
+  const details = new T.Group()
+  scatter(details)
+  sorrel(details)
+  details.visible = !mobileLow
+  scene.add(details)
   const water = await wet
   const u = grass.state
   let w = 0
   return {
     ripple: water.ripple,
+    setMobileLow(on: boolean) {
+      mobileLow = on
+      details.visible = !on
+      turf.geometry.dispose()
+      turf.geometry = groundGeometry(on)
+    },
     wake(p: T.Vector3) {
       u.wake.value[w++ % 3].set(p.x, p.y, p.z, 1)
     },
@@ -712,8 +744,8 @@ export async function createLand(scene: T.Scene, renderer: T.WebGLRenderer, obs:
       u.birdP.value.copy(player)
       for (const sample of u.wake.value) sample.w = Math.max(0, sample.w - dt * 2.6)
       grass.mesh.visible = player.y < 12
-      grass.mesh.geometry.instanceCount = low ? 82000 : 132000
-      water.update(time, c, low)
+      grass.mesh.geometry.instanceCount = mobileLow ? 20000 : low ? 82000 : 132000
+      water.update(time, c, low, mobileLow)
     },
   }
 }

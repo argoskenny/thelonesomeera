@@ -12,6 +12,7 @@ const browser = await chromium.launch({
 })
 try {
   const p = await browser.newPage({
+    locale: 'zh-TW',
     viewport: { width: 393, height: 852 },
     isMobile: true,
     hasTouch: true,
@@ -21,6 +22,9 @@ try {
   const client = await p.context().newCDPSession(p),
     err = []
   p.on('pageerror', (e) => err.push(e.message))
+  p.on('console', (m) => {
+    if (m.type() === 'error') err.push(m.text())
+  })
   const shot = async (name) => p.screenshot({ path: dir + '/' + name + '.jpg', quality: 90 })
   const read = () => p.evaluate(() => window.__park.read())
   const tap = async (name) => p.locator(name).tap({ timeout: 4000 })
@@ -29,6 +33,22 @@ try {
   await p.waitForSelector('body[data-mode=menu]')
   await wait(900)
   await shot('menu')
+  const quality = p.getByRole('switch', { name: '低畫質' })
+  const checkLow = async () => {
+    const { low, lens, render } = await read()
+    assert.equal(await quality.getAttribute('aria-checked'), 'true')
+    assert(low && !lens && render[0] * render[1] <= 460800)
+  }
+  await checkLow()
+  await quality.tap()
+  const original = await read()
+  assert(!original.low && original.render[0] * original.render[1] > 1100000)
+  await p.reload()
+  await p.waitForSelector('body[data-mode=menu]')
+  assert.equal(await quality.getAttribute('aria-checked'), 'false')
+  assert.deepEqual((await read()).render, original.render)
+  await quality.press('Enter')
+  await checkLow()
   await tap('#birds')
   await wait(1050)
   assert((await read()).closeup)
@@ -62,6 +82,7 @@ try {
   await tap('#homeMenu')
   await p.setViewportSize({ width: 852, height: 393 })
   await wait(500)
+  await checkLow()
   await shot('wide')
   await tap('#practice')
   await wait(480)

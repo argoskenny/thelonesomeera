@@ -108,6 +108,38 @@ button:focus-visible {
 #sound.off .silence {
   display: block;
 }
+#quality[hidden],
+body:not([data-mode='menu']) #quality,
+body[data-closeup] #quality {
+  display: none;
+}
+#quality {
+  position: absolute;
+  right: 4.8%;
+  top: calc(5% + 52px);
+  padding: 0 12px;
+  height: 40px;
+  border: 1px solid #ffffff69;
+  border-radius: 24px;
+  background: #10231ed9;
+  font-size: 13px;
+  gap: 8px;
+}
+#quality::after {
+  content: '';
+  width: 32px;
+  height: 18px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 9px, white 6px, transparent 7px) #ffffff45;
+}
+#quality[aria-checked='true']::after {
+  background: radial-gradient(circle at 23px, #10231e 6px, transparent 7px) var(--sun);
+}
+@media (max-aspect-ratio: 1/1) {
+  #quality {
+    inset: auto auto calc(17% - 48px) 6%;
+  }
+}
 .options button:hover,
 #back:hover,
 #ok:hover {
@@ -434,6 +466,14 @@ dialog p.goal {
     bottom: 4%;
     left: 6%;
   }
+  @media (pointer: coarse) {
+    #homeMenu {
+      left: auto;
+      right: 6%;
+      bottom: max(4%, env(safe-area-inset-bottom));
+      min-height: 36px;
+    }
+  }
   .primary {
     min-width: 144px;
     padding: 0 3%;
@@ -532,6 +572,11 @@ body[data-mode='play'] #touch {
 }
 #touch button:active {
   transform: scale(0.89);
+}
+body[data-mobile-low] #touch button,
+body[data-mobile-low] .stick,
+body[data-mobile-low] .options button {
+  backdrop-filter: none;
 }
 #touch .break {
   top: 53px;
