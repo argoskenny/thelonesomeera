@@ -5,6 +5,15 @@ const nextConfig = {
     remotePatterns: [{ protocol: 'https', hostname: 'assets.uberdesigner.ai', pathname: '/easylog/**' }],
   },
   allowedDevOrigins: ['127.0.0.1'],
+  async headers() {
+    return [
+      "/showcase/_shared/assets/file-:hash([a-f0-9]{64}).:ext",
+      "/showcase/weight-of-silence/assets/david-:hash([a-f0-9]{64}).bin",
+    ].map(source => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }));
+  },
   async redirects() {
     return [
       { source: "/showcase/rongan-after-rain", destination: "/showcase/rongan-after-rain/index.html", permanent: false },

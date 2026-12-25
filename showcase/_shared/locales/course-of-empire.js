@@ -3,6 +3,8 @@ window.tleCopy = {
     "捲動畫面穿過美術館的金色畫框，跟著湯瑪斯・科爾的三幅油畫，看同一座港城從盛世走向荒蕪。": "Scroll through gilded frames to see the same port change across three paintings by Thomas Cole."
   },
   "zh": {
+    "Loading chapter…": "載入章節中…",
+    "Could not load chapter. Retry": "章節載入失敗，點此重試",
     "100 × 161 cm": "100 × 161 公分",
     "100,3 × 161,2 cm": "100.3 × 161.2 公分",
     "130,1 × 193 cm": "130.1 × 193 公分",

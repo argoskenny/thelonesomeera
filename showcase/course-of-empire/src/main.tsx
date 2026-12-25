@@ -10,5 +10,5 @@ flushSync(() => createRoot(root).render(<App />));
 // vendored three.js r186) starts once the markup is in the page, exactly as the original page's module script did.
 const engine = document.createElement('script');
 engine.type = 'module';
-engine.src = `${import.meta.env.BASE_URL}js/hero3d.js?v=41`;
+engine.src = `${import.meta.env.BASE_URL}js/hero3d.js?v=42`;
 document.body.append(engine);

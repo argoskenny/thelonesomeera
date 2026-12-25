@@ -1,3 +1,5 @@
+import { sharedAsset } from '../../_shared/materials.mjs';
+
 /** Licensed local field recordings. Two staggered loops crossfade over the join. */
 export class MarketAudio {
   context: AudioContext | null = null;
@@ -20,7 +22,7 @@ export class MarketAudio {
   }
   private async load(){
     const ctx=this.context!;
-    const buffers=await Promise.all(['hulin-market.mp3','guangzhou-night-market.mp3'].map(async p=>{const r=await fetch(`${import.meta.env.BASE_URL}audio/${p}`);if(!r.ok)throw Error(p);return ctx.decodeAudioData(await r.arrayBuffer());}));
+    const buffers=await Promise.all(['hulin-market.mp3','guangzhou-night-market.mp3'].map(async p=>{const r=await fetch(sharedAsset(`${import.meta.env.BASE_URL}audio/${p}`));if(!r.ok)throw Error(p);return ctx.decodeAudioData(await r.arrayBuffer());}));
     this.beds=buffers.map(buffer=>{const gain=ctx.createGain();gain.connect(this.master!);return{buffer,gain,next:ctx.currentTime+.1};});
   }
   private schedule(){

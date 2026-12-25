@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {mkdirSync, copyFileSync} from 'node:fs'
 import {build} from 'esbuild'
 import {readFileSync as read, writeFileSync} from 'node:fs'
@@ -21,10 +22,22 @@ const html = read('src/page.html','utf8')
   .replace('<!--MODEL-->', () => blocks.join('\n'))
   .replace('/*BUNDLE*/', () => script)
 const license=['THREE-LICENSE.txt','OFL.txt'].map(name=>read('assets/'+name,'utf8')).join('\n')
-writeFileSync('index.html',html+'\n<!--\n'+license.replaceAll('--','—')+'\n-->')
+const offline=html+'\n<!--\n'+license.replaceAll('--','—')+'\n-->'
+writeFileSync('index.html',offline)
 console.log('Built index.html',Math.round(html.length/1e4)/100,'MB')
 
 const output = '../../public/showcase/weight-of-silence'
-mkdirSync(output, { recursive: true })
-copyFileSync('index.html', output + '/index.html')
+// Keep individual responses small enough for browser caches on language switches.
+const blockSize = 4 * 1024 * 1024
+const files = []
+mkdirSync(output + '/assets', { recursive: true })
+for (let offset = 0; offset < model.length; offset += blockSize) {
+  const bytes = model.subarray(offset, offset + blockSize)
+  const file = 'assets/david-' + createHash('sha256').update(bytes).digest('hex') + '.bin'
+  files.push(file)
+  writeFileSync(output + '/' + file, bytes)
+}
+const online = offline.replace(blocks.join('\n'), '')
+  .replace('<script>' + loader, () => `<script data-model="${files.join(' ')}" data-block="${blockSize}">` + loader)
+writeFileSync(output + '/index.html', online)
 copyFileSync('assets/cover.webp', output + '/cover.webp')

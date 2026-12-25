@@ -30,6 +30,8 @@ test("release verification covers root checks, showcases, builds, and smoke", ()
 test("showcase dependency installation is complete and fail closed", () => {
   const installScript = read("scripts/ci-showcases.mjs");
 
+  const registry = read("scripts/showcase-projects.mjs");
+  assert.match(installScript, /import \{ projects \} from "\.\/showcase-projects\.mjs"/);
   for (const project of [
     "androidtest",
     "cod2",
@@ -40,7 +42,7 @@ test("showcase dependency installation is complete and fail closed", () => {
     "mini_fantasy",
     "taiwan_night_market",
   ]) {
-    assert.match(installScript, new RegExp(`"${project}"`));
+    assert.match(registry, new RegExp(`"${project}"`));
   }
 
   assert.match(installScript, /missing lockfile/);

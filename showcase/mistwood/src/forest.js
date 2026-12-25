@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import {height,baseHeight,path,width,river,bank,water,noise,rng,ramp} from './world.js'
-import {v,dir,add,tau,Batch,plantMaterials,woodyStrip,leaf,atlas} from './botany.js'
+import {v,dir,add,tau,Batch,woodyStrip,leaf,atlas} from './botany.js'
 const {abs,min,max,cos,sin,hypot,floor,sqrt}=Math
 const radius=96, cell=24
 const cells=2*radius/cell
@@ -558,10 +558,9 @@ function cropBed(mesh,x,z,reach,distance,quality){
   }
 }
 
-export async function forest(ctx){
+export function forest(ctx,materials){
   ctx.dew??=[]
   ctx.crowns??=[]
-  const materials=await plantMaterials(ctx)
   const tiles=planting(ctx),items=[]
   const {wood,foliage,woodDepth,leafDepth}=materials
   const chitin=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,side:THREE.DoubleSide})

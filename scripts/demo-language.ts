@@ -1,4 +1,5 @@
-import { existsSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
 import english from "../src/data/english.json";
 import { demos } from "../src/data/demos";
 import { aiHubCollections } from "../src/data/ai-hub-demos";
@@ -39,8 +40,10 @@ const extra: Record<string, [string, string]> = {
 export function languageTags(href: string) {
   const key = href.split("/")[2] ?? "selfiecat";
   const native = ["selfiecat", "taiwan_night_market", "rongan-after-rain", "trash-dash", "taiwan-demolition"].includes(key);
-  const dictionary = "/locales/" + key + ".js";
-  if (!native && !existsSync("public" + dictionary)) throw new Error("Missing " + dictionary);
+  // Production caches JavaScript for seven days, including unbundled dictionaries.
+  const file = "/locales/" + key + ".js";
+  const dictionary = native ? "" : file + "?v=" +
+    createHash("sha256").update(readFileSync("public" + file)).digest("hex").slice(0, 16);
   const title = copy.get(href)?.[0] ?? extra[href.slice("/showcase/".length).replace(/(\/index)?\.html$/, "")]?.[0];
   const localized = title ? ' data-title="' + title.replaceAll("&", "&amp;").replaceAll('"', "&quot;") + '"' : "";
   const links = key === "selfiecat" ? [] : [

@@ -1,4 +1,5 @@
 import { runInNewContext } from "node:vm";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
@@ -33,9 +34,13 @@ test("standalone demos and articles include language support", () => {
     const html = readFileSync("public" + href, "utf8");
     assert.equal(html.split('src="/language.js"').length, 2, href);
     if (!html.includes('data-native="true"')) {
-      const file = html.match(/src="(\/locales\/[^"]+.js)"/)?.[1];
-      assert.ok(file, href);
-      const messages = JSON.parse(readFileSync("public" + file, "utf8")
+      const file = "/locales/" + href.split("/")[2] + ".js";
+      const source = readFileSync("public" + file, "utf8");
+      const version = createHash("sha256").update(source).digest("hex").slice(0, 16);
+      const tag = `src="${file}?v=${version}"`;
+      const alternate = readFileSync("public" + href.replace(/\.html$/, ".en.html"), "utf8");
+      assert.ok(html.includes(tag) && alternate.includes(tag), href);
+      const messages = JSON.parse(source
         .replace(/^window.tleCopy = /, "").replace(/;\s*$/, ""));
       assert.ok(messages.en && messages.zh, href);
     }

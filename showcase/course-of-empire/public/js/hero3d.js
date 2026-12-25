@@ -938,6 +938,7 @@ class Film {
     const view = new DataView(buffer);
     this.count = view.getUint32(0, true);
     this.offsets = new Uint32Array(buffer, 4, this.count + 1);
+    if (!this.count || this.offsets[this.count] !== buffer.byteLength) throw new Error('Incomplete film');
     this.bytes = new Uint8Array(buffer);
     this.textures = new Map();
     this.pending = new Set();
@@ -981,7 +982,56 @@ function loadTexture(src, mirror) {
     return t;
   });
 }
+const el = (id) => document.getElementById(id);
 const films = [];
+const filmURL = i => `assets/film/ch${i + 1}-3d-${smallScreen ? '720' : 'hd'}.bin`;
+const loading = new Set(), failed = new Set();
+const filmStatus = el('filmStatus'), retry = el('filmRetry');
+let waitingFor = null;
+
+async function prepareFilm(i) {
+  if (films[i] || loading.has(i) || failed.has(i)) return;
+  loading.add(i);
+  try {
+    const response = await fetch(filmURL(i));
+    if (!response.ok) throw new Error(`Chapter ${i + 1}: HTTP ${response.status}`);
+    films[i] = new Film(await response.arrayBuffer());
+    films[i].want(0);
+    dirty = true;
+  } catch {
+    failed.add(i);
+  } finally {
+    loading.delete(i);
+  }
+}
+
+// Keep the timeline (including sound and captions) on the last available frame
+// when a fast scroll or chapter jump outruns the network. Scrolling back still works.
+const [first, second, third] = ['ch1', 'ch2', 'ch3'].map(id => moment(id) / T_TOTAL);
+function bufferedPosition(position) {
+  if (entered || hold) {
+    if (!films[1]) prepareFilm(1);
+    if (!films[2] && Math.max(position, target) >= first) prepareFilm(2);
+  }
+  const missing = position >= second && !films[1] ? 1 : position >= third && !films[2] ? 2 : null;
+  if (missing !== waitingFor) {
+    waitingFor = missing;
+    filmStatus.hidden = missing === null;
+  }
+  const error = missing !== null && failed.has(missing);
+  if (retry.hidden === error) {
+    retry.hidden = !error;
+    el('filmLoading').hidden = error;
+  }
+  if (missing === null) return position;
+  return (missing === 1 ? second : third) - 0.001 / T_TOTAL;
+}
+retry.addEventListener('click', () => {
+  if (waitingFor !== null) {
+    failed.delete(waitingFor);
+    prepareFilm(waitingFor);
+  }
+});
 let dirty = true;
 
 /* ---------- Camera ---------- */
@@ -1042,7 +1092,6 @@ if (finePointer) {
 const domLayers = [[$('#titles'), 9, 5], [$('#bodies'), 13, 7], [$('#centers'), 9, 5], [$('#card'), 13, 8], [$('.overlay__figure'), -18, -12], [$('.overlay__left'), 9, 5], [$('.overlay__right'), 9, 5]];
 
 /* ---------- Interface: the texts, the card, the rail, the original painting ---------- */
-const el = (id) => document.getElementById(id);
 const pos = (id, sec = 0) => moment(id, sec) / T_TOTAL;   // a moment as a scroll position, 0…1
 const filmsFrom = pos('ch1'), filmsTo = pos('out'), lastFrom = pos('out', 3.2), lastTo = pos('return', 0.3);   // where the scroll is given more weight (see update)
 const { CHAPTERS, CARD_RANGES, RAIL_RANGE, SCENES, AGAIN_RANGE, AGAIN_MS, HINT_AGAIN_RANGE, TOUCH_RANGES } = buildContent(pos, 1);
@@ -1181,6 +1230,7 @@ function update(dt) {
   // The film is a circle: its end is the hall it began in. Reaching the end puts the page back at the top, unseen.
   if (current >= 0.9995 && target >= 0.9995) { glide = null; window.scrollTo(0, 0); current = target = 0; }
   if (hold) current = target = clamp(hold.t / T_TOTAL);
+  current = bufferedPosition(current);
 
   const k2 = 1 - Math.exp(-dt * 3.2);
   pointer.sx += (pointer.x - pointer.sx) * k2; pointer.sy += (pointer.y - pointer.sy) * k2;
@@ -1568,7 +1618,7 @@ const Sound = (() => {
   };
 })();
 
-/* ---------- Start: load everything behind the preloader, then Enter ---------- */
+/* ---------- Start: load the hall and first film, then Enter ---------- */
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 const pre = el('preloader'), preCount = el('preCount'), preStatus = el('preStatus');
@@ -1577,6 +1627,7 @@ function track(promise) { const k = arrived.push(0) - 1; return promise.then((v)
 function bin(src) {     // a film, reporting how much of it has arrived
   const k = arrived.push(0) - 1;
   return fetch(src, { cache: 'no-cache' }).then(async (res) => {
+    if (!res.ok) throw new Error(`Film: HTTP ${res.status}`);
     const size = Number(res.headers.get('content-length')) || 0;
     if (!res.body || !size) { const b = await res.arrayBuffer(); arrived[k] = 1; return b; }
     const reader = res.body.getReader(), chunks = []; let got = 0;
@@ -1587,9 +1638,10 @@ function bin(src) {     // a film, reporting how much of it has arrived
     return data.buffer;
   });
 }
-let sceneReady = false, shown = 0;
+let sceneReady = false, startupFailed = false, shown = 0;
 const PRELOAD_MIN_MS = 4200, preStart = performance.now();
 function tickPreloader(now) {
+  if (startupFailed) return;
   const actual = arrived.reduce((a, b) => a + b, 0) / arrived.length * 100;
   const u = clamp((now - preStart) / PRELOAD_MIN_MS);
   const goal = Math.min(actual, (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2) * 100);
@@ -1635,16 +1687,15 @@ Promise.all([
   REAL_HALL ? null : track(loadTexture('assets/hall/plate-floor-base.webp', false)),
   track(loadTexture('assets/hall/painting.webp', false)),
   track(loadTexture('assets/hall/painting-desolation.webp', false)),
-  ...['ch1', 'ch2', 'ch3'].map((name) => bin(`assets/film/${name}-3d-${smallScreen ? '720' : 'hd'}.bin`)),
+  bin(filmURL(0)),
   probeBitmaps(),
   // the real hall: the pictures for its materials and the bust for its niches
   ...(REAL_HALL ? [...['floor', 'marble', 'plaster', 'bust', 'bust-normal', 'frame', 'frame-normal', 'frame-arm'].map((name) => track(loadTexture(`assets/hall/${name}.webp`, false))), track(fetch('assets/hall/bust.bin').then((r) => r.arrayBuffer()))] : []),
-]).then(async ([plate, ruin, floorBase, painting, painting2, ch1, ch2, ch3, , floor, marble, plaster, bustMap, bustNormal, frameMap, frameNormal, frameArm, bust]) => {
-  const buffers = [ch1, ch2, ch3];
+]).then(async ([plate, ruin, floorBase, painting, painting2, ch1, , floor, marble, plaster, bustMap, bustNormal, frameMap, frameNormal, frameArm, bust]) => {
   plateMaterial.uniforms.tPlate.value = plate; plateMaterial.uniforms.tRuin.value = ruin; plateMaterial.uniforms.tBase.value = floorBase;
   const pu = pictureMaterial.uniforms;
   pu.tPainting.value = painting; pu.tPainting2.value = painting2; pu.tA.value = painting; pu.tB.value = painting;
-  for (const buffer of buffers) films.push(new Film(buffer));
+  films[0] = new Film(ch1);
   films[0].want(0, 1);
   resize();
   window.addEventListener('resize', resize);
@@ -1661,5 +1712,6 @@ Promise.all([
     open(v) { opening = 0; opened = v; } };   // the opening after Enter, held at a given point (0 dark … 1 open)
 }).catch((err) => {
   console.error(err);
+  startupFailed = true;
   preStatus.textContent = 'Could not load';
 });

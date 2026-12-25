@@ -1,3 +1,4 @@
+import { useSharedMaterials } from '../../_shared/materials.mjs'
 import * as T from 'three'
 import { Lens } from './optics'
 import { createGrove } from './grove'
@@ -15,6 +16,7 @@ import { el, Hud } from './hud'
 type Mode = 'load' | 'menu' | 'play' | 'pause' | 'over'
 const verify = new URLSearchParams(location.search).has('verify')
 const asset = (window as any).magpieAsset as ((s: string) => string) | undefined
+useSharedMaterials(T.DefaultLoadingManager)
 if (asset) T.DefaultLoadingManager.setURLModifier(asset)
 function fail(message: unknown) {
   console.error(message)

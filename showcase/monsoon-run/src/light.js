@@ -1,3 +1,4 @@
+import { loadHDR } from '../../_shared/hdr.mjs'
 import * as T from 'three'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import {course,clamp,mix} from './course.js'
@@ -65,7 +66,7 @@ function transport(hdr){
 }
 export async function lighting(scene,renderer){
  const loader=new HDRLoader()
- const [hdr,clouds]=await Promise.all(['sunset_forest_2k.hdr','clouds.hdr'].map(f=>loader.loadAsync('./'+f)))
+ const [hdr,clouds]=await Promise.all(['sunset_forest_2k.hdr','clouds.hdr'].map(f=>loadHDR(loader,'./'+f)))
  const gi=transport(hdr)
  hdr.mapping=T.EquirectangularReflectionMapping
  scene.environment=hdr

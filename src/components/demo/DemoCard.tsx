@@ -34,7 +34,7 @@ export default async function DemoCard({
           sizes={
             featured
               ? "(max-width: 760px) 100vw, 75vw"
-              : "(max-width: 760px) 100vw, 45vw"
+              : "(max-width: 760px) 89vw, (max-width: 1824px) 44vw, 800px"
           }
           style={{ objectPosition: demo.imagePosition }}
         />

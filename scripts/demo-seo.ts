@@ -1,5 +1,6 @@
-// Final publish step for both copied and bundled demos. Keep scripts and base URLs intact.
+// Process runtime assets once before producing both language variants.
 import { readFileSync, writeFileSync } from "node:fs";
+import { collectMaterials, externalizeMedia } from "./shared-assets";
 import { languageTags, publishEnglish } from "./demo-language";
 import { demoPages } from "../src/data/demo-pages";
 import { SITE_NAME, SITE_ORIGIN } from "../src/lib/site-metadata";
@@ -7,9 +8,11 @@ import { SITE_NAME, SITE_ORIGIN } from "../src/lib/site-metadata";
 const escapeHtml = (value: string) => value.replaceAll("&", "&amp;")
   .replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
+const materials = collectMaterials();
 for (const page of demoPages) {
   const file = "public" + page.href;
-  const html = readFileSync(file, "utf8");
+  const source = readFileSync(file, "utf8");
+  const html = externalizeMedia(page.href, source);
   const head = html.match(/<head\b[^>]*>[\s\S]*?<\/head>/i)?.[0];
   if (!head) throw new Error("Missing head in " + file);
   const slug = page.href.replace(/^\/showcase\//, "").replace(/^\//, "")
@@ -27,6 +30,9 @@ for (const page of demoPages) {
   const alt = page.seo ? escapeHtml(page.seo.imageAlt) : title + (slug === "selfiecat" ? " preview" : " 預覽圖");
   const tags = [
     ...languageTags(page.href),
+    ...(materials[page.href] ? [
+      `<script type="application/json" id="tle-materials">${JSON.stringify(materials[page.href]).replaceAll("<", "\\u003c")}</script>`,
+    ] : []),
     ...(/name=["']viewport["']/i.test(head) ? [] :
       ['<meta name="viewport" content="width=device-width, initial-scale=1">']),
     '<link rel="canonical" href="' + url + '">',
@@ -93,6 +99,6 @@ for (const page of demoPages) {
   const updated = cleaned.replace(/<title>.*?<\/title>/i, () =>
     "<title>" + socialTitle + "</title>\n  " + tags.join("\n  "));
   const output = html.replace(head, () => updated);
-  if (updated !== head) writeFileSync(file, output);
+  if (output !== source) writeFileSync(file, output);
   publishEnglish(page.href, output, title);
 }

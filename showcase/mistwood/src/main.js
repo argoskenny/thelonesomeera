@@ -1,6 +1,9 @@
+import { useSharedMaterials } from '../../_shared/materials.mjs'
+import { loadHDR } from '../../_shared/hdr.mjs'
 import * as T from 'three'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { terrain } from './terrain.js'
+import { plantMaterials } from './botany.js'
 import { forest } from './forest.js'
 import { life } from './life.js'
 import { walker,views } from './walker.js'
@@ -17,6 +20,7 @@ async function progress(value,text){
   await tick()
 }
 async function run(){
+  useSharedMaterials(T.DefaultLoadingManager)
   if(globalThis.mistwoodAsset)T.DefaultLoadingManager.setURLModifier(globalThis.mistwoodAsset)
   const params=new URLSearchParams(location.search)
   const param=(name,fallback)=>params.has(name)&&Number.isFinite(+params.get(name))?+params.get(name):fallback
@@ -31,12 +35,12 @@ async function run(){
     waters:new T.Group(),ripples:{value:Array.from({length:12},()=>new T.Vector4(0,0,-999,0))}}
   scene.add(ctx.waters)
   const lighting=atmosphere(ctx),reflection=mirror(ctx)
-  const cloudPromise=new HDRLoader().loadAsync("./assets/clouds.hdr")
-  const hdrPromise=new HDRLoader().loadAsync('./assets/sunset_forest_2k.hdr')
+  const cloudPromise=loadHDR(new HDRLoader(), "./assets/clouds.hdr")
+  const hdrPromise=loadHDR(new HDRLoader(), './assets/sunset_forest_2k.hdr')
   await progress(13,'塑造溪谷')
-  const valley=await terrain(ctx)
+  const [valley,materials]=await Promise.all([terrain(ctx),plantMaterials(ctx)])
   await progress(32,'展開林冠')
-  const woods=await forest(ctx)
+  const woods=forest(ctx,materials)
   valley.bake?.()
   ctx.life=await life(ctx)
   await progress(56,'計算林間光照')

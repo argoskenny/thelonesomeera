@@ -1,3 +1,5 @@
+import { useSharedMaterials } from '../../_shared/materials.mjs'
+import { loadHDR } from '../../_shared/hdr.mjs'
 import { pixelRatio } from './quality.js'
 import { limits } from './street-layout.js'
 import * as T from 'three'
@@ -12,6 +14,7 @@ import { createEquipment } from './equipment.js'
 import { buildings, debris } from './debris.js'
 import { Site, initialize, tools, canBump } from './physics.js'
 
+useSharedMaterials(T.DefaultLoadingManager)
 const up = new T.Vector3(0, 1, 0)
 const dir = new T.Vector3(), temp = new T.Vector3(), origin = new T.Vector3()
 const pivot = new T.Vector3()
@@ -26,7 +29,7 @@ export async function createWorld(canvas, onEvent, lowQuality = false) {
   const scene = new T.Scene()
   scene.background = new T.Color(0xafd9ea)
   scene.fog = new T.FogExp2(0xb3bfca, 0.0072)
-  const sky = new HDRLoader().loadAsync(import.meta.env.BASE_URL + 'summer.hdr').then(map => {
+  const sky = loadHDR(new HDRLoader(), import.meta.env.BASE_URL + 'summer.hdr').then(map => {
     map.mapping = T.EquirectangularReflectionMapping
     scene.environment = scene.background = map
     scene.backgroundRotation.y = 1.4

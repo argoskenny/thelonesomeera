@@ -1,3 +1,4 @@
+import { useSharedMaterials } from '../../_shared/materials.mjs'
 import {DefaultLoadingManager} from 'three'
 import {world} from './world.js'
 import {Drive} from './drive.js'
@@ -5,6 +6,7 @@ import {createAudio} from './audio.js'
 import {interfaceLayer,clock} from './ui.js'
 import {course,clamp,smooth} from './course.js'
 
+useSharedMaterials(DefaultLoadingManager)
 if(globalThis.__monsoonAssets)DefaultLoadingManager.setURLModifier(u=>globalThis.__monsoonAssets[u]||u)
 const {min,max,abs}=Math
 const opts=new URLSearchParams(location.search),test=opts.has('lab')
@@ -19,7 +21,8 @@ function readBest(){
 const h=1/120
 const normal={gas:0,brake:0,turn:0,hand:false}
 async function run(){
- const ui=await interfaceLayer(),ctx=await world(),c=new Drive(),audio=createAudio()
+ const [ui,ctx]=await Promise.all([interfaceLayer(),world()])
+ const c=new Drive(),audio=createAudio()
  const g={car:c,phase:'menu',elapsed:0,penalty:0,cp:0,best:readBest(),record:false,mute:false,pad:false,hide:false,timer:0,fade:0,msg:0,message:''}
  g.touch=navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches
  const author=document.querySelector('#author')

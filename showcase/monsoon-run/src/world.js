@@ -2,7 +2,7 @@ import * as T from 'three'
 import {cg} from './contact.js'
 import {course,clamp,mix,smooth} from './course.js'
 import {lighting} from './light.js'
-import {ground} from './ground.js'
+import {ground,groundAssets} from './ground.js'
 import {post} from './post.js'
 import {createCar} from './car.js'
 import {createForest} from './forest.js'
@@ -26,8 +26,11 @@ export async function world(){
  car.root.add(lamps,lamps.target)
  scene.add(car.root)
  const vars={vehicle:{value:new T.Vector4()},heading:{value:new T.Vector2()},storm:{value:new T.Vector4()}}
- const [light,forest,falls]=await Promise.all([lighting(scene,renderer),createForest(scene,course),createFalls(scene,course)])
- const [terrain,bridge]=await Promise.all([ground(scene,light,vars),createBridge(scene,course,vars)])
+ const [light,forest,falls,assets]=await Promise.all([
+   lighting(scene,renderer),createForest(scene,course),createFalls(scene,course),groundAssets()
+ ])
+ const terrain=ground(scene,light,vars,assets)
+ const bridge=await createBridge(scene,course,vars)
  const signage=rally(scene)
  const storm=weather(scene,light.clouds,vars)
  const spray=createSpray(scene)

@@ -42,6 +42,18 @@ npm run verify:release
 
 `npm run verify` 會檢查主站與所有具測試／型別檢查的 showcase；`npm run verify:release` 還會重建全部發布輸出，啟動 production standalone server 並檢查主路由、文章與 demo。CI 另以 `npm run check:generated` 確認產物完整且沒有被 Git 追蹤。
 
+### 建置速度與快取
+
+- 日常開發可執行 `npm run build:changed`。首次會完整建置，之後只重新編譯輸入有變動或快取損壞的 Demo。每次都會清空 Demo 發布目錄、同步靜態檔案、產生雙語與 SEO 標籤並檢查產物。快取放在 `node_modules/.cache/tle-showcases/`，根目錄執行 `npm ci` 會清除它。
+- `npm run build:standalone`、`npm run build`、`npm run verify:release` 與部署流程一律完整建置，不讀取上述快取。安裝、建置和驗證各階段依 CPU 與記憶體同時處理 1 到 4 個專案。若要限制資源，可用 `TLE_JOBS=2 npm run verify:release`，設為 `1` 即逐一執行。任一專案失敗時會停止分派新工作，等執行中的工作結束後回傳失敗。
+- 新增獨立建置專案時，在 `scripts/showcase-projects.mjs` 登錄專案、檢查項目和需要同步的 `dist`，並加入對應的 `build:<project>` 指令。若編譯時會讀取專案目錄外的檔案，也要在 `scripts/showcase-cache.mjs` 的 `extraInputs` 登錄，讓來源變更時能更新快取。
+
+### 雙語頁面與共用素材
+
+- 完整建置和 `build:changed` 會先從每個 Demo 的原始輸出整理素材，再產生中英文頁面。`scripts/shared-assets.ts` 只處理已登錄的作品，依內容雜湊發佈到 `public/showcase/_shared/assets/`。更新素材後網址會隨內容改變，中英文頁面仍各有自己的網址、標題和分享資訊。
+- 3D 作品透過 Three.js 載入的材質和模型可在載入前呼叫 `useSharedMaterials`，環境錄音則透過 `sharedAsset` 取得網址。跨作品相同的檔案共用網址。單獨建置沒有對照表時沿用本地檔案。新增含內嵌媒體的作品前，先確認使用一般網址和傳統腳本，且沒有依賴內嵌資料格式或執行位置。
+- `npm run check:generated` 檢查雙語頁面引用和共用檔案的雜湊。請從 `showcase/` 修改來源，所有共用產物都會重新建立。
+
 常用的獨立 Demo 指令：
 
 ```bash

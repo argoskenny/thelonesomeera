@@ -234,6 +234,9 @@ async function start(trial) {
   if (requested) return
   requested = true
   timed = trial
+  // The reaction sheet is used only by the in-game HUD.
+  const sheet = new Image()
+  sheet.src = import.meta.env.BASE_URL + 'reactions.webp'
   audio.start()
   if (!world) {
     setMode('loading')

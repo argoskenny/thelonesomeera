@@ -209,7 +209,21 @@ svg { width: 1.35em; height: 1.35em; flex-shrink: 0; stroke-width: 1.8; }
 :is(.button-link, .text-link):hover svg { transform: translate(3px, -3px); }
 .text-link:hover::after { transform: scaleX(.55); }
 .about-callout {
-  background: linear-gradient(90deg, #09090966, transparent 72%), url("/images/era/peaks.webp") center 49% / cover;
+  position: relative;
+  isolation: isolate;
+  background: #090909;
+}
+.about-callout > img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 49%;
+}
+.about-callout::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #09090966, transparent 72%);
 }
 .about-callout .page-container {
   display: flex;
@@ -298,7 +312,7 @@ svg { width: 1.35em; height: 1.35em; flex-shrink: 0; stroke-width: 1.8; }
     min-height: 64px;
   }
   .site-nav--mobile .site-nav__link::before { right: 4px; }
-  .about-callout { background-position: 72% 50%; }
+  .about-callout > img { object-position: 72% 50%; }
   .about-callout .page-container {
     flex-direction: column;
     padding-block: 125px 36px;

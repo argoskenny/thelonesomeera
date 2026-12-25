@@ -1,3 +1,4 @@
+import { loadHDR } from '../../_shared/hdr.mjs'
 import * as T from 'three'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
@@ -17,7 +18,7 @@ function prepare(t: T.Texture, color = false) {
   return t
 }
 export async function light(scene: T.Scene, renderer: T.WebGLRenderer) {
-  const hdr = await new HDRLoader().loadAsync('./maps/sky.hdr')
+  const hdr = await loadHDR(new HDRLoader(), './maps/sky.hdr')
   hdr.mapping = T.EquirectangularReflectionMapping
   scene.background = hdr
   scene.backgroundRotation.y = 1.617

@@ -21,8 +21,6 @@ export function soundscape(ctx) {
   const eddies=ctx.colliders.filter(c=>c.top>level(c.z) && abs(c.x-river(c.z))<bank(c.z))
   let ac, master, hiss, enabled=false, lastFoot=-1, side=1, nextBird=1,
       nextInsect=1.8, nextBreak=16, lastPacket=-1, nextEddy=0, suspendTimer
-  const getPCM = fetch((globalThis.mistwoodAsset ?? (s=>s))('./assets/understory.wav'))
-    .then(r=>{ if(r.ok) return r.arrayBuffer() }).catch(()=>null)
 
   function mono(len) {return ac.createBuffer(1,len,rate)}
   function synth(duration, fn) {
@@ -72,6 +70,8 @@ export function soundscape(ctx) {
     const Audio=window.AudioContext || window.webkitAudioContext
     if(!Audio) return
     ac=new Audio()
+    const getPCM = fetch((globalThis.mistwoodAsset ?? (s=>s))('./assets/understory.wav'))
+      .then(r=>{ if(r.ok) return r.arrayBuffer() }).catch(()=>null)
     master=ac.createGain()
     master.gain.value=0
     const filter=ac.createBiquadFilter()

@@ -20,6 +20,10 @@
   <link rel="stylesheet" href="css/hero3d-responsive.css?v=2">
   <style>
     /* Only this page: its scroll length, and the note for a browser without WebGL 2. */
+    .film-status { position: absolute; bottom: 18%; left: 50%; translate: -50% 0; z-index: 12; background: #0f0b08e6; color: var(--paper); text-align: center; }
+    .film-status > * { display: block; padding: 16px; }
+    .film-status [hidden] { display: none; }
+    .film-status button { text-decoration: underline; text-underline-offset: 4px; }
     .scroll { height: 1450vh; }
     .no-gl { position: fixed; inset: 0; z-index: 31; display: none; place-items: center; text-align: center; background: var(--ink); color: var(--paper-70); padding: 24px; }
     .no-gl.is-on { display: grid; }

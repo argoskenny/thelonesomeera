@@ -26,6 +26,10 @@ export default function App() {
       <main className="stage" id="stage">
         {/* The whole picture is one WebGL canvas: the hall in 3D, then the film it flies into */}
         <canvas className="stage__canvas" id="gl" aria-hidden="true"></canvas>
+        <div className="film-status caps" id="filmStatus" role="status" hidden>
+          <span id="filmLoading">Loading chapter…</span>
+          <button id="filmRetry" type="button" hidden>Could not load chapter. Retry</button>
+        </div>
         <div className="fade fade--top" aria-hidden="true"></div>
         <div className="fade fade--bottom" aria-hidden="true"></div>
 

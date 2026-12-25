@@ -90,17 +90,20 @@ function material(textures,vars){
  }
  return mat
 }
-export async function ground(scene,light,vars){
+export async function groundAssets(){
  const names=['earth','earth-n','litter','litter-n','gravel','gravel-n','stone','stone-n','relief']
  const loaders=new T.TextureLoader(),tex={}
- await Promise.all(names.map(async(n,i)=>{
+ const maps=Promise.all(names.map(async(n,i)=>{
   const t=await loaders.loadAsync('./terrain/'+n+(i===8?'.png':'.jpg'))
   t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=i===8?2:4
   if(i%2===0&&i<8)t.colorSpace=T.SRGBColorSpace
   tex[['mud','earthN','leaves','leavesN','gravel','gravelN','rock','rockN','relief'][i]]={value:t}
  }))
+ const [model]=await Promise.all([new GLTFLoader().loadAsync('./terrain/boulders.glb'),maps])
+ return {tex,stone:model.scene.children}
+}
+export function ground(scene,light,vars,{tex,stone}){
  const mat=material(tex,vars),tiles=[]
- const stone=(await new GLTFLoader().loadAsync('./terrain/boulders.glb')).scene.children
  const stoneMat=stone[0].material
  stoneMat.color.setRGB(.31,.43,.342);stoneMat.roughness=.6
  const scatter=new T.MeshStandardMaterial({color:0xb7a789,roughness:.58})

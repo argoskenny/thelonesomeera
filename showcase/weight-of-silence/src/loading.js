@@ -7,6 +7,8 @@ window.silenceBoot = (() => {
   const label = panel.querySelector('.phase')
   const retry = panel.querySelector('button')
   const frame = document.querySelector('.frame')
+  const urls = document.currentScript.dataset.model?.split(' ')
+  const blockSize = Number(document.currentScript.dataset.block)
   const model = new Uint8Array(MODEL_BYTES)
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   let bytes = 0, target = 0, shown = 0, last = -1, pending = 0
@@ -52,6 +54,30 @@ window.silenceBoot = (() => {
   window.addEventListener('load', () => {
     if (!started) fail('作品讀取中斷，請重新載入。')
   }, {once:true})
+  async function download(url, index) {
+    const response = await fetch(url)
+    if (!response.ok) throw new Error('Sculpture HTTP ' + response.status)
+    const start = index * blockSize
+    const part = model.subarray(start, start + blockSize)
+    let offset = 0
+    function add(chunk) {
+      part.set(chunk, offset)
+      offset += chunk.length
+      bytes += chunk.length
+      advance(86 * bytes / model.length)
+    }
+    const reader = response.body?.getReader()
+    if (reader) {
+      while (true) {
+        const {done, value} = await reader.read()
+        if (done) break
+        add(value)
+      }
+    } else {
+      add(new Uint8Array(await response.arrayBuffer()))
+    }
+    if (offset !== part.length) throw new Error('Incomplete sculpture data')
+  }
   return {
     append(encoded) {
       if (failed) return
@@ -64,10 +90,16 @@ window.silenceBoot = (() => {
       advance(86 * bytes / PAYLOAD_BYTES)
       document.currentScript?.remove()
     },
-    takeModel() {
-      if (bytes !== model.length) throw new Error('Incomplete sculpture data')
+    async takeModel() {
       started = true
-      return model
+      try {
+        if (urls) await Promise.all(urls.map(download))
+        if (bytes !== model.length) throw new Error('Incomplete sculpture data')
+        return model
+      } catch (error) {
+        fail('作品讀取中斷，請重新載入。')
+        throw error
+      }
     },
     async stage(value, phase) {
       advance(value, phase)

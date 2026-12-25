@@ -231,7 +231,14 @@ try {
   assert.deepEqual(await scores.json(), [{ name: "Smoke", score: -50 }]);
   console.log("[smoke] Iron Pour submission and leaderboard verified");
 
+  // Group only identical requests, preserving explicit language and redirect routes.
+  const byRoute = new Map();
   for (const [route, expectedText] of checks) {
+    if (!byRoute.has(route)) byRoute.set(route, []);
+    byRoute.get(route).push(expectedText);
+  }
+
+  for (const [route, expectations] of byRoute) {
     const response = await fetch(`${baseUrl}${route}`, {
       headers: { "Accept-Language": "zh-TW" },
       redirect: "follow",
@@ -242,10 +249,11 @@ try {
     if (!response.ok) {
       throw new Error(`${route} returned HTTP ${response.status}`);
     }
-    if (!body.includes(expectedText)) {
+    const missing = expectations.filter(text => !body.includes(text));
+    if (missing.length) {
       const preview = body.replace(/\s+/g, " ").slice(0, 240);
       throw new Error(
-        `${route} did not include expected text: ${expectedText}\n` +
+        `${route} did not include expected text: ${missing.join(", ")}\n` +
           `Response URL: ${response.url}\n` +
           `Body preview: ${preview}`,
       );

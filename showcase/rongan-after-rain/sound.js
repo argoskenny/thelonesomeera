@@ -1,4 +1,5 @@
-const source = name => import.meta.env.BASE_URL+'audio/'+name+'.mp3';
+import { sharedAsset } from '../_shared/materials.mjs';
+const source = name => sharedAsset(import.meta.env.BASE_URL+'audio/'+name+'.mp3');
 
 export function createSound() {
   let context, master, tracks, running=false, volume=.55, zone=.5;

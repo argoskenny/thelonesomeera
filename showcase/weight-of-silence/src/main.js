@@ -27,7 +27,7 @@ const {lerp}=T.MathUtils
 const canvas=$('#world'),sound=new Sound()
 const boot=window.silenceBoot
 async function start(){
- const model=boot.takeModel()
+ const model=await boot.takeModel()
  await boot.stage(86,'解析材質')
  const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',alpha:false,antialias:false})
  const scene=new T.Scene()
