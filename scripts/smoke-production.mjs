@@ -197,6 +197,8 @@ const checks = [
   ["/showcase/suprise-demo/ginzan/", "銀山雪湯"],
   ["/showcase/suprise-demo/raohe/index.html", "GPT 6.2 Astra"],
   ["/", "The Lonesome Era"],
+  ["/", 'name="google-adsense-account" content="ca-pub-7672088727567232"'],
+  ["/ads.txt", "google.com, pub-7672088727567232, DIRECT, f08c47fec0942fa0"],
   ["/demo", "把想法做成"],
   ["/demo?lang=en", "Ideas you can play with"],
   ["/demo", "三代由 Astra 6.3 製作"],

@@ -32,6 +32,7 @@ export default async function RootLayout({
   return (
     <html lang={en ? "en" : "zh-Hant"} data-scroll-behavior="smooth">
       <head>
+        <meta name="google-adsense-account" content="ca-pub-7672088727567232" />
         <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
