@@ -1,5 +1,6 @@
 import { Vector3, MathUtils } from 'three'
 import { contracts, pitch, yard } from './street-layout.js'
+import { initialQuality, saveQuality } from './quality.js'
 import { createWorld } from './world.js'
 import { tools, stepSize, compensation } from './physics.js'
 import { SiteAudio } from './audio.js'
@@ -12,6 +13,8 @@ const audio = new SiteAudio()
 const toolButtons = [...document.querySelectorAll('[data-tool]')]
 const keys = new Set()
 const touch = matchMedia('(pointer: coarse)').matches
+let lowQuality = initialQuality(touch || navigator.userAgentData?.mobile === true ||
+  (navigator.maxTouchPoints > 0 && Math.min(screen.width,screen.height) < 768))
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
 const cash = n => (n < 0 ? '−NT$ ' : 'NT$ ') + Math.round(Math.abs(n)).toLocaleString('en-US')
 const timeLimit = 6 * 60
@@ -149,6 +152,7 @@ function panel() {
   const result = mode === 'lost' ? 'gone' : losses ? 'debts' : 'finish'
   sticker($('outcome'), guide ? '' : result)
   $('guide').innerHTML = guide ? lines.map(([key, name]) => '<div>' + t(key) + '<b>' + name + '</b></div>').join('') : ''
+  $('pauseQuality').hidden = !guide
   $('menu').hidden = help
   $('restart').hidden = !['pause', 'done'].includes(mode)
   show('resume', t(help ? 'close' : guide ? 'resume' : mode === 'done' ? 'overtime' : 'restart'))
@@ -208,6 +212,7 @@ function perspective() {
 function reset() {
   world.reset()
   audio.reset()
+  nextPlan = 0
   clearInput()
   Object.assign(player, { tool: 2, third: true, speed: 0, phase: 0, yaw: 0.558, pitch: 0.21 })
   // Leave room for the third-person camera inside the south fence.
@@ -308,7 +313,7 @@ function contact() {
 // North stays up. Plot the actual fence panels so breaches and the eight
 // entrances stay visible even from the opposite side of the block.
 const plan = $('plan').getContext('2d')
-let panels
+let panels, nextPlan
 function drawPlan(site) {
   panels ??= site.parts.filter(p=>p.kind==='fence')
   const middle = (yard.south+yard.north)/2
@@ -394,7 +399,10 @@ function feedback() {
 function hud() {
   const { site } = world
   worksiteProgress(site)
-  drawPlan(site)
+  if (!lowQuality || elapsed >= nextPlan) {
+    drawPlan(site)
+    nextPlan = elapsed + .1
+  }
   show('mode', t(timed ? 'demo' : 'demolition'))
   show('percent', (site.count && !pct() ? (100 * site.count / site.goal).toFixed(1) : pct()) + '%')
   $('progress').style.width = pct() + '%'
@@ -578,8 +586,22 @@ $('sound').onclick = () => {
 }
 if (!document.fullscreenEnabled) $('full').hidden = true
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+const qualityButtons = [$('quality'), $('pauseQuality')]
+function displayQuality() {
+  document.body.dataset.lowQuality = lowQuality
+  for (const button of qualityButtons) button.setAttribute('aria-pressed', lowQuality)
+}
+for (const button of qualityButtons) button.onclick = () => {
+  lowQuality = !lowQuality
+  saveQuality(lowQuality)
+  displayQuality()
+  world?.setQuality(lowQuality)
+}
+displayQuality()
 translate(false)
-prepared = createWorld(canvas, event).then(value => {
+prepared = createWorld(canvas, event, lowQuality).then(value => {
+  // The title switch is usable while the assets are still loading.
+  value.setQuality(lowQuality)
   world = value
   reset()
   target = world.aim(player)
@@ -592,7 +614,7 @@ prepared = createWorld(canvas, event).then(value => {
 })
 // Read-only observations for frame sampling and collision regression checks.
 window.demolition = () => world && ({
-  mode, timed, elapsed, timeLimit, slow, fps, tool: player.tool, third: player.third, phase: player.phase,
+  mode, timed, elapsed, timeLimit, slow, fps, lowQuality, tool: player.tool, third: player.third, phase: player.phase,
   position: player.position.toArray(), yaw: player.yaw, pitch: player.pitch, time: world.site.time,
   fallen: [...world.site.fallen], totals: [...world.site.totals], pieces: world.site.fragments.length,
   target: target.hit?.point.toArray(), kind: target.hit?.part?.kind, limb: !!target.hit?.limb, inRange: target.inRange,

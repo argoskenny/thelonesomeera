@@ -1,4 +1,5 @@
 const labels = {
+  quality: ['低畫質', 'Low graphics'],
   game: ['台灣建築拆除模擬器', 'Taiwan Demolition Simulator'],
   company: ['永安拆除工程', 'YONG AN DEMOLITION'],
   first: ['台灣建築', 'TAIWAN'], second: ['拆除模擬器', 'DEMOLITION'], third: ['', 'SIMULATOR'],

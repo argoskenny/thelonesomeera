@@ -26,6 +26,7 @@ export function buildings(scene, parts, shadowReach) {
   for (const p of parts) {
     p.graphics = []
     p.detailSize = 0
+    p.trim = false
     p.model.updateMatrixWorld()
     p.model.traverse(mesh => {
       if (!mesh.isMesh) return
@@ -34,9 +35,13 @@ export function buildings(scene, parts, shadowReach) {
       const group = groups.get(key)
       const extent = Math.max(mesh.scale.x,mesh.scale.y,mesh.scale.z)
       const detail = extent < .4
+      // Only thin fittings such as railings and pipes use the extra LOD.
+      const { x,y,z } = mesh.scale
+      const trim = x+y+z-extent < .21
+      if (trim) p.trim = true
       if (detail) p.detailSize = Math.max(p.detailSize,extent)
       const { tint:color, crop } = mesh.userData
-      p.graphics.push({ group, slot:-1, phase:group.count++, local:mesh.matrixWorld, detail, color, crop })
+      p.graphics.push({ group, slot:-1, phase:group.count++, local:mesh.matrixWorld, detail, trim, color, crop })
     })
   }
   for (const g of groups.values()) {
@@ -90,18 +95,18 @@ export function buildings(scene, parts, shadowReach) {
   }
   const distort = new T.Matrix4().makeShear(.065,.14,-.2,.07,.03,-.09)
   const view = new T.Frustum(), bounds = new T.Sphere()
-  return (camera,force=false,height=900) => {
+  return (camera,force=false,height=900,lowQuality=false) => {
     camera.updateMatrixWorld()
     view.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),
       camera.coordinateSystem,camera.reversedDepth)
     // Retain offscreen casters along the sun ray, including those beside
     // a distant road or behind the player. Rebuild from the camera each frame.
-    if (shadowReach) for (const plane of view.planes) {
+    if (shadowReach && !lowQuality) for (const plane of view.planes) {
       plane.constant += Math.max(0,-plane.normal.dot(shadowReach))
     }
     // A single distance cutoff made entire balconies lose all their
     // plants at once. Only omit detail when the largest piece is tiny.
-    const focal = height*camera.projectionMatrix.elements[5]/2
+    const focal = height*camera.projectionMatrix.elements[5]/(lowQuality ? 4 : 2)
     const viewMatrix = camera.matrixWorldInverse.elements
     for (const p of parts) {
       // Allow for trim overhang, rotating pieces and fixtures such as lamp arms.
@@ -112,15 +117,17 @@ export function buildings(scene, parts, shadowReach) {
       // dynamic resolution or a small camera shake crosses the cutoff.
       const depth = -(viewMatrix[2]*p.pos.x+viewMatrix[6]*p.pos.y+viewMatrix[10]*p.pos.z+viewMatrix[14])
       const far = p.detailSize*focal < depth*(p.far ? 1.85 : 1.35)
+      const omitTrim = lowQuality && p.trim && depth > (p.omitTrim ? 24 : 30)
       if (!force && p.culled===culled && (culled ||
-          (far===p.far && p.hp===p.drawnHp && (!p.loose || p.body.isSleeping())))) continue
+          (omitTrim===p.omitTrim && far===p.far && p.hp===p.drawnHp && (!p.loose || p.body.isSleeping())))) continue
       p.culled = culled
       p.drawnHp = p.hp
       p.far = far
+      p.omitTrim = omitTrim
       mat.compose(p.pos,p.quat,one)
       if (p.bent) mat.multiply(distort)
       for (const item of p.graphics) {
-        if (culled || (far && item.detail)) {
+        if (culled || (far && item.detail) || (omitTrim && item.trim)) {
           hide(item)
           continue
         }
@@ -165,7 +172,7 @@ export function smudge() {
   return new T.CanvasTexture(canvas)
 }
 
-export function debris(scene) {
+export function debris(scene, lowQuality = false) {
   const concrete = new T.MeshStandardMaterial({
     map: texture('aggregate'), roughness: .96, color: 0xd7ccbb
   })
@@ -205,7 +212,7 @@ export function debris(scene) {
       }
       const piece = chunks.get(p.cell)
       piece.setMatrixAt(piece.count++, mat.compose(p.pos, p.quat, p.scale))
-      if (p.kind === 'wall' || p.mass < 62) continue
+      if (lowQuality || p.kind === 'wall' || p.mass < 62) continue
       mat.compose(p.pos, p.quat, one)
       for (const side of [-1, 1]) {
         bar.makeRotationX(side * (p.half.y*14+1))
@@ -246,7 +253,7 @@ export function debris(scene) {
   }
   function emit(mesh, n, point, power) {
     for (let j = 0; j < n; j++) {
-      const item = mesh.pool[mesh.next++ % mesh.pool.length]
+      const item = mesh.pool[mesh.next++ % mesh.limit]
       item.pos.copy(point)
       item.v.set(signed(), rand() * 1.28, signed())
       item.angle = rand() * 6
@@ -266,7 +273,20 @@ export function debris(scene) {
       }
     }
   }
-  let budget = 130, clouds = 10
+  let budget, clouds
+  function replenish() {
+    budget = lowQuality ? 46 : 130
+    clouds = lowQuality ? 3 : 10
+  }
+  function setQuality(enabled) {
+    lowQuality = enabled
+    for (const mesh of pools) {
+      mesh.limit = enabled ? Math.ceil(mesh.pool.length / 3) : mesh.pool.length
+      for (let i = mesh.limit; i < mesh.pool.length; i++) mesh.pool[i].life = 0
+    }
+    replenish()
+  }
+  setQuality(lowQuality)
   function burst(kind, p, point, energy) {
     if (budget <= 0) return
     const size = kind === 'hit' ? Math.min(1.8, 0.65 + energy / 260) :
@@ -289,7 +309,8 @@ export function debris(scene) {
     updateFractures(parts)
     for (const mesh of pools) {
       let n = 0
-      for (const item of mesh.pool) {
+      for (let i = 0; i < mesh.limit; i++) {
+        const item = mesh.pool[i]
         if (item.life <= 0) continue
         item.life -= dt
         const t = Math.max(0, item.life / item.lifetime)
@@ -331,8 +352,7 @@ export function debris(scene) {
       }
     }
     fade.needsUpdate = true
-    budget = 130
-    clouds = 10
+    replenish()
   }
   const zAxis = new T.Vector3(0, 0, 1), velocity = new T.Vector3()
   function reset() {
@@ -340,5 +360,5 @@ export function debris(scene) {
     for (const mesh of [...pools, ...fractured]) mesh.count = 0
   }
   reset()
-  return { update, reset, burst }
+  return { update, reset, burst, setQuality }
 }

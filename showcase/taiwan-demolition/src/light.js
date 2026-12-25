@@ -13,7 +13,12 @@ export function createRenderer(canvas,camera) {
   const reversed = post && !!context.getExtension('EXT_clip_control')
   const renderer = new T.WebGLRenderer({canvas,context,...options,
     reversedDepthBuffer:reversed, logarithmicDepthBuffer:!reversed})
-  const render = post ? daylight(renderer,camera) : scene => renderer.render(scene,camera)
+  const effects = post && daylight(renderer,camera)
+  function render(scene, lowQuality) {
+    if (effects && !lowQuality) return effects(scene)
+    if (effects) renderer.info.reset()
+    renderer.render(scene,camera)
+  }
   return { renderer, render }
 }
 

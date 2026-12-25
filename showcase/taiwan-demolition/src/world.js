@@ -1,3 +1,4 @@
+import { pixelRatio } from './quality.js'
 import { limits } from './street-layout.js'
 import * as T from 'three'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
@@ -15,11 +16,10 @@ const up = new T.Vector3(0, 1, 0)
 const dir = new T.Vector3(), temp = new T.Vector3(), origin = new T.Vector3()
 const pivot = new T.Vector3()
 const narrow = () => innerWidth < 695
-export async function createWorld(canvas, onEvent) {
+export async function createWorld(canvas, onEvent, lowQuality = false) {
   const physics = initialize()
   const camera = new T.PerspectiveCamera(61, 1, 0.035, 265)
   const {renderer,render} = createRenderer(canvas,camera)
-  renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.04
@@ -37,12 +37,19 @@ export async function createWorld(canvas, onEvent) {
   const sun = sunlight(renderer.capabilities,narrow())
   scene.add(sun, sun.target, new T.HemisphereLight(0xbddfff, 0xffcd97, 0.39))
   let scale = 1
+  function lighting() {
+    renderer.shadowMap.enabled = sun.castShadow = !lowQuality
+    sun.intensity = lowQuality ? 3.65 : 5.05
+    // Blend the distant street into the haze before the far clipping plane.
+    scene.fog.density = lowQuality ? .018 : .0072
+    camera.far = lowQuality ? 135 : 265
+  }
+  lighting()
   function resize() {
     camera.aspect = innerWidth / innerHeight
     camera.fov = camera.aspect < 0.95 ? 83 : 67
     camera.updateProjectionMatrix()
-    const cap = Math.sqrt((narrow() ? 920000 : 2100000) / (innerWidth * innerHeight))
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65, cap) * scale)
+    renderer.setPixelRatio(pixelRatio(innerWidth,innerHeight,devicePixelRatio,scale,lowQuality))
     renderer.setSize(innerWidth, innerHeight, false)
   }
   resize()
@@ -57,7 +64,15 @@ export async function createWorld(canvas, onEvent) {
   const sync = buildings(scene, visuals, shadowReach)
   const effects = streetEffects(scene)
   const equipment = createEquipment(scene, camera)
-  const fx = debris(scene)
+  const fx = debris(scene,lowQuality)
+  function setQuality(enabled) {
+    if (enabled === lowQuality) return
+    lowQuality = enabled
+    scale = 1
+    lighting()
+    resize()
+    fx.setQuality(enabled)
+  }
   const cracks = fractureMarks(scene)
   await Promise.all([physics, sky, assets])
   const site = new Site(parts, obstacles, (kind, part, point, force) => {
@@ -74,7 +89,7 @@ export async function createWorld(canvas, onEvent) {
     effects.reset()
     fx.reset()
     cracks.reset()
-    sync(camera,true,canvas.height)
+    sync(camera,true,canvas.height,lowQuality)
   }
 
   // Follow from the left shoulder. Shorten the camera boom against buildings
@@ -158,11 +173,11 @@ export async function createWorld(canvas, onEvent) {
 
   function draw(dt) {
     syncTrees(false,site.time)
-    sync(camera,false,canvas.height)
+    sync(camera,false,canvas.height,lowQuality)
     effects.update(dt,camera)
     fx.update(dt, camera, site.fragments)
     cracks.update()
-    render(scene)
+    render(scene,lowQuality)
   }
   function adjust(fps) {
     const next = T.MathUtils.clamp(scale + (fps < 46 ? -0.12 : fps > 58 ? 0.045 : 0), 0.66, 1)
@@ -171,5 +186,5 @@ export async function createWorld(canvas, onEvent) {
       resize()
     }
   }
-  return { site, lines, camera, reset, aim, board, move, pose, draw, adjust, renderer }
+  return { site, lines, camera, setQuality, reset, aim, board, move, pose, draw, adjust, renderer }
 }
