@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#171916">
+  <title>台灣建築拆除模擬器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23ffc627'/%3E%3Cpath d='M1 25L8 7h8L9 25zm13 0 7-18h8l-7 18z'/%3E%3C/svg%3E">
+  <link rel="preload" href="/reactions.webp" as="image">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body data-screen="title">
+  <canvas id="view" tabindex="-1" data-label="game"></canvas>
+  <div id="shade"></div>
+  <section id="title">
+    <div id="company"><span class="stripes"></span><span data-t="company"></span></div>
+    <main>
+      <h1><span data-t="first"></span><span data-t="second"></span><span data-t="third"></span></h1>
+      <div class="subtitle"><i></i><span data-t="subtitle"></span></div>
+      <div id="modes">
+        <button class="primary" id="free"><svg viewBox="0 0 24 24"><path d="M6 3 20 12 6 21Z" fill="currentColor"/></svg><span data-t="free"></span></button>
+        <button id="challenge"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 2v3m7 2 2-2m-9 9 3-4"/></svg><span data-t="challenge"></span></button>
+      </div>
+      <button id="help"><svg viewBox="0 0 24 24"><path d="M8 5h8q4 0 5 5l1 7q0 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-7q1-5 5-5Z"/><path d="M6 11h4m-2-2v4m7-1h.1m2-2h.1"/></svg><span data-t="help"></span></button>
+    </main>
+    <footer><a href="https://thelonesomeera.com/" data-label="home"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>The Lonesome Era</a>
+      <span id="location"><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="address"></span></span>
+    </footer>
+  </section>
+  <div id="hud" hidden>
+    <section id="stats">
+      <div class="numbers"><span id="mode"></span><b id="percent"></b></div>
+      <div class="track"><div id="progress"></div></div>
+      <div class="numbers"><span data-t="worksite"></span><strong id="completed"></strong></div>
+      <div class="numbers"><span data-t="cost"></span><strong id="cost"></strong></div>
+      <div class="numbers" id="bill" hidden><span data-t="fine"></span><strong id="fine"></strong></div>
+      <div class="numbers"><span data-t="noise"></span><span id="meter"></span></div>
+      <canvas id="plan" width="288" height="276" data-label="plan"></canvas>
+    </section>
+    <div id="clock"></div>
+    <div id="bearing"></div>
+    <div id="combo"></div>
+    <div id="message" role="status" aria-atomic="true" hidden>
+      <i id="portrait" class="sticker" aria-hidden="true" hidden></i>
+      <div id="speech">
+        <div id="speaker" hidden><b id="voice"></b><span id="charge"></span></div>
+        <div id="quip"></div>
+        <i id="outburst" class="sticker" aria-hidden="true" hidden></i>
+      </div>
+    </div>
+    <div id="reticle"></div>
+    <div id="target"></div>
+    <div id="actions">
+      <button id="perspective"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg><span data-t="view"></span><kbd>V</kbd></button>
+      <button id="slow"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9M12 8v5l3 2M4 7h3M1 11h5"/></svg><span data-t="slow"></span><kbd>F</kbd></button>
+    </div>
+    <div id="tools">
+      <button data-tool="0"><kbd>1</kbd><svg viewBox="0 0 40 32"><path d="M6 28 22 12l3 3L9 31zM16 8l7-7 13 13-7 7z" fill="currentColor"/></svg><span data-t="hammer"></span></button>
+      <button data-tool="1"><kbd>2</kbd><svg viewBox="0 0 40 32"><path d="m18 2 15 10m-7-6-7 11m-6 13 5-9"/><path d="m21 6 7 5-8 12-7-5z" fill="currentColor"/></svg><span data-t="drill"></span></button>
+      <button data-tool="2"><kbd>3</kbd><svg viewBox="0 0 40 32"><rect x="2" y="24" width="23" height="5" rx="2.5"/><path d="M3 21h17v-9h-8l-2 4H3ZM17 12l11-9 8 14m0 0-6 3q1 5 8 4z" fill="currentColor"/><path d="M21 15 28 6"/></svg><span data-t="excavator"></span></button>
+      <button data-tool="3"><kbd>4</kbd><svg viewBox="0 0 40 32"><rect x="2" y="24" width="19" height="5" rx="2.5"/><path d="M3 21h15v-8H9l-3 4H3Z" fill="currentColor"/><path d="M14 12 31 2v14M18 14 28 5"/><circle cx="31" cy="21" r="6" fill="currentColor"/></svg><span data-t="ball"></span></button>
+    </div>
+    <div id="tip"></div>
+    <div id="stick"><i></i></div>
+    <button id="attack" data-t="attack"></button>
+  </div>
+  <section id="panel" hidden>
+    <div class="dialog">
+      <span class="stripes"></span>
+      <h2 id="heading"></h2>
+      <i id="outcome" class="sticker" aria-hidden="true" hidden></i>
+      <p id="report"></p>
+      <div id="guide"></div>
+      <div id="options">
+        <button id="resume" class="primary"></button>
+        <button id="restart" data-t="restart"></button>
+        <button id="menu" data-t="menu"></button>
+      </div>
+    </div>
+  </section>
+  <nav>
+    <button id="lang"></button>
+    <button id="sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+    <button id="full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    <button id="pause" hidden><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>
+  </nav>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>

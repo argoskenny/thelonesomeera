@@ -71,6 +71,21 @@ export const demos: Demo[] = [
   },
   {
     category: "遊戲",
+    title: "台灣建築拆除模擬器",
+    description:
+      "從騎樓的一根柱子下手，還是直接掄起破壞球？沿著民安街拆掉九棟廢棄大樓，按下慢動作，看樓板一層層垮下來。",
+    image: "/showcase/taiwan-demolition/cover.webp",
+    imagePosition: "70% center",
+    href: "/showcase/taiwan-demolition/index.html",
+    tags: ["Three.js", "物理破壞", "台灣街景"],
+    model: "GPT-6 (Codex)",
+    seo: {
+      description: "《台灣建築拆除模擬器》讓你在台灣老街區操作大槌、電動破碎鎚、怪手和破壞球。用慢動作欣賞結構崩塌，或挑戰 6 分鐘限時拆除。支援鍵鼠及觸控。",
+      imageAlt: "陽光下，黃色怪手正拆除永安大飯店的磁磚外牆，碎石從陽台落向街道。",
+    },
+  },
+  {
+    category: "遊戲",
     title: "藍鵲巴頭！｜台灣藍鵲護巢遊戲",
     description:
       "三隻雛鳥等你守護。從榕樹上俯衝，巴一下靠近鳥巢的路人，遇到撐傘的記得等他收傘！GPT 6.3 Astra 製作。",

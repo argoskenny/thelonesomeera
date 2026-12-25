@@ -61,6 +61,7 @@ test("sitemap lists canonical pages, the Hell Rider series and standalone articl
     "/about",
     "/demo/ai-hub",
     "/showcase/qingtian-lane/index.html",
+    "/showcase/taiwan-demolition/index.html",
     "/showcase/magpie-guard/index.html",
     "/showcase/monsoon-run/index.html",
     "/showcase/taipei-titans/index.html",

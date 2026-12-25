@@ -29,6 +29,11 @@ const tasks = [
     command: ["npm", "run", "build:qingtian-lane"],
   },
   {
+    name: "taiwan-demolition",
+    checkPath: "showcase/taiwan-demolition/package.json",
+    command: ["npm", "run", "build:taiwan-demolition"],
+  },
+  {
     name: "magpie-guard",
     checkPath: "showcase/magpie-guard/package.json",
     command: ["npm", "run", "build:magpie-guard"],
