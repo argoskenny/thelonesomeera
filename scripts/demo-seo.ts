@@ -91,7 +91,7 @@ for (const page of demoPages) {
   }
   const cleaned = head
     .replace(/\s*<link rel="alternate" hreflang="(?:zh-Hant|en)"[^>]*>/g, "")
-    .replace(/\s*<script src="\/(?:locales\/[^"]+|language.js)"[^>]*><\/script>/g, "")
+    .replace(/\s*<script src="\/(?:locales\/[^"]+|language\.js(?:\?v=[a-f0-9]+)?)"[^>]*><\/script>/g, "")
     .replace(/\s*<script type="application\/ld\+json" id="demo-work">[\s\S]*?<\/script>/g, "")
     .replace(/\s*<meta\s+(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/gi, "")
     .replace(/\s*<link rel="canonical"[^>]*>/gi, "")

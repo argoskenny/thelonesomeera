@@ -37,6 +37,9 @@ const extra: Record<string, [string, string]> = {
   shoot_the_duck: ["Top-down Shooter", "Move and shoot across a top-down battlefield."],
 };
 
+const languageScript = "/language.js?v=" +
+  createHash("sha256").update(readFileSync("public/language.js")).digest("hex").slice(0, 16);
+
 export function languageTags(href: string) {
   const key = href.split("/")[2] ?? "selfiecat";
   const native = ["selfiecat", "taiwan_night_market", "rongan-after-rain", "trash-dash", "taiwan-demolition"].includes(key);
@@ -52,8 +55,8 @@ export function languageTags(href: string) {
   ];
   return [
     ...links,
-    native ? '<script src="/language.js" data-native="true"></script>' :
-      `<script src="${dictionary}"></script><script src="/language.js"${localized}></script>`,
+    native ? `<script src="${languageScript}" data-native="true"></script>` :
+      `<script src="${dictionary}"></script><script src="${languageScript}"${localized}></script>`,
   ];
 }
 

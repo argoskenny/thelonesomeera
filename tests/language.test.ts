@@ -30,9 +30,11 @@ test("all catalogue cards have English copy", () => {
 });
 
 test("standalone demos and articles include language support", () => {
+  const version = createHash("sha256").update(readFileSync("public/language.js")).digest("hex").slice(0, 16);
+  const script = `src="/language.js?v=${version}"`;
   for (const { href } of demoPages) {
     const html = readFileSync("public" + href, "utf8");
-    assert.equal(html.split('src="/language.js"').length, 2, href);
+    assert.equal(html.split(script).length, 2, href);
     if (!html.includes('data-native="true"')) {
       const file = "/locales/" + href.split("/")[2] + ".js";
       const source = readFileSync("public" + file, "utf8");
@@ -44,13 +46,18 @@ test("standalone demos and articles include language support", () => {
         .replace(/^window.tleCopy = /, "").replace(/;\s*$/, ""));
       assert.ok(messages.en && messages.zh, href);
     }
-    if (href !== "/selfiecat.html") assert.ok(html.includes('hreflang="en"'), href);
+    if (href !== "/selfiecat.html") {
+      assert.ok(html.includes('hreflang="en"'), href);
+      const en = readFileSync("public" + href.replace(/\.html$/, ".en.html"), "utf8");
+      assert.equal(en.split(script).length, 2, href);
+    }
   }
   for (const { slug } of blogPosts) {
     const html = readFileSync("public/blog/" + slug + ".en.html", "utf8");
     assert.match(html, /<html lang="en">/);
     assert.match(html, /hreflang="zh-Hant"/);
-    assert.match(html, /src="\/language.js"/);
+    assert.equal(html.split(script).length, 2, slug);
+    assert.equal(readFileSync("public/blog/" + slug + ".html", "utf8").split(script).length, 2, slug);
   }
 });
 
