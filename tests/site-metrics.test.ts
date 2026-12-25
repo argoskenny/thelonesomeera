@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { runInNewContext } from "node:vm";
+
+const script = readFileSync("public/site-metrics.js", "utf8");
+
+function visit(path: string, hostname = "thelonesomeera.com", consent = "yes") {
+  const listeners: Record<string, () => void> = {};
+  const scripts: { src: string }[] = [];
+  const location = { pathname: path, hostname, origin: "https://" + hostname, search: "?email=private@example.org&utm_source=blog" };
+  const document = {
+    documentElement: { lang: "zh-Hant" },
+    title: "Example",
+    cookie: "tle-analytics=" + consent,
+    querySelector: () => null,
+    addEventListener() {},
+    head: { append: (node: { src: string }) => scripts.push(node) },
+    createElement: () => ({}),
+  };
+  const dataLayer: ArrayLike<unknown>[] = [];
+  const window = {
+    dataLayer,
+    addEventListener(key: string, fn: () => void) { listeners[key] = fn; },
+  };
+  Object.assign(window, { top: window });
+  const context = { window, document, location, URLSearchParams };
+  runInNewContext(script, context);
+  runInNewContext(script, context);
+  return {
+    scripts, dataLayer,
+    events: () => dataLayer.filter(row => row[0] === "event").map(row => row[1]),
+    navigate(next: string) {
+      location.pathname = next;
+      listeners["tle:navigation"]();
+    },
+  };
+}
+
+test("analytics skips previews and respects rejection", () => {
+  for (const result of [visit("/", "localhost"), visit("/", "www.thelonesomeera.com", "no")]) {
+    assert.equal(result.scripts.length, 0);
+    assert.deepEqual(result.events(), []);
+  }
+});
+
+test("one manual view per navigation, no demo views on the catalogue", () => {
+  const site = visit("/");
+  site.navigate("/");
+  site.navigate("/demo");
+  site.navigate("/blog");
+  site.navigate("/demo");
+  assert.equal(site.scripts.length, 1);
+  assert.deepEqual(site.events(), Array(4).fill("page_view"));
+  const commands = JSON.stringify(site.dataLayer);
+  assert.match(commands, /"send_page_view":false/);
+  assert.match(commands, /"campaign_source":"blog"/);
+  assert.doesNotMatch(commands, /private@example/);
+});
+
+test("standalone content shares a slug across languages", () => {
+  for (const suffix of [".html", ".en.html"]) {
+    const demo = visit("/showcase/inkverse/index" + suffix, "www.thelonesomeera.com");
+    assert.deepEqual(demo.events(), ["page_view", "demo_view"]);
+    assert.match(JSON.stringify(demo.dataLayer), /"content_slug":"inkverse"/);
+    const article = visit("/blog/inkverse-development" + suffix);
+    assert.deepEqual(article.events(), ["page_view", "article_view"]);
+    assert.match(JSON.stringify(article.dataLayer), /"content_slug":"inkverse-development"/);
+  }
+});

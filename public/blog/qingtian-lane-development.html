@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="從兩個街廓的步行路線，到鏡像攝影機與濕地材質，拆解 Three.js 如何讓倒影跟著腳步移動。">
+  <meta name="theme-color" content="#07111d">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://thelonesomeera.com/blog/qingtian-lane-development.html">
+  <link rel="alternate" type="application/rss+xml" title="The Lonesome Era Blog RSS" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="The Lonesome Era">
+  <meta property="og:title" content="《雨歇》製作筆記：青田十二巷的水窪裡，為什麼看得見整條街？ | The Lonesome Era">
+  <meta property="og:description" content="從兩個街廓的步行路線，到鏡像攝影機與濕地材質，拆解 Three.js 如何讓倒影跟著腳步移動。">
+  <meta property="og:url" content="https://thelonesomeera.com/blog/qingtian-lane-development.html">
+  <meta property="og:image" content="https://thelonesomeera.com/images/demo-og/qingtian-lane.jpg">
+  <meta property="og:image:alt" content="雨後的青田十二巷，街燈映在濕亮的路面上。">
+  <meta property="article:published_time" content="2026-12-25T00:00:00+08:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="《雨歇》製作筆記：青田十二巷的水窪裡，為什麼看得見整條街？ | The Lonesome Era">
+  <meta name="twitter:description" content="從兩個街廓的步行路線，到鏡像攝影機與濕地材質，拆解 Three.js 如何讓倒影跟著腳步移動。">
+  <meta name="twitter:image" content="https://thelonesomeera.com/images/demo-og/qingtian-lane.jpg">
+  <meta name="twitter:image:alt" content="雨後的青田十二巷，街燈映在濕亮的路面上。">
+  <title>《雨歇》製作筆記：青田十二巷的水窪裡，為什麼看得見整條街？ | The Lonesome Era</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/blog/article.css">
+  <link rel="alternate" hreflang="zh-Hant" href="https://thelonesomeera.com/blog/qingtian-lane-development.html">
+  <link rel="alternate" hreflang="en" href="https://thelonesomeera.com/blog/qingtian-lane-development.en.html">
+  <script src="/language.js" data-article="true"></script>
+</head>
+<body>
+  <a class="skip-link" href="#article">跳至文章內容</a>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="主要導覽">
+      <a class="brand" href="/" aria-label="The Lonesome Era 首頁">
+        <span class="brand-signal" aria-hidden="true"></span>
+        <span class="brand-label">The Lonesome Era</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="article" class="article-shell">
+    <article class="article-container">
+      <a href="/blog" class="back-button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>返回 Blog</span>
+      </a>
+
+      <h1 class="article-title">《雨歇》製作筆記：青田十二巷的水窪裡，為什麼看得見整條街？</h1>
+      <div class="article-meta">
+        <time class="article-date" datetime="2026-12-25">2026年12月25日</time>
+        <span class="article-category">互動設計</span>
+        <span class="article-reading-time">約 2 分鐘閱讀</span>
+      </div>
+      <div class="article-content">
+        <p>站在巷口，看著地上一點橘光，往左跨兩步。燈沒動，水窪也沒動，橘光卻滑到另一塊柏油上。再走近些，原本完整的亮帶斷成幾截。這兩個變化分別由場景裡的攝影機和路面的材質負責。</p>
+        <figure>
+          <img src="/images/demo-og/qingtian-lane.jpg" width="1200" height="630" alt="雨後的青田十二巷，街燈映在濕亮的路面上。">
+          <figcaption><a href="/showcase/qingtian-lane/index.html?lang=zh">開啟《雨歇｜青田十二巷》</a> · 製作模型 GPT 6.3 Astra</figcaption>
+        </figure>
+
+        <h2>先畫一張可以走的地圖</h2>
+        <p>十二巷和十六巷像梯子的兩根長邊，青田街、五弄和松風巷把它們接起來。五條路的中心線加起來約 339 公尺。把它畫成這樣，馬上就有一個可供檢查的路口，沿著五弄往返，兩次看到的是同一組房子，光源卻落在身體不同側。</p>
+        <p>步行範圍還得跟建築對得起來。雜貨店的騎樓和廟埕可以走進去，店面與廟階則是邊界。自動逛街的路線重走一次五弄，全程約 375 公尺。這段重複的路很適合拿來檢查從背面看會不會露出場景破綻。</p>
+
+        <h2>把第二台攝影機放到地下</h2>
+        <p>在 road.js 裡，路面高度是零。每次更新倒影，就把眼睛的位置、望向的方向和頭頂朝向一起映過這個平面。只把位置搬到地下，低頭時就會穿幫，因為鏡頭還在看原來的方向。</p>
+        <p>鏡像鏡頭的視野多開六度，把街景先畫進一張紋理。接著用鏡頭的投影矩陣，替路面上的每個位置找到對應的顏色。這樣一來，抬頭看見的屋簷即使已經離開主畫面，低頭還是有機會在水裡看見它。</p>
+
+        <h2>讓柏油把光打散</h2>
+        <p>把這張紋理直接貼滿地面，整條巷子就像鋪了玻璃。路面著色器用積水深淺壓暗底色，再依濕度和觀看角度混入反光，沿著天空倒映的方向拉出模糊。於是，同一盞燈跨過水窪邊緣時，亮度和輪廓會一起改變。</p>
+        <p>試著按 2 切到車燈視角，先左右挪動，再原地低頭。第一次找倒影的位置，第二次看亮帶邊緣。把兩個動作分開，就能看清楚是哪一層在起作用。</p>
+
+        <p>延伸閱讀　<a href="/blog/taiwan-demolition-development.html">《台灣建築拆除模擬器》開發記：敲掉一根柱子，樓上何時該垮？</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <a class="brand" href="/">
+          <span class="brand-signal" aria-hidden="true"></span>
+          <span class="brand-label">The Lonesome Era</span>
+        </a>
+        <p class="footer-copy">寫程式，也保留生活的溫度。</p>
+        <a class="footer-privacy" href="/about/privacy?lang=zh">隱私權政策</a>
+      </div>
+      <ul class="footer-nav" aria-label="頁尾導覽">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

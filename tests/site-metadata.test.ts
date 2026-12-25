@@ -59,6 +59,7 @@ test("sitemap lists canonical pages, the Hell Rider series and standalone articl
     "/demo",
     "/blog",
     "/about",
+    "/about/privacy",
     "/demo/ai-hub",
     "/showcase/qingtian-lane/index.html",
     "/showcase/taiwan-demolition/index.html",
@@ -78,7 +79,7 @@ test("sitemap lists canonical pages, the Hell Rider series and standalone articl
     "/showcase/hell-rider-taipei/index.html",
   ];
 
-  assert.equal(entries.length, 5 + demoPages.length + blogPosts.length);
+  assert.equal(entries.length, 6 + demoPages.length + blogPosts.length);
   assert.equal(new Set(urls).size, urls.length);
   for (const route of canonicalRoutes.concat(demoPages.map(page => page.href))) {
     const url = `${SITE_ORIGIN}${route}`;

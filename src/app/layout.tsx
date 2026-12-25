@@ -4,6 +4,7 @@ import {
   SITE_NAME,
   SITE_ORIGIN,
 } from "@/lib/site-metadata";
+import Script from "next/script";
 import "./globals.css";
 import { siteCopy } from "@/lib/copy";
 
@@ -33,7 +34,10 @@ export default async function RootLayout({
       <head>
         <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script src="/site-metrics.js" strategy="afterInteractive" />
+      </body>
     </html>
   );
 }

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="從三幅拼貼的取樣方式，談拖曳錯版、長按鏡射，以及主圖消失時該怎麼檢查。">
+  <meta name="theme-color" content="#07111d">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://thelonesomeera.com/blog/afterimage-development.html">
+  <link rel="alternate" type="application/rss+xml" title="The Lonesome Era Blog RSS" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="The Lonesome Era">
+  <meta property="og:title" content="《殘像》的電子版畫：拖開紅藍套色，再把拼貼摺成萬花筒 | The Lonesome Era">
+  <meta property="og:description" content="從三幅拼貼的取樣方式，談拖曳錯版、長按鏡射，以及主圖消失時該怎麼檢查。">
+  <meta property="og:url" content="https://thelonesomeera.com/blog/afterimage-development.html">
+  <meta property="og:image" content="https://thelonesomeera.com/images/demo-og/afterimage.jpg">
+  <meta property="og:image:alt" content="桃紅底色上的黑白雕像、眼睛與紅唇拼貼。">
+  <meta property="article:published_time" content="2026-12-25T00:00:00+08:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="《殘像》的電子版畫：拖開紅藍套色，再把拼貼摺成萬花筒 | The Lonesome Era">
+  <meta name="twitter:description" content="從三幅拼貼的取樣方式，談拖曳錯版、長按鏡射，以及主圖消失時該怎麼檢查。">
+  <meta name="twitter:image" content="https://thelonesomeera.com/images/demo-og/afterimage.jpg">
+  <meta name="twitter:image:alt" content="桃紅底色上的黑白雕像、眼睛與紅唇拼貼。">
+  <title>《殘像》的電子版畫：拖開紅藍套色，再把拼貼摺成萬花筒 | The Lonesome Era</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/blog/article.css">
+  <link rel="alternate" hreflang="zh-Hant" href="https://thelonesomeera.com/blog/afterimage-development.html">
+  <link rel="alternate" hreflang="en" href="https://thelonesomeera.com/blog/afterimage-development.en.html">
+  <script src="/language.js" data-article="true"></script>
+</head>
+<body>
+  <a class="skip-link" href="#article">跳至文章內容</a>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="主要導覽">
+      <a class="brand" href="/" aria-label="The Lonesome Era 首頁">
+        <span class="brand-signal" aria-hidden="true"></span>
+        <span class="brand-label">The Lonesome Era</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="article" class="article-shell">
+    <article class="article-container">
+      <a href="/blog" class="back-button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>返回 Blog</span>
+      </a>
+
+      <h1 class="article-title">《殘像》的電子版畫：拖開紅藍套色，再把拼貼摺成萬花筒</h1>
+      <div class="article-meta">
+        <time class="article-date" datetime="2026-12-25">2026年12月25日</time>
+        <span class="article-category">互動設計</span>
+        <span class="article-reading-time">約 2 分鐘閱讀</span>
+      </div>
+      <div class="article-content">
+        <p>曾有一次，《殘像》的頁面開了，字也在，最重要的主圖卻不見了。這個現象很適合拿來理解作品的結構。畫面上像是同一張海報的標題、紙紋和雕像，其實要走過不同的繪製步驟。</p>
+        <figure>
+          <img src="/images/demo-og/afterimage.jpg" width="1200" height="630" alt="桃紅底色上的黑白雕像、眼睛與紅唇拼貼。">
+          <figcaption><a href="/showcase/afterimage/index.html?lang=zh">開啟《殘像》</a> · 製作模型 GPT 6.3 Astra</figcaption>
+        </figure>
+
+        <h2>把拼貼放進一張可以重複取樣的圖</h2>
+        <p>作品把圖片和字型打包進 HTML。繪製拼貼時，著色器從圖版指定的矩形區域取色。到了下一道處理，已經組好的畫面又成了一張可以取色的紋理。想拉動紙面上的眼睛，這時只要決定每一點該去哪裡拿顏色。</p>
+        <p>把這個做法想成用一張透明格紙覆在海報上。每個格子原來都讀正下方的顏色，現在靠近手指的格子改讀旁邊，遠處維持原位。拖著走，這團偏移就會沿著手勢移動。</p>
+
+        <h2>只讓兩個色版走偏</h2>
+        <p>程式先依流向算出一個橫跨筆勢的偏移量。位移夠大時，紅色從原座標加上偏移的位置讀，藍色從減去偏移的位置讀，綠色留在中間。黑白交界處兩邊反差大，一點點距離就能把顏色拉出來。</p>
+        <p>可以先拖過一大片平坦的底色，再用相同速度穿過雕像輪廓。前者附近的格子顏色相近，後者卻一邊取到黑、一邊取到白。兩次套色偏移相似，視覺強度相差很大。</p>
+
+        <h2>長按，把角度摺回同一片扇形</h2>
+        <p>按住約兩秒，鏡射範圍從按住的位置展開。著色器把方向角摺進一片扇形，讓相鄰區塊往相反方向取樣。讀取的仍是正在變動的拼貼，所以其中一個紙片移動，整圈花紋都會跟著變。</p>
+
+        <h2>頁面能開，畫也畫出來了嗎？</h2>
+        <p>當時兩個網址回傳的檔案內容一致，仍不足以定位問題。碰到這種狀況，我會先看圖版是否解碼並上傳到顯示卡，再單獨顯示第一道拼貼，最後接回套色和鏡射。每一步都對照實際畫面，就能縮小主圖消失的範圍。</p>
+
+        <p>延伸閱讀　<a href="/blog/monsoon-run-development.html">《暴雨林道》開發記：第 235 公尺，右前輪先碰到水</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <a class="brand" href="/">
+          <span class="brand-signal" aria-hidden="true"></span>
+          <span class="brand-label">The Lonesome Era</span>
+        </a>
+        <p class="footer-copy">寫程式，也保留生活的溫度。</p>
+        <a class="footer-privacy" href="/about/privacy?lang=zh">隱私權政策</a>
+      </div>
+      <ul class="footer-nav" aria-label="頁尾導覽">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

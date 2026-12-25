@@ -10,6 +10,86 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    title: "《雨歇》製作筆記：青田十二巷的水窪裡，為什麼看得見整條街？",
+    slug: "qingtian-lane-development",
+    excerpt:
+      "從兩個街廓的步行路線，到鏡像攝影機與濕地材質，拆解 Three.js 如何讓倒影跟著腳步移動。",
+    category: "互動設計",
+    date: "2026-12-25",
+    dateLabel: "2026 / 12 / 25",
+    readingTime: "2 分鐘",
+  },
+  {
+    title: "《台灣建築拆除模擬器》開發記：敲掉一根柱子，樓上何時該垮？",
+    slug: "taiwan-demolition-development",
+    excerpt:
+      "用民安街的九棟樓測試材質破壞、支撐傳遞與碎石清理，讓同一把大槌敲出三種結果。",
+    category: "遊戲製作",
+    date: "2026-12-25",
+    dateLabel: "2026 / 12 / 25",
+    readingTime: "2 分鐘",
+  },
+  {
+    title: "《藍鵲巴頭！》的返巢路線，為什麼不能直接畫一條直線？",
+    slug: "magpie-guard-development",
+    excerpt:
+      "從校園撐傘的畫面出發，把護巢做成九十秒的飛行遊戲，再用去程的轉彎解決回程卡樹的問題。",
+    category: "遊戲製作",
+    date: "2026-12-25",
+    dateLabel: "2026 / 12 / 25",
+    readingTime: "2 分鐘",
+  },
+  {
+    title: "《垃圾車！等我一下！》怎麼把差兩步就追上的焦慮做成遊戲？",
+    slug: "trash-dash-development",
+    excerpt:
+      "從十八公尺的起跑差距、分段衝刺到兩袋垃圾的出手時機，拆開三晚追車的節奏。",
+    category: "遊戲製作",
+    date: "2026-12-25",
+    dateLabel: "2026 / 12 / 25",
+    readingTime: "2 分鐘",
+  },
+  {
+    title: "《霧都獵影》從屋頂跑進熔爐，第一人稱的雙手該怎麼動？",
+    slug: "steamrunner-development",
+    excerpt:
+      "從能繞路的棧橋到必須接上鉤索的深井，記錄第三關的設計與跑步手勢的修改。",
+    category: "遊戲製作",
+    date: "2026-12-25",
+    dateLabel: "2026 / 12 / 25",
+    readingTime: "2 分鐘",
+  },
+  {
+    title: "《墨境》裡的一筆墨，怎麼在鬆手後游成兩尾魚？",
+    slug: "inkverse-development",
+    excerpt:
+      "拆解 WebGL 2 水墨畫裡的流場、筆壓和長按判定，看看兩尾魚如何從同一滴墨分開。",
+    category: "互動設計",
+    date: "2026-12-25",
+    dateLabel: "2026 / 12 / 25",
+    readingTime: "2 分鐘",
+  },
+  {
+    title: "《殘像》的電子版畫：拖開紅藍套色，再把拼貼摺成萬花筒",
+    slug: "afterimage-development",
+    excerpt:
+      "從三幅拼貼的取樣方式，談拖曳錯版、長按鏡射，以及主圖消失時該怎麼檢查。",
+    category: "互動設計",
+    date: "2026-12-25",
+    dateLabel: "2026 / 12 / 25",
+    readingTime: "2 分鐘",
+  },
+  {
+    title: "《暴雨林道》開發記：第 235 公尺，右前輪先碰到水",
+    slug: "monsoon-run-development",
+    excerpt:
+      "沿著龍瀑橋前的一灘水，從四輪取樣、積水阻力一路拆到護欄碰撞和手機操控。",
+    category: "遊戲製作",
+    date: "2026-12-25",
+    dateLabel: "2026 / 12 / 25",
+    readingTime: "2 分鐘",
+  },
+  {
     title: "🌙 和 GPT 6 Astra 一起逛夜市：用 Blender × Three.js 做一個 3D 漫遊世界",
     slug: "taiwan-night-market-development",
     excerpt:

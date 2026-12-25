@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="從十八公尺的起跑差距、分段衝刺到兩袋垃圾的出手時機，拆開三晚追車的節奏。">
+  <meta name="theme-color" content="#07111d">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://thelonesomeera.com/blog/trash-dash-development.html">
+  <link rel="alternate" type="application/rss+xml" title="The Lonesome Era Blog RSS" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="The Lonesome Era">
+  <meta property="og:title" content="《垃圾車！等我一下！》怎麼把差兩步就追上的焦慮做成遊戲？ | The Lonesome Era">
+  <meta property="og:description" content="從十八公尺的起跑差距、分段衝刺到兩袋垃圾的出手時機，拆開三晚追車的節奏。">
+  <meta property="og:url" content="https://thelonesomeera.com/blog/trash-dash-development.html">
+  <meta property="og:image" content="https://thelonesomeera.com/images/demo-og/trash-dash.jpg">
+  <meta property="og:image:alt" content="穿著藍白拖的主角提著垃圾袋追趕黃色垃圾車。">
+  <meta property="article:published_time" content="2026-12-25T00:00:00+08:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="《垃圾車！等我一下！》怎麼把差兩步就追上的焦慮做成遊戲？ | The Lonesome Era">
+  <meta name="twitter:description" content="從十八公尺的起跑差距、分段衝刺到兩袋垃圾的出手時機，拆開三晚追車的節奏。">
+  <meta name="twitter:image" content="https://thelonesomeera.com/images/demo-og/trash-dash.jpg">
+  <meta name="twitter:image:alt" content="穿著藍白拖的主角提著垃圾袋追趕黃色垃圾車。">
+  <title>《垃圾車！等我一下！》怎麼把差兩步就追上的焦慮做成遊戲？ | The Lonesome Era</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/blog/article.css">
+  <link rel="alternate" hreflang="zh-Hant" href="https://thelonesomeera.com/blog/trash-dash-development.html">
+  <link rel="alternate" hreflang="en" href="https://thelonesomeera.com/blog/trash-dash-development.en.html">
+  <script src="/language.js" data-article="true"></script>
+</head>
+<body>
+  <a class="skip-link" href="#article">跳至文章內容</a>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="主要導覽">
+      <a class="brand" href="/" aria-label="The Lonesome Era 首頁">
+        <span class="brand-signal" aria-hidden="true"></span>
+        <span class="brand-label">The Lonesome Era</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="article" class="article-shell">
+    <article class="article-container">
+      <a href="/blog" class="back-button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>返回 Blog</span>
+      </a>
+
+      <h1 class="article-title">《垃圾車！等我一下！》怎麼把差兩步就追上的焦慮做成遊戲？</h1>
+      <div class="article-meta">
+        <time class="article-date" datetime="2026-12-25">2026年12月25日</time>
+        <span class="article-category">遊戲製作</span>
+        <span class="article-reading-time">約 2 分鐘閱讀</span>
+      </div>
+      <div class="article-content">
+        <p>垃圾車就在前面，手上還有兩袋。這時候最難忍住的動作是一直按著衝刺。偏偏，等車真的靠站，你可能已經沒力氣跑完最後幾公尺。</p>
+        <figure>
+          <img src="/images/demo-og/trash-dash.jpg" width="1200" height="630" alt="穿著藍白拖的主角提著垃圾袋追趕黃色垃圾車。">
+          <figcaption><a href="/showcase/trash-dash/index.html?lang=zh">開啟《垃圾車！等我一下！》</a> · 製作模型 GPT 6.3 Astra</figcaption>
+        </figure>
+
+        <h2>用公尺量緊張感</h2>
+        <p>每晚開局，主角站在零點，垃圾車領先十八公尺。差距超過四十五公尺就追丟了。換句話說，開場可以花掉的距離只有二十七公尺。撞一次路障損失多少，直接看車尾離你多遠就知道。</p>
+        <p>追車測試刻意安排了兩個跑法。一路慢跑，就算完美閃過所有障礙也會落後。只衝一次同樣追不上。要把兩袋都送出去，得在路通的時候加速，放開按鍵回氣，再把下一段體力用在靠站前。</p>
+
+        <h2>從貓的輪廓到撞上的代價</h2>
+        <p>試玩後，貓和施工路障的造型都重做過，垃圾車的巡航速度也調快了，撞到東西後減速的時間拉長。這些改動得放在一起看。懲罰越重，玩家越需要在還能換道的距離認出眼前那團東西。</p>
+        <p>道路、車道和碰撞共用同一條彎道。遊戲邏輯每秒推進 120 個小步，避免螢幕更新較慢時一步跨過窄障礙。另一道檢查則確保同一個障礙不會在角色穿過它的幾幀裡連續扣好幾次。</p>
+
+        <h2>追上以後，留一次挽救的機會</h2>
+        <p>靠站後，跳躍鍵改成投袋。按下的那一刻就記住白點位置，接著才播放垃圾袋飛出去的動作。投歪了會花時間，袋子還在。車開走，也能再追下一站。</p>
+        <p>三晚的瞄準容許值依序是 0.60、0.44、0.40。下一次可以刻意在白點剛進綠區時出手，再和第三晚比較。同樣是追上車，最後那一下得越來越準。</p>
+
+        <p>延伸閱讀　<a href="/blog/steamrunner-development.html">《霧都獵影》從屋頂跑進熔爐，第一人稱的雙手該怎麼動？</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <a class="brand" href="/">
+          <span class="brand-signal" aria-hidden="true"></span>
+          <span class="brand-label">The Lonesome Era</span>
+        </a>
+        <p class="footer-copy">寫程式，也保留生活的溫度。</p>
+        <a class="footer-privacy" href="/about/privacy?lang=zh">隱私權政策</a>
+      </div>
+      <ul class="footer-nav" aria-label="頁尾導覽">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

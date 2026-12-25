@@ -270,6 +270,7 @@ svg { width: 1.35em; height: 1.35em; flex-shrink: 0; stroke-width: 1.8; }
 .site-footer__inner p { margin: 0; }
 .site-footer__brand { font-weight: 600; }
 .site-footer__copyright { color: var(--muted); font: 12px/1.9 var(--font-mono); }
+.site-footer__privacy { display: inline-block; padding-block: 6px; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
 .footer-nav a { font-size: 16px; }
 .footer-actions { gap: 8px; }
 .site[data-motion="on"] .reveal-section {

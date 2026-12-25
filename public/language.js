@@ -36,6 +36,13 @@
     return;
   }
 
+  // Load only after the article language redirect has been resolved.
+  document.addEventListener("DOMContentLoaded", () => {
+    const metrics = document.createElement("script");
+    metrics.src = "/site-metrics.js";
+    document.head.append(metrics);
+  });
+
   function controls() {
     if (config.native) return;
     const picker = document.querySelector("#langSelect") ||

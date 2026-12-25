@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="從能繞路的棧橋到必須接上鉤索的深井，記錄第三關的設計與跑步手勢的修改。">
+  <meta name="theme-color" content="#07111d">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://thelonesomeera.com/blog/steamrunner-development.html">
+  <link rel="alternate" type="application/rss+xml" title="The Lonesome Era Blog RSS" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="The Lonesome Era">
+  <meta property="og:title" content="《霧都獵影》從屋頂跑進熔爐，第一人稱的雙手該怎麼動？ | The Lonesome Era">
+  <meta property="og:description" content="從能繞路的棧橋到必須接上鉤索的深井，記錄第三關的設計與跑步手勢的修改。">
+  <meta property="og:url" content="https://thelonesomeera.com/blog/steamrunner-development.html">
+  <meta property="og:image" content="https://thelonesomeera.com/images/demo-og/steamrunner.jpg">
+  <meta property="og:image:alt" content="《霧都獵影》的黃銅護腕與迎面逼近的機械巨獸。">
+  <meta property="article:published_time" content="2026-12-25T00:00:00+08:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="《霧都獵影》從屋頂跑進熔爐，第一人稱的雙手該怎麼動？ | The Lonesome Era">
+  <meta name="twitter:description" content="從能繞路的棧橋到必須接上鉤索的深井，記錄第三關的設計與跑步手勢的修改。">
+  <meta name="twitter:image" content="https://thelonesomeera.com/images/demo-og/steamrunner.jpg">
+  <meta name="twitter:image:alt" content="《霧都獵影》的黃銅護腕與迎面逼近的機械巨獸。">
+  <title>《霧都獵影》從屋頂跑進熔爐，第一人稱的雙手該怎麼動？ | The Lonesome Era</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/blog/article.css">
+  <link rel="alternate" hreflang="zh-Hant" href="https://thelonesomeera.com/blog/steamrunner-development.html">
+  <link rel="alternate" hreflang="en" href="https://thelonesomeera.com/blog/steamrunner-development.en.html">
+  <script src="/language.js" data-article="true"></script>
+</head>
+<body>
+  <a class="skip-link" href="#article">跳至文章內容</a>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="主要導覽">
+      <a class="brand" href="/" aria-label="The Lonesome Era 首頁">
+        <span class="brand-signal" aria-hidden="true"></span>
+        <span class="brand-label">The Lonesome Era</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="article" class="article-shell">
+    <article class="article-container">
+      <a href="/blog" class="back-button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>返回 Blog</span>
+      </a>
+
+      <h1 class="article-title">《霧都獵影》從屋頂跑進熔爐，第一人稱的雙手該怎麼動？</h1>
+      <div class="article-meta">
+        <time class="article-date" datetime="2026-12-25">2026年12月25日</time>
+        <span class="article-category">遊戲製作</span>
+        <span class="article-reading-time">約 2 分鐘閱讀</span>
+      </div>
+      <div class="article-content">
+        <p>在第一人稱跑酷裡，玩家看不見自己的步幅，卻一直看得見手腕。衝刺幾步，舉手朝金環射出鉤索，再鬆手飛過斷橋。只要手還在照著跑步的拍子擺，繩索的起點就會跟著晃。</p>
+        <figure>
+          <img src="/images/demo-og/steamrunner.jpg" width="1200" height="630" alt="《霧都獵影》的黃銅護腕與迎面逼近的機械巨獸。">
+          <figcaption><a href="/showcase/steamrunner/index.html?lang=zh">開啟《霧都獵影》</a> · 製作模型 GPT 6.3 Astra Max</figcaption>
+        </figure>
+
+        <h2>先讓玩家有路可以繞</h2>
+        <p>第一關從鐘樓出發。紅旗和金箭頭標方向，黃銅飾條標出能走壁的位置，空中的金環留給鉤索。五處分岔都保留側邊棧橋。玩家可以先從安全的路線看清楚另一邊落腳的位置，第二趟再試捷徑。</p>
+        <p>第二關「潮汐要塞」把這個選擇接到登船倒數。三個藍心金環各能多換一秒，讓最後的供電時間從 13.5 秒拉長到 16.5 秒。每個環只能充一次，從檢查點重來還保有充過的電。</p>
+
+        <h2>第三關撤掉側路</h2>
+        <p>第二關試玩後，第三關改往室內發展。到了熔爐禁區，玩家得從右牆蹬出去，在半空接上金環，擺過鉤點才鬆手。先前可以選擇跳過的技巧，現在要連著用。滑過最後一道低樑，機械巨獸饕餮會從隧道裡迎面衝來。</p>
+
+        <h2>讓跑步動作懂得退場</h2>
+        <p>接下來的試玩要求很具體，跑步的手勢要自然，原有的鉤索和噴射動作要保留。actors.js 另外計算一層地面擺臂。腳踩地、沒有走壁、翻越或滑行時，速度才會帶起這一層。鉤索掛上或發動突進，這份擺幅直接歸零。</p>
+        <p>驗收時可以把問題拆成兩個。先在不同幀率下比較手部位置和手指彎曲程度，找出切換動作時的偏移。再親自跑一趟，看準備起跳的瞬間，手腕會不會剛好擋住下一個落點。第一項能量測，第二項得看著畫面做決定。</p>
+
+        <p>延伸閱讀　<a href="/blog/inkverse-development.html">《墨境》裡的一筆墨，怎麼在鬆手後游成兩尾魚？</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <a class="brand" href="/">
+          <span class="brand-signal" aria-hidden="true"></span>
+          <span class="brand-label">The Lonesome Era</span>
+        </a>
+        <p class="footer-copy">寫程式，也保留生活的溫度。</p>
+        <a class="footer-privacy" href="/about/privacy?lang=zh">隱私權政策</a>
+      </div>
+      <ul class="footer-nav" aria-label="頁尾導覽">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

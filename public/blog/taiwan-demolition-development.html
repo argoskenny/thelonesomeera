@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="用民安街的九棟樓測試材質破壞、支撐傳遞與碎石清理，讓同一把大槌敲出三種結果。">
+  <meta name="theme-color" content="#07111d">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://thelonesomeera.com/blog/taiwan-demolition-development.html">
+  <link rel="alternate" type="application/rss+xml" title="The Lonesome Era Blog RSS" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="The Lonesome Era">
+  <meta property="og:title" content="《台灣建築拆除模擬器》開發記：敲掉一根柱子，樓上何時該垮？ | The Lonesome Era">
+  <meta property="og:description" content="用民安街的九棟樓測試材質破壞、支撐傳遞與碎石清理，讓同一把大槌敲出三種結果。">
+  <meta property="og:url" content="https://thelonesomeera.com/blog/taiwan-demolition-development.html">
+  <meta property="og:image" content="https://thelonesomeera.com/images/demo-og/taiwan-demolition.jpg">
+  <meta property="og:image:alt" content="民安街的怪手、磁磚外牆與掉落的碎塊。">
+  <meta property="article:published_time" content="2026-12-25T00:00:00+08:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="《台灣建築拆除模擬器》開發記：敲掉一根柱子，樓上何時該垮？ | The Lonesome Era">
+  <meta name="twitter:description" content="用民安街的九棟樓測試材質破壞、支撐傳遞與碎石清理，讓同一把大槌敲出三種結果。">
+  <meta name="twitter:image" content="https://thelonesomeera.com/images/demo-og/taiwan-demolition.jpg">
+  <meta name="twitter:image:alt" content="民安街的怪手、磁磚外牆與掉落的碎塊。">
+  <title>《台灣建築拆除模擬器》開發記：敲掉一根柱子，樓上何時該垮？ | The Lonesome Era</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/blog/article.css">
+  <link rel="alternate" hreflang="zh-Hant" href="https://thelonesomeera.com/blog/taiwan-demolition-development.html">
+  <link rel="alternate" hreflang="en" href="https://thelonesomeera.com/blog/taiwan-demolition-development.en.html">
+  <script src="/language.js" data-article="true"></script>
+</head>
+<body>
+  <a class="skip-link" href="#article">跳至文章內容</a>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="主要導覽">
+      <a class="brand" href="/" aria-label="The Lonesome Era 首頁">
+        <span class="brand-signal" aria-hidden="true"></span>
+        <span class="brand-label">The Lonesome Era</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="article" class="article-shell">
+    <article class="article-container">
+      <a href="/blog" class="back-button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>返回 Blog</span>
+      </a>
+
+      <h1 class="article-title">《台灣建築拆除模擬器》開發記：敲掉一根柱子，樓上何時該垮？</h1>
+      <div class="article-meta">
+        <time class="article-date" datetime="2026-12-25">2026年12月25日</time>
+        <span class="article-category">遊戲製作</span>
+        <span class="article-reading-time">約 2 分鐘閱讀</span>
+      </div>
+      <div class="article-content">
+        <p>拿同一把大槌，在店門口分別敲一下玻璃、鐵捲門和水泥柱。玻璃要碎，鐵捲門要凹，柱子只該留下一道裂痕。這是專案物理測試裡的一個案例，也很適合當作製作這條街的起點。</p>
+        <figure>
+          <img src="/images/demo-og/taiwan-demolition.jpg" width="1200" height="630" alt="民安街的怪手、磁磚外牆與掉落的碎塊。">
+          <figcaption><a href="/showcase/taiwan-demolition/index.html?lang=zh">開啟《台灣建築拆除模擬器》</a> · 製作模型 GPT 6.3 Astra</figcaption>
+        </figure>
+
+        <h2>先測一間沒人動過的店</h2>
+        <p>遊戲裡的民安街有九棟可以拆的樓。要讓崩塌看得懂，先得讓街區在玩家什麼都沒做時保持完整。測試先推進模擬，確認構件沒有自行脫落，再隔著工具夠不到的距離出手。這兩關過了，才容易追查某塊牆究竟被什麼打掉。</p>
+        <p>接著把命中位置從牆面中央挪到邊上。破裂模組會依落點改變切面，碎片有各自的質量和動量。要檢查這一層，可以重設街道，從兩個位置敲同一面牆，觀察最先飛出去的那幾塊。</p>
+
+        <h2>把受擊和失去支撐分成兩件事</h2>
+        <p>電動破碎鎚把作用集中在一個構件上，大型機具則會把力量傳到相接的部位。柱子脫落以後，樓上的跨間要在後續幾個物理步驟陸續失去支撐。慢動作最有意思的地方，就是能看見第一塊掉落和後面一整排跟著動之間的時間差。</p>
+        <p>這套規則服務的是遊戲手感。測試關心的是同一種操作會不會得到可理解的結果，不能拿來推算真實建築的安全性。</p>
+
+        <h2>碎石退場時，後面的牆不能穿幫</h2>
+        <p>後來補上的清理效果有個麻煩，碎石和完好的牆可能共用一次繪製，而且好幾塊碎石會互相遮擋。debris.js 選擇逐步捨棄分散的像素，留下的部分繼續寫入深度。淡出快結束時才明顯縮小，遠看就像碎石慢慢散去。</p>
+        <p>最後再按一次重設。除了看街道有沒有復原，記得往剛才打穿的地方再敲一下。牆要能重新接住這一槌，重設才算完整。</p>
+
+        <p>延伸閱讀　<a href="/blog/magpie-guard-development.html">《藍鵲巴頭！》的返巢路線，為什麼不能直接畫一條直線？</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <a class="brand" href="/">
+          <span class="brand-signal" aria-hidden="true"></span>
+          <span class="brand-label">The Lonesome Era</span>
+        </a>
+        <p class="footer-copy">寫程式，也保留生活的溫度。</p>
+        <a class="footer-privacy" href="/about/privacy?lang=zh">隱私權政策</a>
+      </div>
+      <ul class="footer-nav" aria-label="頁尾導覽">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

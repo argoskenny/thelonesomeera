@@ -20,6 +20,7 @@ export default async function Footer() {
           <p className="site-footer__copyright">
             © {new Date().getFullYear()} The Lonesome Era.
           </p>
+          <Link className="site-footer__privacy" href="/about/privacy">{t("隱私權政策")}</Link>
         </div>
 
         <nav className="footer-nav" aria-label={t("頁尾導覽")}>

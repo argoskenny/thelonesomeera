@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: SITE_ORIGIN + href, changeFrequency: "monthly" as const, priority: 0.8,
     })),
     { url: `${SITE_ORIGIN}/blog`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_ORIGIN}/about/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_ORIGIN}/about`, changeFrequency: "yearly", priority: 0.6 },
     {
       url: `${SITE_ORIGIN}/demo/ai-hub`,

@@ -15,6 +15,10 @@ function subscribe(notify: () => void) {
 
 export default function SiteMotion({ children, en }: { children: React.ReactNode; en: boolean }) {
   const pathname = usePathname();
+  useEffect(() => {
+    window.dispatchEvent(new Event("tle:navigation"));
+  }, [pathname]);
+
   const reduced = useSyncExternalStore(subscribe, () => matchMedia(preference).matches, () => true);
   const [override, setOverride] = useState<boolean>();
   const paused = override ?? reduced;

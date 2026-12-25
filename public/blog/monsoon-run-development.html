@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="沿著龍瀑橋前的一灘水，從四輪取樣、積水阻力一路拆到護欄碰撞和手機操控。">
+  <meta name="theme-color" content="#07111d">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://thelonesomeera.com/blog/monsoon-run-development.html">
+  <link rel="alternate" type="application/rss+xml" title="The Lonesome Era Blog RSS" href="/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="The Lonesome Era">
+  <meta property="og:title" content="《暴雨林道》開發記：第 235 公尺，右前輪先碰到水 | The Lonesome Era">
+  <meta property="og:description" content="沿著龍瀑橋前的一灘水，從四輪取樣、積水阻力一路拆到護欄碰撞和手機操控。">
+  <meta property="og:url" content="https://thelonesomeera.com/blog/monsoon-run-development.html">
+  <meta property="og:image" content="https://thelonesomeera.com/images/demo-og/monsoon-run.jpg">
+  <meta property="og:image:alt" content="暴雨中的四輪驅動拉力車與濕滑林道。">
+  <meta property="article:published_time" content="2026-12-25T00:00:00+08:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="《暴雨林道》開發記：第 235 公尺，右前輪先碰到水 | The Lonesome Era">
+  <meta name="twitter:description" content="沿著龍瀑橋前的一灘水，從四輪取樣、積水阻力一路拆到護欄碰撞和手機操控。">
+  <meta name="twitter:image" content="https://thelonesomeera.com/images/demo-og/monsoon-run.jpg">
+  <meta name="twitter:image:alt" content="暴雨中的四輪驅動拉力車與濕滑林道。">
+  <title>《暴雨林道》開發記：第 235 公尺，右前輪先碰到水 | The Lonesome Era</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/blog/article.css">
+  <link rel="alternate" hreflang="zh-Hant" href="https://thelonesomeera.com/blog/monsoon-run-development.html">
+  <link rel="alternate" hreflang="en" href="https://thelonesomeera.com/blog/monsoon-run-development.en.html">
+  <script src="/language.js" data-article="true"></script>
+</head>
+<body>
+  <a class="skip-link" href="#article">跳至文章內容</a>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="主要導覽">
+      <a class="brand" href="/" aria-label="The Lonesome Era 首頁">
+        <span class="brand-signal" aria-hidden="true"></span>
+        <span class="brand-label">The Lonesome Era</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="article" class="article-shell">
+    <article class="article-container">
+      <a href="/blog" class="back-button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>返回 Blog</span>
+      </a>
+
+      <h1 class="article-title">《暴雨林道》開發記：第 235 公尺，右前輪先碰到水</h1>
+      <div class="article-meta">
+        <time class="article-date" datetime="2026-12-25">2026年12月25日</time>
+        <span class="article-category">遊戲製作</span>
+        <span class="article-reading-time">約 2 分鐘閱讀</span>
+      </div>
+      <div class="article-content">
+        <p>《暴雨林道》全長 2.94 公里。想了解車子為什麼會在雨裡偏向一邊，可以先把範圍縮到上橋前的第 235 公尺。專案裡有個測試，專門量這一小段路左右兩側的水深。</p>
+        <figure>
+          <img src="/images/demo-og/monsoon-run.jpg" width="1200" height="630" alt="暴雨中的四輪驅動拉力車與濕滑林道。">
+          <figcaption><a href="/showcase/monsoon-run/index.html?lang=zh">開啟《暴雨林道》</a> · 製作模型 GPT 6.3 Astra</figcaption>
+        </figure>
+
+        <h2>同一個里程，兩個水深</h2>
+        <p>沿著賽道中心線走到 235 公尺，往右偏 0.94 公尺，水深要大於 13 公分。往左偏同樣的距離，水深要小於 5 公分。這是測試允許的範圍。再往前，從 256 到 330 公尺的橋面取樣點，積水深度都得回到零。</p>
+        <p>有了沿路里程和橫向偏移兩個座標，彎道上的積水也有了明確位置。每次改地形，都能回到同一點重測，不用猜這次進彎是不是比上回偏右一點。</p>
+
+        <h2>四個輪子分開問路</h2>
+        <p>如果只查車身中心，整台車會同時進水。實作裡每個輪子都取自己腳下的高度、水深，以及有多少接觸面已經跑到路肩。右前輪先遇到積水時，另外三個輪子還能保有不同的抓地狀態。</p>
+        <p>在 drive.js 裡，水深先換成有上限的係數，再乘上速度的平方來算阻力。假設水深不變、還沒碰到阻力上限，速度加倍，這一項就變成四倍。後輪還會再乘上 0.61。這些係數是遊戲裡用來調手感的設定。</p>
+
+        <h2>擦到橋欄，還能不能救回來？</h2>
+        <p>測試把擦撞和迎面撞擊分開。小角度碰到護欄，車頭應該被推開，車子還能往前滑。角度加大，就要損失更多速度。翻滾後如果剛好四輪朝下，遊戲會把控制權交還給玩家，讓這一趟繼續跑。</p>
+        <p>後來手機版補上多點觸控，才方便一手維持油門、一手修方向。試跑時可以固定走右側，第一趟提早收油，第二趟晚一點收。比較上橋前得補多少方向，就能感覺到那灘水的作用。</p>
+
+        <p>延伸閱讀　<a href="/blog/qingtian-lane-development.html">《雨歇》製作筆記：青田十二巷的水窪裡，為什麼看得見整條街？</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <a class="brand" href="/">
+          <span class="brand-signal" aria-hidden="true"></span>
+          <span class="brand-label">The Lonesome Era</span>
+        </a>
+        <p class="footer-copy">寫程式，也保留生活的溫度。</p>
+        <a class="footer-privacy" href="/about/privacy?lang=zh">隱私權政策</a>
+      </div>
+      <ul class="footer-nav" aria-label="頁尾導覽">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/demo">Demo</a></li>
+        <li><a href="/blog" aria-current="page">Blog</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

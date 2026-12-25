@@ -10,7 +10,7 @@ const translations = {
     "cameraText": "Open the camera and set your device in front of your cat. A paw on the play area takes a photo. You can tap the shutter, too.",
     "album": "Keep a favourite",
     "albumText": "Open the album, find that nose pressed close to the lens, and share the photo with someone who knows that face.",
-    "privacy": "Privacy",
+    "privacy": "App Privacy",
     "support": "Contact support"
   },
   "zh": {
@@ -24,7 +24,7 @@ const translations = {
     "cameraText": "打開相機，把裝置放在貓咪面前。牠碰到遊戲區就能拍照，你也可以幫牠按快門。",
     "album": "收進相簿",
     "albumText": "翻開相簿，找出那張鼻尖湊得最近的自拍，分享給一眼就認得牠的人。",
-    "privacy": "隱私權政策",
+    "privacy": "App 隱私權政策",
     "support": "聯絡我們"
   },
   "zh-CN": {
@@ -209,6 +209,10 @@ function applyLanguage(language) {
   document.documentElement.lang = language === "zh" ? "zh-Hant" : language;
   document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   languagePicker.value = language;
+  const policy = document.getElementById("site-privacy");
+  const chinese = language.startsWith("zh");
+  policy.textContent = chinese ? "網站隱私權政策" : "Website Privacy Policy";
+  policy.href = "/about/privacy?lang=" + (chinese ? "zh" : "en");
   document.title = "Selfie Cat · " + copy.title + " " + copy.secondLine;
   document.querySelectorAll("[data-copy]").forEach(element => {
     element.textContent = copy[element.dataset.copy];

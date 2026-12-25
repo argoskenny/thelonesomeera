@@ -60,7 +60,7 @@ const removedPackages = [
 
 test("the language proxy only matches public site pages", () => {
   const proxy = readFileSync(path.join(repoRoot, "src/proxy.ts"), "utf8");
-  assert.match(proxy, /matcher: \["\/", "\/demo", "\/demo\/ai-hub", "\/about", "\/blog"\]/);
+  assert.match(proxy, /matcher: \["\/", "\/demo", "\/demo\/ai-hub", "\/about", "\/about\/privacy", "\/blog"\]/);
   assert.doesNotMatch(proxy, /\/(?:api|admin)\b/);
 });
 

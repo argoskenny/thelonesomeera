@@ -151,6 +151,8 @@ a[aria-current="page"]::before {
   padding-block: clamp(2rem, 4vw, 4rem);
 }
 
+.footer-privacy { display: inline-block; padding-block: 6px; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; }
+
 .footer-copy {
   margin: 0.3rem 0 0;
   color: var(--muted);
