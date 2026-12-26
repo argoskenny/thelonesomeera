@@ -77,7 +77,7 @@ export const allDemos: Demo[] = [
     image: "/images/demo-og/linfini.jpg",
     href: "/showcase/linfini/index.html",
     tags: ["Three.js", "香水設計", "互動攝影"],
-    model: "GPT-6",
+    model: "GPT 6.3 Astra",
     seo: {
       description: "L’INFINI 是一場五幕式 3D 香氛體驗。捲動探索 Noir、Rose、Azur 與 Ambre，穿過胡椒藤、花瓣與水珠，旋轉香水瓶近看玻璃折射與液面波動。",
       imageAlt: "黑金絲緞上方懸著金色瓶蓋的 L’INFINI Noir 香水，瓶身兩側是黑胡椒藤與沉香木。",
@@ -90,7 +90,7 @@ export const allDemos: Demo[] = [
     image: "/images/demo-og/velora.jpg",
     href: "/showcase/velora/index.html",
     tags: ["Three.js", "超跑設計", "360° 座艙"],
-    model: "GPT-6",
+    model: "GPT 6.3 Astra",
     seo: {
       description: "在瀏覽器中探索 VÉLORA AERA 電動概念超跑。透過即時 3D 運鏡追蹤氣流，拆解六大系統的 30 個零件，從駕駛座 360° 環視內裝，並自訂車漆、輪圈與燈光。",
       imageAlt: "銀色 VÉLORA AERA 超跑停在暗色攝影棚中，車身上方映出 AERA 字樣。",
@@ -103,7 +103,7 @@ export const allDemos: Demo[] = [
     image: "/images/demo-og/taiwan-railway.jpg",
     href: "/showcase/taiwan-railway/index.html",
     tags: ["Three.js", "鐵路模擬", "3D"],
-    model: "GPT-6",
+    model: "GPT 6.3 Astra",
     seo: {
       description: "在瀏覽器駕駛新自強號，沿著以台灣東海岸為靈感打造的 8.4 公里原創路線，穿越隧道與海岸高架橋。切換駕駛艙與車外視角，挑戰雨天行車和精準停靠。",
       imageAlt: "白色新自強號沿海岸峭壁駛過彎道，左側是太平洋與層層山巒。",
