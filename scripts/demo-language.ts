@@ -7,9 +7,13 @@ import { demoFile } from "../src/data/demo-pages";
 import { SITE_ORIGIN, SITE_NAME } from "../src/lib/site-metadata";
 
 const labels: Record<string, string> = english;
-const copy = new Map<string, [string, string]>();
+const copy = new Map<string, [string, string, string?]>();
 for (const demo of allDemos) {
-  copy.set(demoFile(demo.href), [labels[demo.title] ?? demo.title, labels[demo.description]]);
+  copy.set(demoFile(demo.href), [
+    labels[demo.title] ?? demo.title,
+    (demo.seo && labels[demo.seo.description]) ?? labels[demo.description],
+    demo.seo && labels[demo.seo.imageAlt],
+  ]);
 }
 for (const collection of aiHubCollections) {
   for (const demo of collection.demos) {
@@ -65,13 +69,13 @@ export function publishEnglish(href: string, html: string, title: string) {
   if (href === "/selfiecat.html") return;
   const key = href.slice("/showcase/".length).replace(/(\/index)?\.html$/, "");
   const scene = title.replace(/^[^A-Za-z]*/, "").split(" — ")[0];
-  const [name, description] = copy.get(href) ?? extra[key] ??
+  const [name, description, imageAlt] = copy.get(href) ?? extra[key] ??
     (key.startsWith("suprise-demo/") ? [scene, `Explore ${scene} on foot or in flight in this interactive 3D scene from ELSEWHERE.`] : []);
   if (!name || !description || /[一-龥]/.test(name + description)) throw new Error("Missing English metadata for " + href);
   const path = href.replace(/\.html$/, ".en.html");
   const url = SITE_ORIGIN + path;
   const socialTitle = name + " | " + SITE_NAME;
-  const alt = name + " preview";
+  const alt = imageAlt ?? name + " preview";
   const tags: Record<string, string> = {
     description, "og:description": description, "twitter:description": description,
     "og:title": socialTitle, "twitter:title": socialTitle, "og:locale": "en_US",

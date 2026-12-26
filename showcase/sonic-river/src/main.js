@@ -1,4 +1,5 @@
 import './game.css'
+import { createWake } from './wake.js'
 import { createCourse } from './course.js'
 import { createMotionSampler, newRace, step, tick, crestWindow } from './race.js'
 import { trafficHint } from './traffic.js'
@@ -34,6 +35,7 @@ if (muted) sound.toggle()
 const qualityKey = 'sonic-river-quality'
 const mobile = matchMedia('(pointer:coarse), (max-width:700px)').matches
 let lite = (saved(qualityKey) || (mobile ? 'low' : 'high')) === 'low'
+const wake = createWake($('wake'), mobile)
 let trace, ticks, rollout
 const board = setupLeaderboard(key => text(key), () => stage, updateProfile)
 const recordKey = (key = stage) => stages[key].key + board.suffix()
@@ -196,6 +198,7 @@ $('fullscreen').onclick = async () => {
   else await document.documentElement.requestFullscreen()
 }
 function mode(next) {
+  if (state === 'title' && next !== state) wake.release()
   state = next
   document.body.dataset.state = next
   $('hud').hidden = next === 'title' || next === 'results'
@@ -405,6 +408,10 @@ function loop(now) {
   requestAnimationFrame(loop)
   const dt = Math.max(0, Math.min(.15, (now - last) / 1000))
   last = now
+  if (state === 'title') {
+    wake.frame(now, lite)
+    return
+  }
   if (state === 'results') {
     const view = rollout(dt)
     sound.update(view, true)

@@ -121,6 +121,26 @@ test("published demos have one canonical URL and complete sharing cards", () => 
   }
 });
 
+test("River Rush publishes the localized cycling preview in search, sharing and game metadata", () => {
+  for (const lang of ["zh-Hant", "en"]) {
+    const name = lang === "en" ? "index.en.html" : "index.html";
+    const href = "/showcase/sonic-river/" + name;
+    const head = readFileSync(path.join(repoRoot, "public", href), "utf8").split("</head>")[0];
+    const work = JSON.parse(head.match(/id="demo-work">(.+?)<\/script>/)![1]);
+    assert.equal(work["@type"], "VideoGame");
+    assert.equal(work.inLanguage, lang);
+    assert.equal(work.url, SITE_ORIGIN + href);
+    assert.match(work.description, lang === "en" ? /25 km/ : /25 公里/);
+    assert.match(work.image.caption, lang === "en" ? /Taipei 101/ : /台北 101/);
+    assert.ok(head.includes(`name="description" content="${work.description}"`));
+    for (const prefix of ["og", "twitter"]) {
+      assert.ok(head.includes(`="${prefix}:description" content="${work.description}"`));
+      assert.ok(head.includes(`="${prefix}:image:alt" content="${work.image.caption}"`));
+      assert.ok(head.includes(`="${prefix}:image" content="${work.image.contentUrl}"`));
+    }
+  }
+});
+
 test("each demo and collection has distinct preview image content", () => {
   const owners = new Map<string, string>();
   const paths = ["/images/demo-og/demo.jpg", "/images/demo-og/ai-hub.jpg"];

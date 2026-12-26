@@ -7,7 +7,7 @@
 - 河岸草地使用 [Grass 001](https://ambientcg.com/view?id=Grass001)（ambientCG，CC0）。樹冠、葉片及樹皮沿用站內公園圖集，素材來源及 MIT 授權見 [bank/LICENSES.md](public/bank/LICENSES.md)。
 - 車手、車輛、河岸、橋梁與賽道在瀏覽器即時生成。路線為創作，里程依遊戲內賽道計算。
 - 扣件、輪胎撞擊、車架震動、高速掠過與完賽歡呼音效由 Sound 生成，剪輯、調整音量並重取樣為 public/audio/ 內的 WAV。遊戲中透過 Web Audio 與即時生成的風聲、路噪及倒數聲混音。
-- 日賽選單、作品卡和分享圖由內建 ImageGen 產生。檔案為 public/cover.webp 與站台 public/images/demo-og/sonic-river.jpg。
+- 日賽封面 public/cover.webp 由內建 ImageGen 產生。
 - 夜賽選單的 public/night-cover.webp 由內建 ImageGen 參照日賽封面生成。夜空、城市、球場、山林、隧道、跨河橋梁與煙火皆由 Three.js 即時繪製。
 
 ## 河濱狂飆主視覺提示詞
@@ -48,6 +48,6 @@ Recompose this exact cinematic cycling space cover as a VERTICAL 4:5 full-bleed 
 
 ## 遊戲總封面 · public/rush-cover.webp
 
-以首關的車手造型為參考，透過內建 ImageGen 製作。遊戲首頁、Demo 卡片與社群分享圖使用同一套主視覺。
+以首關的車手造型為參考，透過內建 ImageGen 製作。遊戲首頁與 Demo 卡片使用同一套主視覺。分享圖 public/images/demo-og/sonic-river.jpg 取自首頁特效畫面，加入中英文標題。
 
 Create an original AAA cinematic sports racing game KEY ART image, ultra widescreen 16:9, NO TEXT, no typography, interface, borders or watermarks. Use the attached image ONLY as reference for the exact original Taiwanese cyclist and ultra-fast carbon road bicycle, now a completely NEW dramatic action composition at the instant he shatters the sound barrier at 400 km/h. A single immersive live-action sports photograph with epic VFX. Tight ultra-low front three-quarter tracking shot, 21mm lens almost on the tarmac, racing towards viewer and diagonally left, his entire torso in an extreme powerful low sprint, elbows bent, both gloved hands correctly gripping drop bars, sculpted athletic legs mid-pedal, white vented helmet, fire-orange mirrored visor, powerful determined face, fitted rich ultramarine racing jersey, black bib shorts. Keep rider's helmet fully visible, head at x=65% y=23%, bike's giant angled front wheel slicing into bottom edge at 76%, rider fills right 53% and is sharply detailed. Explosive white-hot ELECTRIC BLUE energy and sapphire plasma jet trails erupting from behind the wheels streaming off to the far right, a huge transparent atmospheric shockwave pressure cone lit at its rim, golden orange sparks and asphalt debris skimming towards lens, breathtaking radial speed and forward thrust. Behind him a moody blue hour Taipei with Taipei 101, warm sunset ember glow at horizon, luminous city and bridge lights reflected in river and streaking across wet red cycle road. High contrast chiaroscuro, teal-blue and vivid molten amber color grade, razor sharp face, carbon weave and sweat, cool edge highlights, realistic physics. Calm deep midnight navy negative space along LEFT third for title overlay to be added later. Keep distant Taipei 101 visible near center just to left of helmet. No split panels, no extra cyclists, no sci-fi armor, no motorcycles. NO TITLE OR LETTERING.

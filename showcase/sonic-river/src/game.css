@@ -312,6 +312,8 @@ body[data-state=title] { --acid:#ffc34b; --blue:#75eeff }
   background:linear-gradient(0deg,#000e24cf,transparent 20%),linear-gradient(90deg,#011229b3,transparent 61%),
     url('/rush-cover.webp') 62% 14%/cover no-repeat,#03142d;
 }
+/* The overlay uses the same crop as the photo, including portrait's safe area. */
+#wake { pointer-events:none; object-fit:cover; object-position:62% 14% }
 body[data-state=title] #sound { display:none }
 #editName { flex:none; width:clamp(150px,16vw,232px); height:46px }
 #language { height:46px }
@@ -385,6 +387,7 @@ h1 strong { font-size:1.2em; color:var(--acid); font-weight:1000; margin-left:.0
       linear-gradient(#03132a var(--cover-offset),transparent calc(var(--cover-offset) + 36px)),
       url('/rush-cover.webp') 73% var(--cover-offset)/auto 64% no-repeat,#03132a;
   }
+  #wake { top:var(--cover-offset); height:64%; object-position:73% 0 }
   main { left:8%; right:8%; top:auto; bottom:max(6dvh,env(safe-area-inset-bottom)); transform:none }
   h1 { font-size:min(15.1vw,9.4dvh); margin-bottom:.39em }
   :lang(en) h1 { font-size:min(10vw,6.7dvh) }
