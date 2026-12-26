@@ -58,20 +58,21 @@ function highlights(source) {
 
 // One linear HDR pass for contact shade, sun shafts, shock refraction, and
 // speed-dependent shutter blur. Don't smear the rider or distant horizon.
-export function composite(renderer, camera, night) {
+export function composite(renderer, camera, night, lite = false) {
   const screen = new T.Scene()
   const lens = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const size = new T.Vector2()
   const target = new T.WebGLRenderTarget(1, 1, {
-    depthTexture: new T.DepthTexture(1, 1), type: renderer.extensions.has('EXT_color_buffer_float') ?
+    depthTexture: lite ? null : new T.DepthTexture(1, 1), type: renderer.extensions.has('EXT_color_buffer_float') ?
       T.HalfFloatType : T.UnsignedByteType
   })
-  const bloom = night && highlights(target)
+  const bloom = night && !lite ? highlights(target) : null
   const sun = new T.Vector3(), forward = new T.Vector3()
   const shader = new T.ShaderMaterial({
     depthTest: false, depthWrite: false,
+    defines: lite ? { LITE: 1 } : {},
     uniforms: {
-      glow: { value: bloom.texture },
+      glow: { value: bloom?.texture },
       farRatio: { value: 1 - camera.near / camera.far },
       image: { value: target.texture }, zMap: { value: target.depthTexture },
       pixel: { value: new T.Vector2() }, light: { value: new T.Vector3() },
@@ -110,8 +111,9 @@ export function composite(renderer, camera, night) {
         float edge=smoothstep(.21,.71,radial);
         float wave=exp(-abs(radial-pulse)*95.)*step(.001,pulse);
         vec2 uv=v+delta*(.052*wave+.015*jet*edge);
-        float z=depth(uv);
         vec3 col=texture2D(image,uv).rgb;
+        #ifndef LITE
+        float z=depth(uv);
         float blur=edge*(.032*speed+.094*jet)*(1.-smoothstep(18.,100.,z));
         if(blur>.002){
           for(int i=1;i<=4;i++) col+=texture2D(image,uv-delta*blur*float(i)*.25).rgb;
@@ -137,6 +139,7 @@ export function composite(renderer, camera, night) {
           col+=vec3(1.,.81,.57)*(.014*shaft+.013)/(dot(sun,sun)*5.+.25);
         }
         ${night ? 'col+=texture2D(glow,uv).rgb*.52;' : ''}
+        #endif
         col+=vec3(.035,.32,.74)*(wave*.72+jet*edge*.55);
         col+=vec3(1.,.09,.01)*hit*edge;
         col*=1.-edge*.26;
@@ -167,13 +170,13 @@ export function composite(renderer, camera, night) {
     u.hit.value = r.flash
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
-    if (night) bloom.render(renderer, lens, size)
+    bloom?.render(renderer, lens, size)
     renderer.setRenderTarget(null)
     renderer.render(screen, lens)
   }
   render.dispose = () => {
     target.dispose()
-    if (night) bloom.dispose()
+    bloom?.dispose()
     screen.children[0].geometry.dispose()
     shader.dispose()
   }

@@ -54,6 +54,7 @@ const server = spawn(process.execPath, [serverPath], {
   env: {
     ...process.env,
     IRON_POUR_DIR: scoresDir,
+    SONIC_RIVER_DIR: scoresDir,
     HOSTNAME: hostname,
     NEXT_TELEMETRY_DISABLED: "1",
     NODE_ENV: "production",
@@ -234,6 +235,20 @@ try {
   const scores = await fetch(board, { signal: AbortSignal.timeout(5000) });
   assert.deepEqual(await scores.json(), [{ name: "Smoke", score: -50 }]);
   console.log("[smoke] Iron Pour submission and leaderboard verified");
+
+  // A complete day ride with boost held for 17,082 physics ticks.
+  const river = baseUrl + "/showcase/sonic-river/leaderboard";
+  const ride = await fetch(river, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: baseUrl, "X-Rider": "a".repeat(32) },
+    body: JSON.stringify({ name: "", stage: "day", trace: [17082 * 32 + 8] }),
+    signal: AbortSignal.timeout(5000),
+  });
+  assert.equal(ride.status, 200);
+  const times = await (await fetch(river, { signal: AbortSignal.timeout(5000) })).json();
+  assert.deepEqual(times.day, [{ name: "無名車手", time: 14235, rank: 1, mine: false }]);
+  assert.deepEqual(times.total, []);
+  console.log("[smoke] Sonic River replay and leaderboard verified");
 
   // Group only identical requests, preserving explicit language and redirect routes.
   const byRoute = new Map();

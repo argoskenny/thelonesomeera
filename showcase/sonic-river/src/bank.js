@@ -75,7 +75,7 @@ function textures() {
   return { grass, litter, bark, crown, leaf, ready: Promise.all(pending) }
 }
 
-export function createBank(scene, clearance, crossings = []) {
+export function createBank(scene, clearance, crossings = [], lite = false) {
   const time = { value: 0 }
   const maps = textures()
   const { cull, elevation } = landscape(scene, maps, crossings)
@@ -223,6 +223,11 @@ export function createBank(scene, clearance, crossings = []) {
       for (const { visible, draw, args } of tiles.get(i)) {
         const d = Math.abs(center + args[2])
         if (d >= visible) continue
+        if (lite) {
+          // Cull whole instances. Never swap a tree's mesh as the rider approaches.
+          if (d > 360 || (d > 105 && (center + args[2]) * facing < -d * 2)) continue
+          if ((draw === grass || draw === reeds) && d > 52) continue
+        }
         if (typeof draw === 'number') {
           const tree = trees[draw]
           for (const part of d < 80 ? tree.local : tree.distant) part(...args)

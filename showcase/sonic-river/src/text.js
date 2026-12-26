@@ -1,4 +1,17 @@
 const copy = {
+  riderLabel: ['上榜暱稱（選填）', 'Public nickname (optional)'],
+  guest: ['無名車手', 'Anonymous rider'], scores: ['排行榜', 'Leaderboard'],
+  low: ['低畫質', 'Low'], high: ['高畫質', 'High'],
+  switchQuality: ['切換畫質', 'Switch graphics quality'],
+  total: ['三關總榜', 'Overall'], me: ['你', 'You'],
+  stageRule: ['單關最快時間 · 前十名', 'Fastest course times · Top 10'],
+  totalRule: ['三關各取最快時間相加，總時間越短排名越高。', 'Your fastest times on all three courses are added together. Lowest total wins.'],
+  boardHelp: ['完賽自動上榜。請用同一瀏覽器和暱稱累積三關成績，留空也能參加。', 'Finishes are posted automatically. Use the same browser and nickname for all three courses. Blank names count too.'],
+  completed: ['已完成', 'Completed'], empty: ['還沒有人上榜，搶下第一名！', 'No times yet. Be the first!'],
+  fetching: ['讀取成績中…', 'Loading times…'], boardError: ['無法讀取排行榜', 'Leaderboard unavailable'],
+  reloadScores: ['重新載入', 'Reload'], sending: ['驗證成績中…', 'Verifying…'],
+  verified: ['單關排名', 'Course rank'], unsent: ['成績未送達', 'Not submitted'],
+  sendAgain: ['重送', 'Resend'], tooLong: ['超過 30 分鐘，僅保留本機紀錄', 'Over 30 minutes · local only'],
   line1: ['超音速單車', 'Supersonic Cycling'], line2: ['河濱狂飆', 'River Rush'],
   title: ['超音速單車：河濱狂飆', 'Supersonic Cycling: River Rush'],
   location: ['台北  /  淡水河', 'TAIPEI  /  TAMSUI RIVER'],
@@ -84,7 +97,9 @@ const copy = {
 }
 export const chooseText = lang => key => copy[key][lang === 'zh' ? 0 : 1]
 export function clock(seconds) {
-  const centis = Math.floor(seconds * 100)
+  return clockCentis(Math.floor(seconds * 100))
+}
+export function clockCentis(centis) {
   const pad = n => String(n).padStart(2, '0')
   return pad(Math.floor(centis / 6000)) + ':' + pad(Math.floor(centis / 100) % 60) + '.' + pad(centis % 100)
 }

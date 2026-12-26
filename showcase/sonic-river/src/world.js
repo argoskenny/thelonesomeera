@@ -12,7 +12,7 @@ import { useSharedMaterials } from '../../_shared/materials.mjs'
 import { effects, composite } from './fx.js'
 import { clamp, frame } from './course.js'
 
-export async function createWorld(canvas, course) {
+export async function createWorld(canvas, course, lite = false) {
   const night = course.stage === 'night'
   const sunset = course.stage === 'sunset'
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance', alpha: false })
@@ -31,7 +31,7 @@ export async function createWorld(canvas, course) {
     environment = createNightWorld(scene, renderer, course, camera)
   } else {
     const ready = createLight(scene, renderer, course.crossings)
-    const bank = createBank(scene, course.clearance, course.crossings)
+    const bank = createBank(scene, course.clearance, course.crossings, lite)
     const bridges = createBridges(scene, course.crossings)
     const gallery = createGallery(scene, course)
     const harbor = createHarbor(scene, course)
@@ -49,7 +49,9 @@ export async function createWorld(canvas, course) {
   const objects = createObjects(scene, course)
   const traffic = createTraffic(scene, course)
   const fx = effects(scene, rider.root, camera)
-  const draw = composite(renderer, camera, night || sunset)
+  // Keep the baked contact shadows and the same physics on both presets.
+  if (lite) renderer.shadowMap.enabled = false
+  const draw = composite(renderer, camera, night || sunset, lite)
   await track.ready
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let scale = 1, width = 0, height = 0, budget = 0, frames = 0
@@ -65,7 +67,7 @@ export async function createWorld(canvas, course) {
       width = innerWidth
       height = innerHeight
       camera.aspect = width / height
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6, Math.sqrt(1960000 / width / height)) * scale)
+      renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1 : 1.6, Math.sqrt((lite ? 480000 : 1960000) / width / height)) * scale)
       renderer.setSize(width, height, false)
     }
 
@@ -139,12 +141,12 @@ export async function createWorld(canvas, course) {
     fx(r, pose, reduced)
     draw(scene, r, reduced)
     // Slow hysteresis keeps resolution changes out of brief upload spikes.
-    if (dt > 0 && dt < .15 && !snap) {
+    if (dt > 0 && (lite || dt < .15) && !snap) {
       frames++
       budget += dt
-      if (frames >= 90) {
+      if (frames >= (lite ? 45 : 90)) {
         const avg = budget / frames
-        const next = avg > .021 ? Math.max(.62, scale - .1) : avg < .015 ? Math.min(1, scale + .06) : scale
+        const next = avg > .021 ? Math.max(lite ? .72 : .62, scale - .1) : avg < .015 ? Math.min(1, scale + .06) : scale
         if (next !== scale) width = 0
         scale = next
         frames = budget = 0

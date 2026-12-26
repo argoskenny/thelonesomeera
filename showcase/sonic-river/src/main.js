@@ -3,6 +3,8 @@ import { createCourse } from './course.js'
 import { createMotionSampler, newRace, step, tick, crestWindow } from './race.js'
 import { trafficHint } from './traffic.js'
 import { chooseText, clock } from './text.js'
+import { maxTicks, record } from './ranking.js'
+import { setupLeaderboard, saved, save } from './leaderboard.js'
 import { createSound } from './sound.js'
 import { createWorld } from './world.js'
 
@@ -23,7 +25,16 @@ let lang = settings?.current ?? (['zh', 'en'].includes(query) ? query : /^zh/i.t
 let text = chooseText(lang)
 let draw, state = 'title', r = newRace(), countdown, last = 0, accumulated = 0
 let muted = false, best = 0
-const records = {}
+const qualityKey = 'sonic-river-quality'
+const mobile = matchMedia('(pointer:coarse), (max-width:700px)').matches
+let lite = (saved(qualityKey) || (mobile ? 'low' : 'high')) === 'low'
+let trace, ticks
+const board = setupLeaderboard(key => text(key), () => course.stage, updateBest)
+const recordKey = () => stages[course.stage].key + board.suffix()
+function updateBest() {
+  best = Number(saved(recordKey())) || 0
+  for (const el of all('.best')) el.textContent = best ? clock(best) : '––:––.––'
+}
 const binding = [
   ['steer', 'A', 'D'], ['boost', 'Shift'], ['brake', 'S'], ['jump', 'Space'],
   ['pause', 'Esc'], ['restart', 'R']
@@ -48,6 +59,10 @@ function localize() {
   const title = text(sunset ? 'sunsetTitle' : night ? 'nightTitle' : 'title')
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'
   document.title = title + ' | The Lonesome Era'
+  $('riderName').placeholder = text('guest')
+  document.body.dataset.quality = lite ? 'low' : 'high'
+  $('quality').textContent = text(document.body.dataset.quality)
+  $('quality').ariaLabel = $('quality').title = text('switchQuality') + ' · ' + $('quality').textContent
   $('language').textContent = lang === 'zh' ? 'EN' : '繁中'
   $('language').ariaLabel = lang === 'zh' ? 'English' : '繁體中文'
   document.querySelector('h1').ariaLabel = title
@@ -62,23 +77,21 @@ function localize() {
     $(id).ariaLabel = $(id).title = text(id === 'sound' && muted ? 'muted' : id)
   }
   for (const el of all('.length')) el.textContent = (course.length / 1000).toFixed(2)
-  for (const el of all('.best')) el.textContent = best ? clock(best) : '––:––.––'
+  updateBest()
   const markup = binding.map(([id, ...codes]) =>
     '<span>' + codes.map(k => '<kbd>' + k + '</kbd>').join('') + '<b>' + text(id) + '</b></span>')
   $('bindings').innerHTML = markup.slice(0, 4).join('')
   $('controls').innerHTML = markup.join('')
   $('targets').textContent = awards.map(([limit, rank]) => text(rank) + ' ' + clock(limit).slice(0, 5)).join('  /  ')
 }
-function selectCourse(stage) {
-  if (state !== 'title' || course?.stage === stage) return
+function selectCourse(stage, reload = false) {
+  if (state !== 'title' || (!reload && course?.stage === stage)) return
   draw?.dispose()
   draw = null
   course = createCourse(stage)
   r = newRace()
-  const { key, targets } = stages[stage]
+  const { targets } = stages[stage]
   awards = ['gold', 'silver', 'bronze'].map((rank, i) => [targets[i], rank])
-  try { records[key] ??= Number(localStorage.getItem(key)) || 0 } catch { /* Private browsing. */ }
-  best = records[key] || 0
   document.body.dataset.stage = stage
   for (const el of all('[data-course]')) el.setAttribute('aria-pressed', String(el.dataset.course === stage))
   $('error').hidden = true
@@ -93,6 +106,11 @@ for (const el of all('[data-course]')) el.onclick = () => {
   url.searchParams.set('stage', el.dataset.course)
   history.replaceState(history.state, '', url)
   selectCourse(el.dataset.course)
+}
+$('quality').onclick = () => {
+  lite = !lite
+  save(qualityKey, lite ? 'low' : 'high')
+  selectCourse(course.stage, true)
 }
 $('language').onclick = () => {
   lang = lang === 'zh' ? 'en' : 'zh'
@@ -129,6 +147,9 @@ function start() {
   if (menu.open) menu.close()
   document.activeElement.blur()
   r = newRace()
+  board.begin()
+  trace = []
+  ticks = 0
   sound.start()
   countdown = 2.35
   mode('count')
@@ -142,6 +163,7 @@ function dialog(kind) {
   menu.querySelector('h2').textContent = text(kind)
   $('manual').hidden = !(manual || pause)
   $('result').hidden = manual || pause
+  $('submission').hidden = manual || pause
   $('resume').hidden = !(manual || pause)
   $('resume').textContent = text(manual ? 'close' : 'resume')
   $('restart').hidden = $('home').hidden = manual
@@ -167,10 +189,9 @@ function finish() {
   const record = !best || r.time < best
   if (record) {
     best = r.time
-    const key = stages[course.stage].key
-    records[key] = best
-    try { localStorage.setItem(key, String(best)) } catch { /* Session only. */ }
+    save(recordKey(), String(best))
   }
+  board.finish(trace)
   $('result').innerHTML = [
     ['elapsed', clock(r.time)], ['record', clock(best)],
     ['rank', text(awards.find(([limit]) => r.time <= limit)?.[1] ?? 'results')],
@@ -199,7 +220,7 @@ menu.oncancel = e => {
 }
 
 window.addEventListener('keydown', e => {
-  if (e.metaKey || e.altKey || e.ctrlKey) return
+  if (e.metaKey || e.altKey || e.ctrlKey || $('board').open || e.target === $('riderName')) return
   const code = e.code
   if (code === 'KeyR' && state !== 'title' && !e.repeat) return start()
   if (menu.open) return
@@ -322,7 +343,9 @@ function loop(now) {
     } else if (Math.ceil(countdown) !== n) sound.cue('tick')
   } else {
     accumulated += dt
-    while (accumulated >= step) {
+    while (accumulated >= step && !r.finished) {
+      if (++ticks > maxTicks) trace = null
+      if (trace) record(trace, input)
       if (accumulated < 2 * step) motion.capture(r)
       tick(r, input, course, sound.cue)
       accumulated -= step
@@ -338,7 +361,7 @@ async function load() {
   loading = true
   const selected = course
   try {
-    const render = await createWorld($('race'), selected)
+    const render = await createWorld($('race'), selected, lite)
     if (selected !== course) return render.dispose()
     draw = render
     draw(r, 0)

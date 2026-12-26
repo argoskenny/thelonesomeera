@@ -10,6 +10,7 @@
 </head>
 <body data-state="title">
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="trophy" viewBox="0 0 24 24"><path d="M7 3h10v6c0 4-2.4 6-5 6s-5-2-5-6ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 3v5m-4 1h8"/></symbol>
     <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
     <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
     <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
@@ -53,6 +54,14 @@
         <span><svg><use href="#flag"/></svg><b class="length"></b> km</span>
         <span><svg><use href="#watch"/></svg><span data-t="record"></span> <b class="best"></b></span>
       </div>
+      <div class="profile">
+        <label for="riderName">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2"/></svg>
+          <span data-t="riderLabel"></span>
+          <input id="riderName" type="text" autocomplete="off" maxlength="16" enterkeyhint="done" spellcheck="false">
+        </label>
+        <button id="scores"><svg aria-hidden="true"><use href="#trophy"/></svg><span data-t="scores"></span></button>
+      </div>
       <div class="actions">
         <button class="primary" id="start" disabled><span data-t="loading"></span><svg><use href="#forward"/></svg></button>
         <button id="help"><svg><use href="#gamepad"/></svg><span data-t="guide"></span></button>
@@ -63,6 +72,7 @@
   </div>
 
   <nav>
+    <button id="quality"></button>
     <button id="language"></button>
     <button id="sound"><svg><use href="#volume"/></svg></button>
     <button id="fullscreen"><svg><use href="#expand"/></svg></button>
@@ -103,11 +113,34 @@
     <h2></h2>
     <div id="manual"><div id="controls"></div><p data-t="tips"></p><p id="nightTips" data-t="nightTips" hidden></p><p id="sunsetTips" data-t="sunsetTips" hidden></p><p id="targets"></p></div>
     <div id="result"></div>
+    <div id="submission" hidden>
+      <span id="posted" role="status"></span>
+      <button id="resend" data-t="sendAgain" hidden></button>
+      <button id="resultScores"><svg aria-hidden="true"><use href="#trophy"/></svg><span data-t="scores"></span></button>
+    </div>
     <div class="actions">
       <button class="primary" id="resume"></button>
       <button id="restart" data-t="restart"></button>
       <button id="home" data-t="home"></button>
     </div>
+  </dialog>
+  <dialog id="board" aria-labelledby="boardTitle">
+    <div class="board-heading">
+      <svg aria-hidden="true"><use href="#trophy"/></svg>
+      <h2 id="boardTitle" data-t="scores"></h2>
+      <button id="closeScores" data-t="close"></button>
+    </div>
+    <div class="tabs" role="group">
+      <button data-board="day" data-t="line2"></button>
+      <button data-board="night" data-t="nightName"></button>
+      <button data-board="sunset" data-t="sunsetName"></button>
+      <button data-board="total" data-t="total"></button>
+    </div>
+    <p id="boardRule"></p>
+    <div id="boardMessage" role="status"></div>
+    <button id="reloadScores" data-t="reloadScores" hidden></button>
+    <ol id="leaders"></ol>
+    <p id="boardHelp" data-t="boardHelp"></p>
   </dialog>
 </body>
 </html>
