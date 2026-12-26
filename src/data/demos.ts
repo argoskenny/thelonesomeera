@@ -1,6 +1,6 @@
 import { aiHubDemoCount } from "./ai-hub-demos";
 
-export const demoCategories = ["遊戲", "互動體驗", "工具與產品"] as const;
+export const demoCategories = ["遊戲", "場景", "網站", "應用程式"] as const;
 
 export type Demo = {
   category: (typeof demoCategories)[number];
@@ -19,7 +19,7 @@ export type Demo = {
 
 const echoesWorks: Demo[] = [
   {
-    category: "互動體驗",
+    category: "場景",
     title: "RESONANCE｜共振",
     description:
       "點一下，聽光點化成音符。拖曳拉出顫動的弦，長按三秒，等整片星雲縮成一點再放手，讓新的聲音與形體一起展開。",
@@ -32,7 +32,7 @@ const echoesWorks: Demo[] = [
     tags: ["WebGL 2", "生成藝術", "Web Audio"],
   },
   {
-    category: "互動體驗",
+    category: "場景",
     title: "NEON DEITY｜電子神祇",
     description:
       "在雨夜的霓虹城裡，按住滑鼠喚醒一枚晶核。滾動穿越七幕，跟著扭曲的光纖墜入黑洞，見證星流展成六翼。",
@@ -45,7 +45,7 @@ const echoesWorks: Demo[] = [
     tags: ["Three.js", "互動光雕", "即時電子配樂"],
   },
   {
-    category: "互動體驗",
+    category: "場景",
     title: "寂靜的重量｜The Weight of Silence",
     description:
       "點開懸浮雕像的裂縫，跟著紅花瓣穿過日蝕。潛入鯨骨拱廊，循著水母的心跳，走到白花盛開的黎明。",
@@ -61,7 +61,7 @@ const echoesWorks: Demo[] = [
 
 export const allDemos: Demo[] = [
   {
-    category: "互動體驗",
+    category: "場景",
     title: "雨歇｜青田十二巷",
     description:
       "雨停了，跟著水窪裡的燈影穿過青田十二巷，沿途逛逛雜貨店，轉進掛滿紅燈籠的廟埕，抬頭看最後一抹晚霞。",
@@ -71,7 +71,7 @@ export const allDemos: Demo[] = [
     model: "GPT 6.3 Astra",
   },
   {
-    category: "互動體驗",
+    category: "網站",
     title: "L’INFINI｜3D 香氛之旅",
     description: "穿過玫瑰花瓣與懸浮水珠，讓鏡頭對焦四款香水。拖曳旋轉瓶身，看液面輕晃、花葉映進厚玻璃。",
     image: "/images/demo-og/linfini.jpg",
@@ -84,7 +84,7 @@ export const allDemos: Demo[] = [
     },
   },
   {
-    category: "互動體驗",
+    category: "網站",
     title: "VÉLORA AERA｜3D 超跑體驗",
     description: "坐進中央駕駛座，360° 環視座艙、切換氛圍燈。走到車外，拆解六組機械結構，為你的 AERA 挑選車漆與輪圈。",
     image: "/images/demo-og/velora.jpg",
@@ -182,7 +182,7 @@ export const allDemos: Demo[] = [
     },
   },
   {
-    category: "互動體驗",
+    category: "場景",
     title: "墨境｜INKVERSE",
     description:
       "以指尖引墨，讓山嵐隨筆勢流動。輕點湖面，聽琴音伴著漣漪散開。長按片刻再鬆手，看兩尾錦鯉游出墨色。",
@@ -196,7 +196,7 @@ export const allDemos: Demo[] = [
     },
   },
   {
-    category: "互動體驗",
+    category: "場景",
     title: "AFTERIMAGE｜殘像",
     description:
       "移動游標，讓雕像的眼睛追著你。拖曳拉開紙層、留下蝴蝶與紅唇，長按兩秒，把眼前的拼貼轉成萬花筒。",
@@ -230,7 +230,7 @@ export const allDemos: Demo[] = [
     model: "GPT 6.3 Astra",
   },
   {
-    category: "互動體驗",
+    category: "場景",
     title: "Echoes of Light｜光的迴聲",
     description:
       "戴上耳機，撥動《共振》的粒子琴弦，喚醒《電子神祇》的霓虹晶核，或潛入《寂靜的重量》的鯨骨拱廊。",
@@ -255,7 +255,7 @@ export const allDemos: Demo[] = [
     model: "GPT 6.3 Astra",
   },
   {
-    category: "互動體驗",
+    category: "場景",
     title: "霧棲｜雨後山林",
     description:
       "沿著雨後的溪流走進蕨林，聽水滴落在葉間。穿過巨木，登上稜線，看最後一束夕陽慢慢沉入山霧。",
@@ -306,7 +306,7 @@ export const allDemos: Demo[] = [
     imagePosition: "center 55%",
   },
   {
-    category: "互動體驗",
+    category: "場景",
     title: "雨後榕安｜After the Rain",
     description: "走進雨後的台灣夜市，沿著六個街區聽攤聲、找老店，收下夜色裡的六張街景手記。GPT 6.2 Astra Ultra 製作。",
     image: "/showcase/rongan-after-rain/entrance.webp",
@@ -314,7 +314,7 @@ export const allDemos: Demo[] = [
     tags: ["Three.js", "台灣夜市", "第一人稱漫遊"],
   },
   {
-    category: "互動體驗",
+    category: "場景",
     title: "The Course of Empire",
     description: "捲動畫面穿過美術館的金色畫框，跟著湯瑪斯・科爾的三幅油畫，看同一座港城從盛世走向荒蕪。",
     image: "/showcase/course-of-empire/assets/og.jpg",
@@ -322,7 +322,7 @@ export const allDemos: Demo[] = [
     tags: ["Three.js", "互動展覽", "Web Audio"],
   },
   {
-    category: "互動體驗",
+    category: "場景",
     title: "ELSEWHERE 場景選集",
     description: "自由漫遊 20 個 3D 場景。沿著碧潮浮城的懸崖步道看飛艇靠港，飛越暮鐘之城的藍金圓頂，再到夜渡光橋看河岸燈火。",
     image: "/showcase/suprise-demo/assets/azure/preview.webp",
@@ -330,7 +330,7 @@ export const allDemos: Demo[] = [
     tags: ["Three.js", "3D 漫遊", "Suprise Demo"],
   },
   {
-    category: "互動體驗",
+    category: "網站",
     title: "easylog",
     description:
       "滑動游標讓苔蘚沿著木紋生長，探索像素載入、動態字體與自然材質的互動實驗。",
@@ -339,7 +339,7 @@ export const allDemos: Demo[] = [
     tags: ["React", "Canvas", "GSAP"],
   },
   {
-    category: "互動體驗",
+    category: "場景",
     title: "逛夜市",
     description:
       "走進復古台灣夜市，在攤販、建築與環境音之間自由漫遊。",
@@ -348,7 +348,7 @@ export const allDemos: Demo[] = [
     tags: ["Three.js", "TypeScript", "FPS Walk"],
   },
   {
-    category: "互動體驗",
+    category: "網站",
     title: "UNTAMED",
     description:
       "在叢林、動態排版與程序化植物之間，探索設計、程式與動態如何一起生長。",
@@ -385,7 +385,7 @@ export const allDemos: Demo[] = [
     tags: ["JavaScript", "Puzzle", "Touch"],
   },
   {
-    category: "工具與產品",
+    category: "應用程式",
     title: "AI Hub",
     description:
       "把同一個題目交給不同模型，並排觀看它們在介面、敘事與互動上的各種解法。",
@@ -423,7 +423,7 @@ export const allDemos: Demo[] = [
     imagePosition: "center 32%",
   },
   {
-    category: "工具與產品",
+    category: "應用程式",
     title: "Selfie Cat",
     description:
       "讓貓咪追著螢幕玩具、自己按下快門，把玩耍的瞬間變成照片。",
@@ -444,3 +444,16 @@ export const allDemos: Demo[] = [
 
 export const demos = allDemos.filter(demo => !demo.preview);
 export const featuredDemos = demos.slice(0, 3);
+
+const categoryIds = {
+  遊戲: "games",
+  場景: "scenes",
+  網站: "websites",
+  應用程式: "apps",
+} as const;
+
+export const demoGroups = demoCategories.map(category => ({
+  id: categoryIds[category],
+  category,
+  items: demos.filter(demo => demo.category === category),
+}));

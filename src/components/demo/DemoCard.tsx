@@ -11,16 +11,15 @@ const byDemo: Record<string, { url: string; seconds: number }> = trailers;
 type DemoCardProps = {
   demo: Demo;
   featured?: boolean;
-  headingLevel?: 2 | 3;
+  showTrailer?: boolean;
 };
 
 export default async function DemoCard({
   demo,
   featured = false,
-  headingLevel = 3,
+  showTrailer = false,
 }: DemoCardProps) {
   const { t, en } = await siteCopy();
-  const Heading = headingLevel === 2 ? "h2" : "h3";
   const className = featured ? "demo-card demo-card--featured" : "demo-card";
   const content = (
     <>
@@ -41,7 +40,7 @@ export default async function DemoCard({
       </div>
       <div className="demo-card__body">
         <div className="demo-card__title-row">
-          <Heading>{t(demo.title)}</Heading>
+          <h3>{t(demo.title)}</h3>
           <ArrowUpRight aria-hidden="true" />
         </div>
         <p>{t(demo.description)}</p>
@@ -75,7 +74,7 @@ export default async function DemoCard({
     </a>
   );
   const trailer = byDemo[demo.href];
-  if (!trailer || headingLevel !== 2) return card;
+  if (!trailer || !showTrailer) return card;
 
   return (
     <div className={styles.card}>
