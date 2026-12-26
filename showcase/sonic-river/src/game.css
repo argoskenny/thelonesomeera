@@ -329,15 +329,17 @@ h1 strong { font-size:1.2em; color:var(--acid); font-weight:inherit; margin-left
 :lang(en) h1 strong { font-weight:400; font-size:1.57em; margin-left:.04em }
 .launch { width:clamp(343px,35vw,580px); transform:skew(-7deg) }
 .launch button>* { transform:skew(7deg) }
-#start { width:100%; position:relative; padding:0 1.2em; gap:.55em; color:#071831; font-size:clamp(21px,1.86vw,32px);
+:is(#start,#ride) { width:100%; position:relative; padding:0 1.2em; gap:.55em; color:#071831; font-size:clamp(21px,1.86vw,32px);
   background:linear-gradient(110deg,#ffdb65 0%,#ffbb36 80%); height:clamp(58px,5.15vw,86px);
   border:0; box-shadow:inset 0 2px #ffeb9c,0 4px #ca6a18,0 10px 36px #ff962538; letter-spacing:.13em; font-weight:1000 }
-#start svg { width:1.04em }
-#start::before,#start::after { content:""; position:absolute; width:1.6em; height:100%;
+:is(#start,#ride) svg { width:1.04em }
+:is(#start,#ride)::before,:is(#start,#ride)::after { content:""; position:absolute; width:1.6em; height:100%;
   background:repeating-linear-gradient(90deg,#fff4cc57 0 19%,transparent 19% 36%); transform:skew(-12deg) }
-#start::before { left:.4em }
-#start::after { right:.4em }
-#start:hover { filter:brightness(1.11); transform:translateY(-2px) }
+:is(#start,#ride)::before { left:.4em }
+:is(#start,#ride)::after { right:.4em }
+:is(#start,#ride):hover { filter:brightness(1.11); transform:translateY(-2px) }
+#ride { display:flex; margin:clamp(14px,2.5dvh,28px) auto 4px; width:min(100%,430px); height:clamp(48px,7dvh,62px); font-size:20px }
+#ride:disabled svg { display:none }
 .tools { display:flex; gap:8px; margin-top:17px }
 .tools button { flex:1; padding:0 .45em; border-color:#a9d9ff69; background:#021932d6; height:clamp(45px,3.6vw,63px);
   gap:.46em; font-size:clamp(14px,1.17vw,20px); backdrop-filter:blur(10px); white-space:nowrap }
@@ -365,9 +367,9 @@ h1 strong { font-size:1.2em; color:var(--acid); font-weight:inherit; margin-left
 #stages button::before,#stages button::after { content:""; position:absolute; inset:0; z-index:-2 }
 #stages button::before { background:var(--art) var(--pos) top/cover no-repeat; transition:transform .35s }
 #stages button::after { z-index:-1; background:linear-gradient(0deg,#020f23 0%,#02142ee8 17%,transparent 58%),linear-gradient(135deg,#0313278c,transparent 32%) }
-#stages button:is(:hover,:focus-visible,.loading) { border-color:var(--tint); box-shadow:0 0 0 2px var(--tint); outline:none }
-#stages button:is(:hover,:focus-visible,.loading)::before { transform:scale(1.045) }
-#stages button:disabled:not(.loading) { opacity:.5 }
+#stages button[aria-checked=true] { border-color:var(--tint); box-shadow:0 0 0 2px var(--tint) }
+#stages button:is(:hover,:focus-visible,[aria-checked=true])::before { transform:scale(1.045) }
+#stages button:disabled[aria-checked=false] { opacity:.5 }
 #stages i { position:absolute; top:4%; left:6%; font:italic clamp(30px,3.3vw,54px)/1 Anton;
   text-shadow:0 2px 10px #0008; color:white; transform:skew(-8deg) }
 .courseInfo { width:100%; color:white; text-shadow:0 2px 5px #000b }
@@ -376,12 +378,11 @@ h1 strong { font-size:1.2em; color:var(--acid); font-weight:inherit; margin-left
 :lang(en) .courseInfo strong { font:normal clamp(22px,2.26vw,38px)/1.2 Anton; text-transform:uppercase }
 .courseStats,.courseStats span { display:flex; align-items:center; gap:.33em; font-variant-numeric:tabular-nums }
 .courseStats { gap:1em; font-size:clamp(12px,1.06vw,17px); border-top:1px solid #abdfff45; padding-top:1em }
-.courseStats svg,.courseGo { color:var(--tint) }
-.courseGo { position:absolute; right:6%; bottom:calc(13% + 1.25em); width:1.5em; height:1.5em }
-#loading,#error { margin:14px 0 0; text-align:center; color:white }
-#stages .loading .courseGo { border:3px solid #fff4; border-top-color:var(--tint); border-radius:50%; animation:spin .72s linear infinite }
-#stages .loading .courseGo use { display:none }
-@keyframes spin { to { transform:rotate(1turn) } }
+.courseStats svg { color:var(--tint) }
+.courseGo { display:none; position:absolute; top:12px; right:12px; width:30px; height:30px;
+  background:var(--tint); color:#061936; stroke-width:3; border-radius:50%; box-shadow:0 2px 8px #0018 }
+[aria-checked=true] .courseGo { display:block }
+#error { margin:14px 0 0; text-align:center; color:white }
 @media (max-aspect-ratio:1/1) {
   #title {
     --cover-offset:calc(var(--top) + 38px);
@@ -396,7 +397,7 @@ h1 strong { font-size:1.2em; color:var(--acid); font-weight:inherit; margin-left
   .launch { width:min(100%,485px) }
   #courses { width:min(92vw,590px) }
   #stages { grid-template-columns:1fr }
-  #stages button { height:min(22dvh,235px); min-height:121px; padding:14px 17px; --pos:78% }
+  #stages button { height:min(21dvh,calc((95dvh - 206px) / 3),235px); min-height:110px; padding:14px 17px; --pos:78% }
   #stages [data-course=night] { --art:url('/night-cover.webp'); --pos:72% }
   #stages [data-course=sunset] { --art:url('/sunset-cover.webp'); --pos:72% }
   #stages button::after { background:linear-gradient(90deg,#02132deb,transparent 83%),linear-gradient(0deg,#03132bbe,transparent 46%) }
@@ -412,6 +413,13 @@ h1 strong { font-size:1.2em; color:var(--acid); font-weight:inherit; margin-left
   :lang(en) .tools button { font-size:12px }
   #start { height:54px }
   .tools { gap:6px; margin-top:14px }
+}
+@media (orientation:portrait) and (max-height:630px) {
+  #stages button { padding:9px 14px }
+  #stages i { top:6px; font-size:21px }
+  #stages { gap:9px }
+  .courseGo { top:7px; width:24px; height:24px }
+  .courseInfo strong { margin:1px 0 4px; font-size:21px }
 }
 @media (max-width:370px) {
   .tools svg { display:none }
@@ -429,11 +437,12 @@ h1 strong { font-size:1.2em; color:var(--acid); font-weight:inherit; margin-left
   .tools { margin-top:12px }
   #courses { padding:12px 16px }
   #courses .dialog-head { margin-bottom:10px }
-  #stages button { min-height:158px; height:58dvh; padding:12px }
+  #stages button { min-height:158px; height:min(55dvh,calc(95dvh - 140px)); padding:12px }
   #stages button::after { background:linear-gradient(0deg,#020f23 1%,#02142ed4 21%,transparent 72%) }
   .courseStats { padding-top:6px; font-size:11px; gap:7px }
   .courseInfo strong { margin:2px 0 6px }
-  .courseGo { display:none }
+  .courseGo { width:24px; height:24px; top:8px; right:8px }
+  #ride { height:43px; margin-top:11px; font-size:18px }
   #options { padding:12px 24px }
   #options .dialog-head { margin-bottom:8px }
   .option { padding:5px 0 }
@@ -448,4 +457,4 @@ h1 strong { font-size:1.2em; color:var(--acid); font-weight:inherit; margin-left
   #stages button { padding:9px }
   .courseInfo small { font-size:11px }
 }
-@media (prefers-reduced-motion:reduce) { #stages button::before { transition:none } #stages .loading .courseGo { animation:none } }
+@media (prefers-reduced-motion:reduce) { #stages button::before { transition:none } }

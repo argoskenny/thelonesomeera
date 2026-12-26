@@ -23,6 +23,7 @@ const picker = $('courses')
 const cards = [...all('[data-course]')]
 const requested = new URL(location.href).searchParams.get('stage')
 let stage = Object.hasOwn(stages, requested) ? requested : 'day'
+let selected = stage
 let course, loading = false, pending = false
 const motion = createMotionSampler()
 const settings = window.tleLanguage
@@ -107,11 +108,10 @@ function awards() {
 function setBusy(busy) {
   loading = busy
   $('quality').disabled = busy
+  $('ride').disabled = busy
+  $('ride').firstElementChild.hidden = busy
   $('loading').hidden = !busy
-  for (const card of cards) {
-    card.disabled = busy
-    card.classList.toggle('loading', busy && card.dataset.course === stage)
-  }
+  for (const card of cards) card.disabled = busy
 }
 function playSelected() {
   if (!picker.open || !pending) return
@@ -151,10 +151,21 @@ async function ride(key) {
   }
   playSelected()
 }
+function selectCourse(key) {
+  selected = key
+  $('error').hidden = true
+  for (const card of cards) {
+    const checked = card.dataset.course === key
+    card.setAttribute('aria-checked', String(checked))
+    card.tabIndex = checked ? 0 : -1
+  }
+}
+selectCourse(stage)
+$('ride').onclick = () => ride(selected)
 for (const card of cards) {
   const key = card.dataset.course
   card.querySelector('.length').textContent = (createCourse(key).length / 1000).toFixed(2)
-  card.onclick = () => ride(key)
+  card.onclick = () => selectCourse(key)
 }
 picker.onclose = () => { pending = false }
 picker.onkeydown = event => {
@@ -162,7 +173,9 @@ picker.onkeydown = event => {
   if (index < 0 || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
   event.preventDefault()
   const step = ['ArrowUp', 'ArrowLeft'].includes(event.key) ? -1 : 1
-  cards[(index + step + cards.length) % cards.length].focus()
+  const next = cards[(index + step + cards.length) % cards.length]
+  selectCourse(next.dataset.course)
+  next.focus()
 }
 $('settings').onclick = () => {
   $('quality').disabled = loading
@@ -283,7 +296,7 @@ $('help').onclick = $('pauseHelp').onclick = () => {
 }
 $('start').onclick = () => {
   picker.showModal()
-  if (!loading) cards.find(card => card.dataset.course === stage).focus({ preventScroll: true })
+  if (!loading) cards.find(card => card.dataset.course === selected).focus({ preventScroll: true })
 }
 $('restart').onclick = start
 $('pause').onclick = pause

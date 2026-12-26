@@ -81,8 +81,8 @@
       <h2 id="courseTitle" data-t="stages"></h2>
       <button class="dismiss"><svg><use href="#cross"/></svg></button>
     </form>
-    <div id="stages">
-      <button data-course="day">
+    <div id="stages" role="radiogroup" aria-labelledby="courseTitle">
+      <button role="radio" data-course="day">
         <i>01</i>
         <span class="courseInfo">
           <small data-t="day"></small>
@@ -90,9 +90,9 @@
           <span class="courseStats"><span><svg><use href="#flag"/></svg><b class="length"></b> km</span>
             <span><svg><use href="#watch"/></svg><b class="best"></b></span></span>
         </span>
-        <svg class="courseGo"><use href="#forward"/></svg>
+        <svg class="courseGo" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>
       </button>
-      <button data-course="night">
+      <button role="radio" data-course="night">
         <i>02</i>
         <span class="courseInfo">
           <small data-t="night"></small>
@@ -100,9 +100,9 @@
           <span class="courseStats"><span><svg><use href="#flag"/></svg><b class="length"></b> km</span>
             <span><svg><use href="#watch"/></svg><b class="best"></b></span></span>
         </span>
-        <svg class="courseGo"><use href="#forward"/></svg>
+        <svg class="courseGo" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>
       </button>
-      <button data-course="sunset">
+      <button role="radio" data-course="sunset">
         <i>03</i>
         <span class="courseInfo">
           <small data-t="sunset"></small>
@@ -110,10 +110,14 @@
           <span class="courseStats"><span><svg><use href="#flag"/></svg><b class="length"></b> km</span>
             <span><svg><use href="#watch"/></svg><b class="best"></b></span></span>
         </span>
-        <svg class="courseGo"><use href="#forward"/></svg>
+        <svg class="courseGo" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>
       </button>
     </div>
-    <p role="status" id="loading" data-t="loading" hidden></p>
+    <button id="ride" aria-live="polite">
+      <span data-t="ride"></span>
+      <span id="loading" data-t="loading" hidden></span>
+      <svg aria-hidden="true"><use href="#forward"/></svg>
+    </button>
     <p role="alert" id="error" hidden data-t="error"></p>
   </dialog>
 

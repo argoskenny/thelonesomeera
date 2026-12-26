@@ -51,6 +51,7 @@ const copy = {
   nightName: ['霓虹台北', 'Neon Taipei'],
   day: ['日間 · 標準', 'Day · Normal'], night: ['夜間 · 進階', 'Night · Advanced'],
   guide: ['操作說明', 'Controls'], record: ['最佳紀錄', 'Best'],
+  ride: ['開始騎乘', 'Start ride'],
   loading: ['整備中', 'Loading'], start: ['開始遊玩', 'Play'], charge: ['推進能量', 'BOOST'],
   sound: ['關閉音效', 'Mute'], muted: ['開啟音效', 'Unmute'], fullscreen: ['全螢幕', 'Full screen'],
   pause: ['暫停', 'Pause'], paused: ['挑戰暫停', 'Paused'], resume: ['繼續騎乘', 'Resume'],
