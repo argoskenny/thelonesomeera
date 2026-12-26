@@ -36,6 +36,8 @@
     "dev:mini_fantasy": "npm --prefix showcase/mini_fantasy run dev",
     "build:mini_fantasy": "npm --prefix showcase/mini_fantasy run build",
     "sync:static": "node scripts/sync-static-apps.mjs",
+    "dev:linfini": "npm --prefix showcase/linfini run dev",
+    "build:linfini": "npm --prefix showcase/linfini run build -- --outDir ../../public/showcase/linfini --emptyOutDir",
     "dev:velora": "npm --prefix showcase/velora run dev",
     "build:taiwan-railway": "npm --prefix showcase/taiwan-railway run build",
     "build:velora": "npm --prefix showcase/velora run build",

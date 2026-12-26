@@ -23,6 +23,7 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      { source: "/showcase/linfini", destination: "/showcase/linfini/index.html" },
       { source: "/showcase/echoes-of-light", destination: "/showcase/echoes-of-light/index.html" },
       { source: "/showcase/suprise-demo", destination: "/showcase/suprise-demo/index.html" },
       { source: "/showcase/suprise-demo/:scene(afterlight|night-market|vertigo|ignition|aerie|summertide|aurelia|neo-taipei|kowloon|raohe|kurobe|shirasagi|tsukikage|hanami|hallstatt|ginzan|riverbend|moonbridge|vesper|windport)", destination: "/showcase/suprise-demo/:scene/index.html" },

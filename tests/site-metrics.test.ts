@@ -102,3 +102,22 @@ test("Taiwan Railway publishes localized game metadata and consent-based GA4 vie
     assert.deepEqual(visit(path, "thelonesomeera.com", "no").events(), []);
   }
 });
+
+test("L’INFINI publishes localized fragrance metadata and consent-based GA4 views", () => {
+  for (const [file, lang] of [["index.html", "zh-Hant"], ["index.en.html", "en"]]) {
+    const path = "/showcase/linfini/" + file;
+    const html = readFileSync("public" + path, "utf8");
+    assert.match(html, /name="robots" content="index,follow,max-image-preview:large"/);
+    assert.match(html, /src="\/language\.js\?v=[a-f0-9]+" data-native="true"/);
+    assert.doesNotMatch(html, /noindex|googletagmanager/);
+    const work = JSON.parse(html.match(/id="demo-work">(.+?)<\/script>/)![1]);
+    assert.equal(work["@type"], "CreativeWork");
+    assert.equal(work.inLanguage, lang);
+    assert.equal(work.url, "https://thelonesomeera.com" + path);
+    assert.match(work.image.caption, lang === "en" ? /pepper vines/ : /黑胡椒藤/);
+    const demo = visit(path);
+    assert.deepEqual(demo.events(), ["page_view", "demo_view"]);
+    assert.match(JSON.stringify(demo.dataLayer), /"content_slug":"linfini"/);
+    assert.deepEqual(visit(path, "thelonesomeera.com", "no").events(), []);
+  }
+});

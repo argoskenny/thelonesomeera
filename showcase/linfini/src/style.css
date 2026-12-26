@@ -1,0 +1,289 @@
+@import "lenis/dist/lenis.css";
+@import "@fontsource/montserrat/latin-500.css";
+@import "@fontsource/bodoni-moda/latin-400.css";
+
+@font-face {
+  font-family: 'Maison';
+  font-display: swap;
+  src: url('@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-standard-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Maison';
+  font-style: italic;
+  font-display: swap;
+  src: url('@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-standard-italic.woff2') format('woff2');
+}
+:root {
+  --serif: 'Maison', 'Bodoni Moda', 'Songti TC', 'Noto Serif TC', Georgia, serif;
+  --sans: 'Montserrat', 'PingFang TC', 'Noto Sans TC', Arial, sans-serif;
+  --ivory: #fff3da;
+  --gold: #eac07a;
+  --inset: max(clamp(24px,3.22vw,90px),env(safe-area-inset-left),env(safe-area-inset-right));
+  --top: max(env(safe-area-inset-top),2.1vh);
+  --bottom: max(env(safe-area-inset-bottom),3.6vh);
+  --ease: cubic-bezier(.19,1,.22,1);
+  color: var(--ivory);
+  background: #050403;
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  scrollbar-width: none;
+}
+::-webkit-scrollbar { display: none }
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+button, a {
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 1.1em;
+  transition: color .35s, background .4s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px }
+svg {
+  width: 2.7em;
+  height: 1.32em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.symbols { width: 0; height: 0; position: absolute }
+h1, h2 { font: 400 9vw/1 var(--serif); letter-spacing: -.038em; font-variation-settings: 'opsz' 36 }
+:lang(zh-Hant) h2 { letter-spacing: .045em; font-size: min(7vw,11vh); font-weight: 400 }
+.micro {
+  font: 500 clamp(10.5px,.82vw,16px)/1.45 var(--sans);
+  letter-spacing: .245em;
+  text-transform: uppercase;
+}
+:lang(zh-Hant) .micro { font-size: clamp(12px,.9vw,18px); letter-spacing: .2em }
+#story { height: 1120vh }
+#frame, #loading, #film, .scene { position: fixed; inset: 0; height: 100%; width: 100% }
+#frame { overflow: hidden; isolation:isolate }
+#film { pointer-events: none }
+.scene { visibility: hidden; opacity: 0; pointer-events: none }
+.scene button, #drag { pointer-events: auto }
+#loading { z-index: 3; background: #050403; display: grid; place-items: center; color: var(--gold) }
+#loading svg { width: 84px; height: 53px; animation: breathe 1.5s infinite alternate }
+@keyframes breathe { from { opacity: .35 } }
+#loading p { max-width: 32ch; line-height: 1.8; text-align: center }
+header, footer {
+  position: absolute;
+  left: var(--inset);
+  right: var(--inset);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  text-shadow: 0 1px 8px #000;
+}
+header { top: var(--top) }
+footer { bottom: var(--bottom) }
+header button, footer button { pointer-events: auto; text-shadow: inherit }
+#home, #scroll { position: absolute; left: 50%; transform: translateX(-50%) }
+#home { color: var(--gold) }
+#home svg { width: clamp(64px,6.25vw,122px); height: clamp(38px,3.7vw,72px) }
+#menu-open { gap: 1.9em; letter-spacing: .4em }
+.burger { width: clamp(25px,2.12vw,46px); height: .86em; border-block: 1px solid currentColor }
+.tools { display: flex; align-items: center; gap: 2.45vw }
+#lang { min-width: 44px }
+#bag { gap: .85em; letter-spacing: .16em }
+#bag svg { height: clamp(23px,1.7vw,32px); width: clamp(22px,1.6vw,30px) }
+#forward { gap: 1.45em }
+#forward svg, #purchase svg, #inspect svg { transition: transform .6s var(--ease) }
+#forward.up svg { transform: rotate(-90deg); width: 1.65em }
+#position { font-variant-numeric: tabular-nums; gap: 1em }
+#position i, #add i { width: 3.7em; height: 1px; background: currentColor }
+#chapter { margin-left: 1.9em }
+#scroll { padding-bottom: .9em; white-space: nowrap }
+#scroll::after {
+  content: ''; position: absolute; top: calc(100% - .3em); left: 50%; width: 1px;
+  height: calc(var(--bottom) + .55em); background: currentColor; transform-origin: top;
+  animation: pulse 3s var(--ease) infinite;
+}
+@keyframes pulse { 0% { transform: scaleY(0) } 55%,100% { transform: scaleY(1) } 100% { opacity: .2 } }
+#reveal {
+  position: absolute;
+  pointer-events: none;
+  top: 49%;
+  width: 100%;
+  color: var(--ivory);
+  font-size: 16.95vw;
+  line-height: 1;
+  letter-spacing: -.037em;
+  font-variation-settings: 'opsz' 59;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 5.25% 0 4.55%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+#reveal span { display: block; transform-origin: left }
+#reveal span+span { transform-origin: right }
+#object, #finale { display: flex; flex-direction: column; align-items: flex-start; justify-content: center }
+#object { padding: 0 0 7vh 4.8vw }
+#object .micro { margin: 3vh 0 0 .5em; letter-spacing: .48em; white-space: pre }
+#object h2, #finale h2 { font-size: min(7.6vw,15vh); line-height: .98; text-wrap: balance }
+#essence { text-align: center; display: grid; place-content: center; justify-items: center; gap: 3vh }
+#essence .micro { letter-spacing: .52em; padding-left: .52em; font-size: max(11px,1.06vw) }
+#essence h2 { font-size: min(9.2vw,18vh); font-style: italic; padding: 0 .12em .15em; text-shadow: 0 0 34px #0009 }
+:lang(zh-Hant) #essence h2 { font-style: normal; font-size: min(8vw,14vh) }
+.stops { display: flex; justify-content: center; margin-bottom: -12px }
+.stops button { padding-inline: 7px }
+.stops button::after { content: ''; width: max(36px,4.4vw); height: 1px; background: currentColor; opacity: .52 }
+.stops [aria-pressed=true]::after { height: 2px; opacity: 1 }
+#drag { position: absolute; left: 9%; top: 12%; width: 42%; height: 66%; cursor: grab; touch-action: pan-y; user-select: none }
+#drag:active { cursor: grabbing }
+#inspect { position: absolute; display: flex; gap: 4vw; left: 30.8%; transform: translateX(-50%); top: 80.2%; align-items: center }
+#inspect button { min-width: 46px; min-height: 46px }
+#inspect svg { width: 30px; height: 17px; filter: drop-shadow(0 1px 3px #000) }
+#inspect #zoom svg { width: 24px; height: 24px }
+#zoom[aria-pressed=true] .plus { display: none }
+.back { transform: scaleX(-1) }
+#shop {
+  position: absolute;
+  width: min(34vw,580px);
+  top: 48%;
+  left: 56.6%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  text-shadow: 0 1px 16px #000a;
+}
+#shop .micro { font-size: clamp(11px,1vw,17px) }
+#switch, #sizes { display: flex }
+#switch { justify-content: space-between; margin-bottom: 2.3vh }
+#sizes { gap: 4vw; margin: 2.3vh 0 3.6vh }
+#switch button, #sizes button { position: relative }
+#sizes button::after, #switch button::after {
+  content: ''; height: 1.5px; position: absolute; inset: auto 0 2px;
+  background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease);
+}
+:is(#switch,#sizes) button[aria-pressed=true]::after { transform: scaleX(1) }
+#shop h2 { font: 400 min(8.55vw,15.7vh)/1.04 var(--serif); font-variation-settings: 'opsz' 36; letter-spacing: -.038em; margin-left: -.03em }
+#concentration { margin-top: 1.6vh; letter-spacing: .33em }
+#copy { font: 400 clamp(18px,1.56vw,29px)/1.48 var(--serif); margin-top: 2.7vh; min-height: 3em; letter-spacing: -.015em; text-wrap: balance; font-variation-settings: 'opsz' 16 }
+:lang(zh-Hant) #copy { font-size: clamp(16px,1.28vw,23px); letter-spacing: .06em; line-height: 1.72; min-height: 3.45em; white-space: pre-line }
+#shop #add { color: #100b05; background: var(--ivory); width: 88%; padding: .8em .6em; min-height: clamp(54px,7.1vh,82px); font-size: clamp(12px,1.14vw,21px); letter-spacing: .2em }
+#add i { width: 1.75em }
+#finale { padding: 0 0 7vh 8vw }
+#purchase { margin-top: 5vh; border-bottom: 1px solid currentColor; font-size: max(12px,1.1vw); letter-spacing: .26em }
+#menu {
+  padding: max(var(--inset),env(safe-area-inset-top)) var(--inset);
+  margin: 0; height: 100%; max-height: 100%; width: min(100%,650px);
+  max-width: 100%; background: #100d0bf7; color: var(--ivory); border: 0;
+}
+#menu[open] { display: flex; flex-direction: column; justify-content: space-between; gap: 2em; animation: enter .55s var(--ease) }
+#menu::backdrop { background: #0009; backdrop-filter: blur(6px) }
+#menu nav { display: flex; flex-direction: column; align-items: start; gap: 1.6vh }
+#menu nav button { font: 400 clamp(30px,6vh,60px)/1.28 var(--serif); letter-spacing: -.045em; gap: .4em }
+:lang(zh-Hant) #menu nav button { letter-spacing: .12em; font-size: clamp(26px,4.9vh,49px); line-height: 1.68 }
+#menu nav span { font: 500 11px var(--sans); color: var(--gold); letter-spacing: .18em; margin-right: .85em }
+#menu a, #menu-close { align-self: flex-start }
+#menu-close svg { width: 26px; height: 26px }
+#menu a svg { transform: rotate(-36deg); width: 1.85em }
+@keyframes enter { from { transform: translateX(-100%) } }
+@media (hover:hover) {
+  button:hover, a:hover { color: var(--gold) }
+  #home:hover { color: var(--ivory) }
+  #shop #add:hover { background: var(--gold) }
+  #forward:not(.up):hover svg, #purchase:hover svg, #next:hover svg { transform: translateX(5px) }
+  #prev:hover svg { transform: translateX(-5px) scaleX(-1) }
+}
+@media (max-aspect-ratio: 23/25) {
+  :root { --inset: 5.4vw; --top: max(env(safe-area-inset-top),1.55vh); --bottom: max(env(safe-area-inset-bottom),2.35vh) }
+  .micro { font-size: clamp(10px,2.45vw,13px); letter-spacing: .18em }
+  #menu-open { min-width: 42px; justify-content: start; gap: 0 }
+  #menu-open span+span, #chapter { display: none }
+  #home svg { width: 63px; height: 40px }
+  #bag { gap: .5em }
+  #position { gap: .7em }
+  #position i { width: 2.3em }
+  #forward { gap: .75em }
+  #reveal { top: 21%; justify-content: center; padding: 0 .055em 0 0; font-size: 21vw; letter-spacing: -.028em; font-variation-settings: 'opsz' 41 }
+  #scroll { top: -6.8vh; padding-bottom: 0; font-size: .94em }
+  #scroll::after { height: 4.4vh }
+  #object, #finale { justify-content: start; align-items: center; padding: 15vh 0 0 }
+  #object h2, #finale h2 { font-size: min(15vw,9vh); line-height: 1.05; text-align: center }
+  :lang(zh-Hant) #object h2, :lang(zh-Hant) #finale h2 { font-size: min(11vw,7.3vh) }
+  #object .micro { letter-spacing: .36em; margin: 1.8vh 0 0 }
+  #essence h2 { font-size: 14vw; white-space: nowrap }
+  :lang(zh-Hant) #essence h2 { font-size: 11vw }
+  #essence .micro { font-size: 10px }
+  #finale { padding-top: 11vh }
+  #purchase { position: absolute; top: 81%; margin: 0; text-shadow: 0 1px 8px #000 }
+  #drag { left: 12%; top: 9%; height: 33%; width: 76% }
+  #inspect { left: 50%; top: 25%; transform: translate(-50%,-50%); width: 91%; justify-content: space-between; pointer-events: none }
+  #inspect button { pointer-events: auto }
+  #zoom { position: absolute; right: 0; top: 11.2vh }
+  #shop { left: 9%; top: 44%; transform: none; width: 82%; text-align: center }
+  #shop .micro { font-size: clamp(11px,2.7vw,15px); letter-spacing: .2em }
+  #switch, #sizes { margin: 0 auto 1.2vh; max-width: 400px }
+  #shop h2 { font-size: min(14vw,7.5vh) }
+  #concentration { margin-top: .88vh }
+  #copy, :lang(zh-Hant) #copy { font-size: clamp(15px,1.95vh,22px); margin: 1.6vh auto .35vh; line-height: 1.42; max-width: 23em; min-height: 2.85em }
+  #sizes { justify-content: center; gap: 12vw }
+  #shop #add { min-height: max(46px,6.3vh); width: min(100%,400px) }
+}
+@media (max-aspect-ratio: 23/25) and (max-height: 740px) {
+  #shop { top: 40% }
+  #concentration { display: none }
+  #switch, #sizes { margin-bottom: 1vh }
+  #copy, :lang(zh-Hant) #copy { margin-top: 1vh }
+  #reveal { top: 20% }
+}
+@media (min-aspect-ratio: 23/25) and (max-height: 615px) {
+  :root { --bottom: 1.5vh; --top: 1vh }
+  #shop { width: 40vw; top: 49%; left: 54% }
+  #shop h2 { font-size: 12vh }
+  #switch, #sizes { margin: 1vh 0 }
+  #concentration { display: none }
+  #copy, :lang(zh-Hant) #copy { font-size: 15px; line-height: 1.3; min-height: 2.7em; margin-top: 1.4vh }
+  #shop #add { min-height: 42px }
+  #chapter { display: none }
+  #inspect { top: 76% }
+  #position, #forward { font-size: 10px }
+  #home svg { width: 56px; height: 34px }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+#frame::after {
+  position: absolute; inset: 0; content: ""; pointer-events: none; z-index: -1;
+  background: linear-gradient(#000a,transparent 12%,transparent 88%,#000a);
+}
+#film { z-index: -2 }
+#shop { transition: opacity .38s }
+@media (max-aspect-ratio: 23/25) {
+  .enlarged #shop { opacity: 0; visibility: hidden; pointer-events: none }
+  .enlarged #drag { top: 12%; left: 3%; width: 94%; height: 68%; touch-action: none }
+  .enlarged #inspect { top: 85%; width: 60%; justify-content: center; gap: 7vw }
+  .enlarged #zoom { position: static }
+  #object { text-shadow: 0 1px 14px #000; background: linear-gradient(transparent 78%,#000b 96%) }
+}
+/* Keep the fine hairlines visible even at 1x on small displays. */
+#menu nav button { font-variation-settings: 'opsz' 30 }
+@media (min-aspect-ratio: 23/25) {
+  #reveal span { transform: scaleX(.909) }
+  #reveal span+span { transform: scaleX(.916) }
+  .enlarged #inspect { top: 83% }
+  #inspect { transition: top .48s var(--ease) }
+  #object h2 { font-size: min(7.35vw,14vh) }
+}
+@media (max-aspect-ratio: 23/25) {
+  #finale h2 { font-size: min(13.5vw,8.35vh) }
+}

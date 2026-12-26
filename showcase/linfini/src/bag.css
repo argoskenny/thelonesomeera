@@ -1,0 +1,140 @@
+.bag-drawer {
+  --rule: 1px solid rgb(238 212 166 / 23%);
+  --edge: clamp(22px, 7vw, 46px);
+  position: fixed;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: min(100%, 488px);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: max(12px, env(safe-area-inset-top)) var(--edge) max(16px, env(safe-area-inset-bottom));
+  color: var(--ivory);
+  background: radial-gradient(120% 60% at 100% 0%, #211a12 0%, transparent 85%), #0d0c0b;
+  border: 0;
+  border-left: var(--rule);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font: 400 14px/1.5 var(--sans);
+  letter-spacing: .05em;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  text-transform: none;
+  touch-action: pan-y;
+}
+.bag-drawer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(100px, 1fr) auto;
+}
+.bag-drawer::backdrop {
+  background: rgb(0 0 0 / 58%);
+  backdrop-filter: blur(5px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bag-drawer[open] { animation: bag-arrive .52s cubic-bezier(.2,.76,.24,1); }
+  .bag-drawer[open]::backdrop { animation: bag-fade .4s ease-out; }
+  @keyframes bag-arrive { from { transform: translateX(100%); } }
+  @keyframes bag-fade { from { opacity: 0; } }
+}
+.bag-drawer button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.bag-drawer button:hover { color: var(--gold); }
+.bag-drawer button:focus-visible { outline: 1px solid currentColor; outline-offset: -2px; }
+.bag-drawer :is(h2, h3, p) { margin: 0; }
+.bag-drawer .bag-head, .bag-drawer .bag-foot p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.bag-drawer .bag-head {
+  padding-block: clamp(8px, 3vh, 32px);
+  border-bottom: var(--rule);
+}
+.bag-drawer .bag-head button { margin-right: -10px; }
+.bag-drawer :is(h2, h3, .bag-message p) {
+  font: 400 clamp(32px, 8.4vw, 44px)/1.2 var(--serif);
+  letter-spacing: -.025em;
+}
+.bag-drawer .bag-body {
+  overflow-y: auto;
+  margin-inline: calc(-1 * var(--edge));
+  padding-inline: var(--edge);
+  scrollbar-width: thin;
+  scrollbar-color: #695e4a transparent;
+}
+.bag-drawer .bag-message {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  min-height: max-content;
+  text-align: center;
+  gap: 18px;
+  line-height: 1.8;
+  color: #d3c6b1;
+}
+.bag-drawer .bag-message p { font-size: clamp(24px, 6.5vw, 34px); color: var(--ivory); }
+.bag-drawer .bag-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: 8px;
+  padding-block: clamp(14px, 3vh, 32px);
+}
+.bag-drawer .bag-line + .bag-line, .bag-drawer .bag-foot { border-top: var(--rule); }
+.bag-drawer h3 { font-size: 32px; }
+.bag-drawer .bag-line > span { text-align: right; font-size: 16px; }
+.bag-drawer small {
+  grid-column: 1 / -1;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.bag-drawer .bag-stepper {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: -14px;
+}
+.bag-drawer .bag-stepper button { font-size: 20px; font-weight: 300; }
+.bag-drawer :is(.bag-remove, .bag-browse) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-decoration-color: rgb(238 212 166 / 55%);
+}
+.bag-drawer .bag-remove { justify-self: end; }
+.bag-drawer .bag-foot {
+  display: grid;
+  gap: 10px;
+  padding-top: clamp(14px, 3vh, 28px);
+}
+.bag-drawer .bag-foot p {
+  margin-bottom: 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+}
+.bag-drawer .bag-foot span { font-size: 18px; letter-spacing: .04em; }
+.bag-drawer .bag-primary {
+  min-height: 54px;
+  background: var(--ivory);
+  color: #130f0a;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: .19em;
+}
+.bag-drawer .bag-primary:hover { background: var(--gold); color: #130f0a; }
+.bag-drawer .bag-primary:focus-visible { outline-offset: -5px; }
+@media (max-height: 480px) {
+  .bag-drawer[open] { display: block; }
+  .bag-drawer .bag-body { overflow: visible; }
+  .bag-drawer .bag-message { min-height: 130px; }
+}

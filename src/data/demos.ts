@@ -72,6 +72,19 @@ export const allDemos: Demo[] = [
   },
   {
     category: "互動體驗",
+    title: "L’INFINI｜3D 香氛之旅",
+    description: "穿過玫瑰花瓣與懸浮水珠，讓鏡頭對焦四款香水。拖曳旋轉瓶身，看液面輕晃、花葉映進厚玻璃。",
+    image: "/images/demo-og/linfini.jpg",
+    href: "/showcase/linfini/index.html",
+    tags: ["Three.js", "香水設計", "互動攝影"],
+    model: "GPT-6",
+    seo: {
+      description: "L’INFINI 是一場五幕式 3D 香氛體驗。捲動探索 Noir、Rose、Azur 與 Ambre，穿過胡椒藤、花瓣與水珠，旋轉香水瓶近看玻璃折射與液面波動。",
+      imageAlt: "黑金絲緞上方懸著金色瓶蓋的 L’INFINI Noir 香水，瓶身兩側是黑胡椒藤與沉香木。",
+    },
+  },
+  {
+    category: "互動體驗",
     title: "VÉLORA AERA｜3D 超跑體驗",
     description: "坐進中央駕駛座，360° 環視座艙、切換氛圍燈。走到車外，拆解六組機械結構，為你的 AERA 挑選車漆與輪圈。",
     image: "/images/demo-og/velora.jpg",
