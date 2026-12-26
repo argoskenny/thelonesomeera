@@ -319,10 +319,12 @@ body[data-state=title] #sound { display:none }
 #language { height:46px }
 main { position:absolute; left:7%; top:49%; transform:translateY(-50%) }
 main .eyebrow { font:700 clamp(12px,1vw,19px) Arial; color:#c8eaff; letter-spacing:.21em }
-h1 { margin:.25em 0 .42em; transform:skew(-11deg); letter-spacing:-.03em; font:1000 min(8.3vw,14vh)/1.05 system-ui,"PingFang TC",sans-serif;
-  -webkit-text-stroke:.032em; filter:drop-shadow(.03em .065em #00356c) drop-shadow(0 6px 14px #00142eaa) }
+/* Keep the counters in 單 and 濱 open on iOS. Use the native face without synthetic bold. */
+h1 { margin:.25em 0 .42em; transform:skew(-11deg); letter-spacing:.035em;
+  font:600 min(8.3vw,14vh)/1.1 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  font-synthesis:none; filter:drop-shadow(.025em .05em #00356c) drop-shadow(0 6px 14px #00142eaa) }
 h1 span,h1 strong { display:block; white-space:nowrap }
-h1 strong { font-size:1.2em; color:var(--acid); font-weight:1000; margin-left:.075em }
+h1 strong { font-size:1.2em; color:var(--acid); font-weight:inherit; margin-left:.075em }
 :lang(en) h1 { font:normal min(5.15vw,9vh)/1.14 Anton; letter-spacing:-.015em; -webkit-text-stroke:.007em; text-transform:uppercase }
 :lang(en) h1 strong { font-weight:400; font-size:1.57em; margin-left:.04em }
 .launch { width:clamp(343px,35vw,580px); transform:skew(-7deg) }
