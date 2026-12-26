@@ -6,6 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { unpackHDR } from "../showcase/_shared/hdr.mjs";
 
 const skies = {
+  "taiwan-railway": ["summer.hdr"],
   "sonic-river": ["summer.hdr"],
   "taiwan-demolition": ["summer.hdr"],
   "magpie-guard": ["maps/sky.hdr"],

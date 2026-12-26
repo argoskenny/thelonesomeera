@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="駕駛新自強號從青崖出發，穿越隧道、溪谷與太平洋海岸，在溪口和海岬準點停靠。">
+  <title>台灣鐵路模擬器</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./coast.webp" as="image">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <canvas id="world" tabindex="-1"></canvas>
+  <main id="menu">
+    <header>
+      <a href="https://thelonesomeera.com/" id="home">
+        <svg viewBox="0 0 52 36" fill="currentColor" aria-hidden="true">
+          <path d="M3 4h33l-4 5H0zm5 9h20l-4 5H5zm6 9h6l-4 5H9zm30-18h6L30 29H19z"/><path d="M45 15h6L40 29h-6z"/>
+        </svg>
+        THE LONESOME ERA
+      </a>
+      <div class="row tools">
+        <button data-do="lang" class="round" id="lang"></button>
+        <button data-do="mute" class="round" id="mute"></button>
+        <button data-do="settings" class="round" data-label="settings" data-icon="cog"></button>
+      </div>
+    </header>
+    <div class="hero">
+      <div class="eyebrow"><i></i><span data-i="line"></span></div>
+      <h1 id="title"></h1>
+      <div class="details">
+        <span data-icon="train"></span><span data-i="express"></span>
+        <b></b><span>8.4 km</span><b></b><span data-i="duration"></span>
+      </div>
+      <div class="row actions">
+        <button class="primary" data-do="start" aria-keyshortcuts="Enter"><span id="start" data-i="start"></span><kbd>Enter ↵</kbd><span data-icon="arrow"></span></button>
+        <button class="secondary" data-do="guide"><span data-icon="book"></span><span data-i="guide"></span></button>
+      </div>
+    </div>
+    <footer>
+      <div class="line-map">
+        <div id="line-names"></div>
+        <div class="line"><i></i><i></i><i></i></div>
+      </div>
+      <div id="sky-picker" class="row"></div>
+    </footer>
+  </main>
+  <div id="play" hidden>
+    <div class="upper">
+      <div id="course" class="glass">
+        <div class="row"><strong id="station"></strong><span id="dist"></span></div>
+        <div class="progress"><i id="progress"></i></div>
+        <div class="row schedule"><span id="clock"></span><span id="due"></span></div>
+      </div>
+      <div id="status" class="glass row">
+        <b id="speed">0</b><small>km/h</small><strong id="handle"></strong><span id="limit">50</span>
+        <div id="signals"><i></i><i></i><i></i></div>
+      </div>
+      <div class="row tools">
+        <button class="round" data-do="view" data-icon="camera" data-label="view"></button>
+        <button class="round" data-do="pause" data-icon="pause" data-label="pause"></button>
+      </div>
+    </div>
+    <div id="instructions"><div id="prompt" role="status"></div><div id="caption"></div></div>
+    <div id="stop-guide" hidden><span></span><i></i></div>
+    <div id="extra-controls" class="row glass" hidden></div>
+    <div id="touch-controls">
+      <div class="row glass">
+        <button data-do="more" data-label="more" data-icon="tools"></button>
+        <button data-do="horn" data-label="horn" data-icon="horn"></button>
+        <button data-do="door" data-label="door" data-icon="door"></button>
+      </div>
+      <div id="power" class="row glass">
+        <button data-do="down" data-label="down" data-icon="minus"></button>
+        <button data-do="coast" data-label="coast">N</button>
+        <button data-do="up" data-label="up" data-icon="plus"></button>
+      </div>
+    </div>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

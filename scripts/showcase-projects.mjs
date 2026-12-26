@@ -1,6 +1,7 @@
 // Directory names shared by dependency installation and standalone builds.
 export const projects = [
   "velora",
+  "taiwan-railway",
   "sonic-river",
   "trash-dash",
   "qingtian-lane",
@@ -42,6 +43,7 @@ export const checks = {
   typecheck: ["colorful_kart", "mini_fantasy", "pulsesync", "room", "taiwan_night_market", "untamed", "easylog", "velora"],
   test: [
     "velora",
+    "taiwan-railway",
     "sonic-river",
     "hell-rider-taipei", "taiwan_night_market", "taiwan-demolition", "trash-dash",
     "monsoon-run", "taipei-titans", "iron-pour", "ashfall", "hell-rider-3", "hell-rider-2",

@@ -63,7 +63,7 @@ for (const page of [...demoPages, ...previews]) {
       '<meta ' + (name.startsWith("og:") ? "property" : "name") + '="' + name + '" content="' + content + '">'),
   ];
   if (page.seo) {
-    const game = ["magpie-guard", "trash-dash", "taiwan-demolition", "sonic-river"].includes(slug);
+    const game = ["taiwan-railway", "magpie-guard", "trash-dash", "taiwan-demolition", "sonic-river"].includes(slug);
     const work = {
       "@context": "https://schema.org",
       "@type": page.works ? "CollectionPage" : game ? "VideoGame" : "CreativeWork",

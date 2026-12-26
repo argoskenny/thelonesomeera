@@ -83,3 +83,22 @@ test("VÉLORA publishes both languages and reports a single demo view after cons
     assert.deepEqual(visit(path, "thelonesomeera.com", "no").events(), []);
   }
 });
+
+test("Taiwan Railway publishes localized game metadata and consent-based GA4 views", () => {
+  for (const [file, lang] of [["index.html", "zh-Hant"], ["index.en.html", "en"]]) {
+    const path = "/showcase/taiwan-railway/" + file;
+    const html = readFileSync("public" + path, "utf8");
+    assert.match(html, /name="robots" content="index,follow,max-image-preview:large"/);
+    assert.match(html, /src="\/language\.js\?v=[a-f0-9]+" data-native="true"/);
+    assert.doesNotMatch(html, /noindex|googletagmanager/);
+    const work = JSON.parse(html.match(/id="demo-work">(.+?)<\/script>/)![1]);
+    assert.equal(work["@type"], "VideoGame");
+    assert.equal(work.inLanguage, lang);
+    assert.equal(work.url, "https://thelonesomeera.com" + path);
+    assert.match(work.image.caption, lang === "en" ? /Pacific Ocean/ : /太平洋/);
+    const demo = visit(path);
+    assert.deepEqual(demo.events(), ["page_view", "demo_view"]);
+    assert.match(JSON.stringify(demo.dataLayer), /"content_slug":"taiwan-railway"/);
+    assert.deepEqual(visit(path, "thelonesomeera.com", "no").events(), []);
+  }
+});

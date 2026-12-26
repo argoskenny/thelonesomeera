@@ -85,6 +85,19 @@ export const allDemos: Demo[] = [
   },
   {
     category: "遊戲",
+    title: "台灣鐵路模擬器",
+    description: "駕駛新自強號從青崖出發，穿越隧道、溪谷與太平洋海岸，在溪口和海岬準點停靠。",
+    image: "/images/demo-og/taiwan-railway.jpg",
+    href: "/showcase/taiwan-railway/index.html",
+    tags: ["Three.js", "鐵路模擬", "3D"],
+    model: "GPT-6",
+    seo: {
+      description: "在瀏覽器駕駛新自強號，沿著以台灣東海岸為靈感打造的 8.4 公里原創路線，穿越隧道與海岸高架橋。切換駕駛艙與車外視角，挑戰雨天行車和精準停靠。",
+      imageAlt: "白色新自強號沿海岸峭壁駛過彎道，左側是太平洋與層層山巒。",
+    },
+  },
+  {
+    category: "遊戲",
     title: "超音速單車：河濱狂飆",
     description:
       "三條賽道自由選。白天沿淡水河狂飆，夜晚穿越大巨蛋，黃昏從台北車站翻越陽明山、飛過北海岸，直衝太空站。",
