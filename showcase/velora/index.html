@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#080808" />
+    <title>VÉLORA — AERA</title>
+    <link rel="icon" href="./v.svg" />
+    <link rel="preload" href="./aera.glb" as="fetch" crossorigin />
+    <link rel="preload" href="./studio.hdr" as="fetch" crossorigin />
+    <link rel="stylesheet" href="./src/design.css" />
+  </head>
+  <body>
+    <main>
+      <h1 class="sr">VÉLORA AERA</h1>
+      <canvas id="stage" data-label="story"></canvas>
+      <header>
+        <a href="https://thelonesomeera.com/" class="brand" data-label="home"
+          ><img src="./v.svg" alt="" /><span>VÉLORA</span></a
+        >
+        <div class="tools">
+          <button id="seat" aria-controls="interior" aria-expanded="false" data-label="cockpit">
+            <svg viewBox="0 0 26 26" aria-hidden="true">
+              <circle cx="13" cy="13" r="10.7" />
+              <path d="M2.5 11Q13 7 23.5 11 M3 13Q11 13 11.5 23 M23 13Q15 13 14.5 23"/>
+              <circle cx="13" cy="13" r="1.2" />
+            </svg>
+            <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 5 4 13l8 8M4 13h19"/></svg>
+            <span data-text="cockpit"></span>
+          </button>
+          <button id="audio" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M2 9v6M7 6v12M12 1v22M17 6v12M22 9v6" /></svg
+            ><span>SOUND OFF</span>
+          </button>
+          <i></i>
+          <button id="language" data-label="language">EN</button>
+          <button id="menu" data-label="menu" aria-haspopup="dialog">
+            <svg viewBox="0 0 36 24">
+              <path d="M0 7H36M0 17H36" stroke="currentColor" stroke-width="1.65" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <nav data-label="menu"></nav>
+      <section id="interior" hidden data-label="inside">
+        <div id="seatPins"></div>
+        <article id="seatGuide" hidden>
+          <button id="panorama" data-label="leaveDetail">
+            <svg viewBox="0 0 22 22"><path d="m14 4-7 7 7 7" /></svg>
+            <span data-text="leaveDetail"></span>
+          </button>
+          <div aria-live="polite" aria-atomic="true">
+            <h2></h2>
+            <p></p>
+          </div>
+          <div id="seatSetting"></div>
+          <div role="group" id="seatOptions" aria-labelledby="seatSetting"></div>
+          <p id="seatFeedback" aria-live="polite"></p>
+        </article>
+        <div id="seatBar">
+          <div id="gesture"><b>360°</b><span data-text="look"></span></div>
+          <div id="stations" role="group" data-label="controls"></div>
+          <div id="seatLens">
+            <button id="seatOut" data-label="zoomOut"><svg viewBox="0 0 24 24"><path d="M3 12h18"/></svg></button>
+            <button id="forward" data-label="front">
+              <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 3v8h8" /></svg>
+              <span data-text="front"></span>
+            </button>
+            <button id="seatIn" data-label="zoomIn"><svg viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <div class="copy" id="aero">
+        <h2 data-text="airflow"></h2>
+        <p data-text="airInfo"></p>
+      </div>
+      <section id="cutaway" hidden data-label="select">
+        <div id="pins" role="group" data-label="select">
+          <svg aria-hidden="true">
+            <defs>
+              <marker id="contact" viewBox="-5 -5 10 10" markerWidth="7" markerHeight="7" refX="0" refY="0">
+                <circle r="3.4" fill="white" stroke="#121212" />
+              </marker>
+              <marker id="activeContact" viewBox="-6 -6 12 12" markerWidth="9" markerHeight="9" refX="0" refY="0">
+                <circle r="5" fill="#ff5c17" fill-opacity=".35" />
+                <circle r="2.6" fill="#ff5c17" stroke="white" stroke-width=".7" />
+              </marker>
+            </defs>
+          </svg>
+        </div>
+        <div id="notes">
+          <div id="component">
+            <div id="mechanism"></div>
+            <div aria-live="polite" aria-atomic="true">
+              <h2 id="part"></h2>
+              <p id="function"></p>
+            </div>
+          </div>
+          <div class="part-controls">
+            <button id="previousPart" data-label="previousPart">
+              <svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg>
+            </button>
+            <span id="partIndex"></span>
+            <button id="nextPart" data-label="nextPart">
+              <svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg>
+            </button>
+            <button id="detail" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M2 9V3h6M16 3h6v6M22 15v6h-6M8 21H2v-6M8 12h8M12 8v8"/></svg>
+              <span></span>
+            </button>
+          </div>
+          <div class="separation">
+            <button id="assemble" data-text="assemble"></button>
+            <input type="range" min="0" max="100" value="100" id="spread" data-label="spread" />
+            <button id="separate" data-text="separate"></button>
+          </div>
+        </div>
+        <span id="turn">
+          <svg viewBox="0 0 36 16"><path d="M9 11C-13 1 38-2 34 8Q33 13 12 12l6-5M12 12l6 3"/></svg>
+          <span data-text="turn"></span>
+        </span>
+      </section>
+      <div class="copy" id="run"><h2 data-text="chase"></h2></div>
+      <section id="custom" hidden data-label="configure">
+        <div id="orbit">
+          <button id="minus" data-label="zoomOut">
+            <svg viewBox="0 0 20 20"><path d="M2 10h16" /></svg>
+          </button>
+          <button id="reset" data-label="resetView">
+            <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 3v8h8" /></svg>
+          </button>
+          <button id="plus" data-label="zoomIn">
+            <svg viewBox="0 0 20 20"><path d="M2 10h16M10 2v16" /></svg>
+          </button>
+        </div>
+        <span id="hint" data-text="rotate"></span>
+        <div id="atelier">
+          <div id="categories"></div>
+          <div id="options"></div>
+          <div id="finishName" aria-live="polite"></div>
+        </div>
+      </section>
+      <section id="final" hidden>
+        <h2 data-text="end"></h2>
+        <button id="book" aria-haspopup="dialog" data-text="private"></button>
+      </section>
+      <footer>
+        <button id="current"><b>01</b><i></i><span>THE REVEAL</span></button>
+        <div id="engineering" role="group" data-label="engine" hidden></div>
+        <button id="next">
+          <svg viewBox="0 0 46 46">
+            <circle cx="23" cy="23" r="21.5" />
+            <path d="m14 19 9 9 9-9" /></svg
+          ><span>SCROLL TO EXPLORE</span>
+        </button>
+        <button id="configure">
+          <span>CONFIGURE</span><svg viewBox="0 0 16 16"><path d="M2 14 14 2M3 2h11v11" /></svg>
+        </button>
+      </footer>
+    </main>
+    <dialog id="contents" data-label="menu">
+      <button class="close" data-label="close">
+        <svg viewBox="0 0 24 24"><path d="m2 2 20 20M2 22 22 2" /></svg>
+      </button>
+      <div id="chapters"></div>
+      <a href="./credits.txt" data-text="credit" target="_blank" rel="noopener"></a>
+    </dialog>
+    <dialog id="invitation" data-label="private">
+      <button class="close" data-label="close">
+        <svg viewBox="0 0 24 24"><path d="m2 2 20 20M2 22 22 2" /></svg>
+      </button>
+      <img src="./v.svg" width="45" alt="" />
+      <h2 data-text="private"></h2>
+      <form>
+        <p data-text="choose"></p>
+        <label
+          ><span data-text="name"></span
+          ><input id="guest" autocomplete="given-name" required maxlength="40" pattern=".*\S.*"
+        /></label>
+        <label><span data-text="date"></span><input id="date" type="date" required /></label>
+        <label><span data-text="time"></span><input id="time" type="time" value="14:00" required /></label>
+        <p id="invalid" hidden role="alert" data-text="invalid"></p>
+        <button class="primary" data-text="preview"></button>
+      </form>
+      <div id="pass" hidden>
+        <h3></h3>
+        <p></p>
+        <a id="save" class="primary" download="velora-aera.ics" data-text="save"></a>
+        <button id="revise" data-text="revise"></button>
+      </div>
+      <small data-text="demo"></small>
+    </dialog>
+    <div id="cursor"></div>
+    <div id="loader" role="status" data-label="loading">
+      <svg viewBox="0 0 1016 124"><path /></svg><progress max="100" value="0"></progress><span>0%</span>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

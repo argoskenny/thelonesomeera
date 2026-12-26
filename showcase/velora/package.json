@@ -1,0 +1,21 @@
+{
+  "name": "velora-aera",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --base /showcase/velora/",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build --base=./ --outDir ../../public/showcase/velora --emptyOutDir"
+  },
+  "dependencies": {
+    "gsap": "3.15.0",
+    "three": "0.185.1"
+  },
+  "devDependencies": {
+    "@types/three": "0.185.4",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

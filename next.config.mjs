@@ -16,6 +16,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: "/showcase/velora", destination: "/showcase/velora/index.html", permanent: false },
       { source: "/showcase/rongan-after-rain", destination: "/showcase/rongan-after-rain/index.html", permanent: false },
       { source: "/showcase/course-of-empire", destination: "/showcase/course-of-empire/index.html", permanent: false },
     ];

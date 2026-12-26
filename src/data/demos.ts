@@ -71,6 +71,19 @@ export const allDemos: Demo[] = [
     model: "GPT 6.3 Astra",
   },
   {
+    category: "互動體驗",
+    title: "VÉLORA AERA｜3D 超跑體驗",
+    description: "坐進中央駕駛座，360° 環視座艙、切換氛圍燈。走到車外，拆解六組機械結構，為你的 AERA 挑選車漆與輪圈。",
+    image: "/images/demo-og/velora.jpg",
+    href: "/showcase/velora/index.html",
+    tags: ["Three.js", "超跑設計", "360° 座艙"],
+    model: "GPT-6",
+    seo: {
+      description: "在瀏覽器中探索 VÉLORA AERA 電動概念超跑。透過即時 3D 運鏡追蹤氣流，拆解六大系統的 30 個零件，從駕駛座 360° 環視內裝，並自訂車漆、輪圈與燈光。",
+      imageAlt: "銀色 VÉLORA AERA 超跑停在暗色攝影棚中，車身上方映出 AERA 字樣。",
+    },
+  },
+  {
     category: "遊戲",
     title: "超音速單車：河濱狂飆",
     description:

@@ -1,0 +1,14 @@
+VÉLORA | AERA
+
+Body, cockpit and occlusion textures adapted from Car Concept
+by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, based on Unity Fan’s CC0 Concept Car 004.
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Changes include remapped surfaces and silhouette, replacement aerodynamics, lights,
+finishes, wheel assemblies, power unit and cockpit controls, removal of logos, and mesh compression.
+The original creators do not sponsor or endorse this work.
+
+Basis Universal transcoder, Binomial LLC, Apache License 2.0
+https://github.com/BinomialLLC/basis_universal

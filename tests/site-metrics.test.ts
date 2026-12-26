@@ -68,3 +68,18 @@ test("standalone content shares a slug across languages", () => {
     assert.match(JSON.stringify(article.dataLayer), /"content_slug":"inkverse-development"/);
   }
 });
+
+test("VÉLORA publishes both languages and reports a single demo view after consent", () => {
+  for (const suffix of [".html", ".en.html"]) {
+    const path = "/showcase/velora/index" + suffix;
+    const html = readFileSync("public" + path, "utf8");
+    assert.match(html, /name="robots" content="index,follow,max-image-preview:large"/);
+    assert.match(html, /src="\/language\.js\?v=[a-f0-9]+" data-native="true"/);
+    assert.match(html, /id="demo-work"/);
+    assert.doesNotMatch(html, /noindex|googletagmanager/);
+    const demo = visit(path);
+    assert.deepEqual(demo.events(), ["page_view", "demo_view"]);
+    assert.match(JSON.stringify(demo.dataLayer), /"content_slug":"velora"/);
+    assert.deepEqual(visit(path, "thelonesomeera.com", "no").events(), []);
+  }
+});
