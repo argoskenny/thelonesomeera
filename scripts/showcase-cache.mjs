@@ -34,7 +34,7 @@ function digest(dir, ignore = () => false) {
 
 export function buildKey(root, project) {
   const inputs = ["package.json", "package-lock.json", "tsconfig.json", "scripts", ...(extraInputs[project] ?? [])];
-  const hdr = ["mistwood", "monsoon-run", "magpie-guard", "taiwan-demolition"].includes(project);
+  const hdr = ["mistwood", "monsoon-run", "magpie-guard", "taiwan-demolition", "sonic-river"].includes(project);
   if (hdr) inputs.push("showcase/_shared/hdr.mjs", "showcase/_shared/hdr.d.mts");
   if (hdr || project === "rongan-after-rain" || project === "taiwan_night_market") {
     inputs.push("showcase/_shared/materials.mjs", "showcase/_shared/materials.d.mts");

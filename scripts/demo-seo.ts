@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { collectMaterials, externalizeMedia } from "./shared-assets";
 import { languageTags, publishEnglish } from "./demo-language";
+import { allDemos } from "../src/data/demos";
 import { demoPages } from "../src/data/demo-pages";
 import { SITE_NAME, SITE_ORIGIN } from "../src/lib/site-metadata";
 
@@ -9,7 +10,9 @@ const escapeHtml = (value: string) => value.replaceAll("&", "&amp;")
   .replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 const materials = collectMaterials();
-for (const page of demoPages) {
+const previews = allDemos.filter(demo => demo.preview);
+for (const page of [...demoPages, ...previews]) {
+  const preview = "preview" in page && page.preview;
   const file = "public" + page.href;
   const source = readFileSync(file, "utf8");
   const html = externalizeMedia(page.href, source);
@@ -29,6 +32,7 @@ for (const page of demoPages) {
   const socialTitle = title + "｜" + SITE_NAME;
   const alt = page.seo ? escapeHtml(page.seo.imageAlt) : title + (slug === "selfiecat" ? " preview" : " 預覽圖");
   const tags = [
+    ...(preview ? ['<meta name="referrer" content="no-referrer">'] : []),
     ...languageTags(page.href),
     ...(materials[page.href] ? [
       `<script type="application/json" id="tle-materials">${JSON.stringify(materials[page.href]).replaceAll("<", "\\u003c")}</script>`,
@@ -38,7 +42,7 @@ for (const page of demoPages) {
     '<link rel="canonical" href="' + url + '">',
     ...Object.entries({
       description,
-      robots: "index,follow,max-image-preview:large",
+      robots: preview ? "noindex,nofollow" : "index,follow,max-image-preview:large",
       "og:type": "website",
       "og:site_name": SITE_NAME,
       "og:locale": slug === "selfiecat" ? "en_US" : "zh_TW",
@@ -59,7 +63,7 @@ for (const page of demoPages) {
       '<meta ' + (name.startsWith("og:") ? "property" : "name") + '="' + name + '" content="' + content + '">'),
   ];
   if (page.seo) {
-    const game = ["magpie-guard", "trash-dash", "taiwan-demolition"].includes(slug);
+    const game = ["magpie-guard", "trash-dash", "taiwan-demolition", "sonic-river"].includes(slug);
     const work = {
       "@context": "https://schema.org",
       "@type": page.works ? "CollectionPage" : game ? "VideoGame" : "CreativeWork",

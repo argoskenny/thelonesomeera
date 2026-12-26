@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { resolveLanguage } from "../src/lib/language";
-import { demos } from "../src/data/demos";
+import { allDemos, demos } from "../src/data/demos";
 import { demoPages } from "../src/data/demo-pages";
 import { blogPosts } from "../src/data/blog-posts";
 import english from "../src/data/english.json";
@@ -100,5 +100,17 @@ test("each demo includes one author homepage link or the shared return control",
     const native = html.match(/<a\b[^>]*href="https:\/\/(?:www\.)?thelonesomeera\.com\/"[^>]*>/gi) ?? [];
     const shared = html.match(/\bsrc\s*=\s*["']\/demo-home\.js(?:\?[^"']*)?["']/g) ?? [];
     assert.equal(native.length + shared.length, 1, href);
+  }
+});
+
+test("preview games ship both languages without discovery or analytics", () => {
+  for (const demo of allDemos.filter(item => item.preview)) {
+    assert.ok(!demos.includes(demo));
+    assert.ok(!demoPages.some(page => page.href === demo.href));
+    for (const href of [demo.href, demo.href.replace(/\.html$/, ".en.html")]) {
+      const html = readFileSync("public" + href, "utf8");
+      assert.match(html, /name="robots" content="noindex,nofollow"/);
+      assert.doesNotMatch(html, /site-metrics\.js|googletagmanager/);
+    }
   }
 });

@@ -36,6 +36,7 @@
     "dev:mini_fantasy": "npm --prefix showcase/mini_fantasy run dev",
     "build:mini_fantasy": "npm --prefix showcase/mini_fantasy run build",
     "sync:static": "node scripts/sync-static-apps.mjs",
+    "build:sonic-river": "npm --prefix showcase/sonic-river run build",
     "build:qingtian-lane": "npm --prefix showcase/qingtian-lane run build",
     "build:taiwan-demolition": "npm --prefix showcase/taiwan-demolition run build",
     "build:trash-dash": "npm --prefix showcase/trash-dash run build",

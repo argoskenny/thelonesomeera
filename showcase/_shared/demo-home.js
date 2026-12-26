@@ -14,6 +14,7 @@
   const bottomRight = "bottom right";
 
   const layouts = {
+    "sonic-river": dock("#author", "color:white;background:#061d3c80;font-weight:700;border:1px solid #ffffff50;border-radius:6px;min-height:38px"),
     "magpie-guard": dock("#menu", "color:white;background:#102b25bf;border:1px solid #ffffff70;border-radius:24px;font-weight:700"),
     steamrunner: dock("#actions", "color:#f6daa7;background:#0d171ada;border:1px solid #d8b675ac;font-family:var(--serif);letter-spacing:1px", true),
     inkverse: dock("main", "color:#312d27;background:#faf6ebb8;border-left:3px solid #ad412f;font-family:serif;letter-spacing:2px"),

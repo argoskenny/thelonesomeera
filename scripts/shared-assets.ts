@@ -18,6 +18,7 @@ const materials: Record<string, string[]> = {
   "mistwood": ["assets/terrain", "assets/plants", "assets"],
   "monsoon-run": ["terrain", "forest", "."],
   "magpie-guard": ["maps", "park"],
+  "sonic-river": ["bank", "."],
   "taiwan-demolition": ["street", "."],
   "rongan-after-rain": ["audio"],
   "taiwan_night_market": ["audio"],

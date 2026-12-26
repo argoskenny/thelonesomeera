@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>超音速單車：河濱狂飆</title>
+  <meta name="theme-color" content="#081b37">
+  <link rel="icon" href="data:,">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body data-state="title">
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-2 2-2"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M4 21V4c6-4 9 4 16 0v10c-7 4-10-4-16 0"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M19.5 10q0 4-7.5 12Q4.5 14 4.5 10a7.5 7.5 0 0 1 15 0"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M16 1 3 14h7l-2 9 13-14h-8z"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7" stroke-width="3"/></symbol>
+    <symbol id="gamepad" viewBox="0 0 24 24"><path d="M7 6h10q3 0 4 4l1 6c.4 3-2 4-4 2l-2-2H8l-2 2c-2 2-4.4 1-4-2l1-6q1-4 4-4M6 11h4m-2-2v4m7-1h.2m2-2h.2"/></symbol>
+  </svg>
+
+  <canvas id="race"></canvas>
+  <div id="shade"></div>
+  <div id="title">
+    <header>
+      <strong class="brand"><i></i>RIVER RUSH</strong>
+      <div id="author"></div>
+    </header>
+    <main>
+      <div class="eyebrow"><svg><use href="#pin"/></svg><span data-t="location"></span><b></b></div>
+      <h1 aria-label="超音速單車：河濱狂飆"><span data-t="line1"></span><strong data-t="line2"></strong></h1>
+      <div id="stages" role="group">
+        <button data-course="day" aria-pressed="true">
+          <i>01</i><span><b data-t="line2"></b><small data-t="day"></small></span>
+          <svg aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+        </button>
+        <button data-course="night" aria-pressed="false">
+          <i>02</i><span><b data-t="nightName"></b><small data-t="night"></small></span>
+          <svg aria-hidden="true"><path d="M20.5 14.5A9 9 0 1 1 9.5 3.4a8 8 0 0 0 11 11.1Z"/><path d="M17 2v6m-3-3h6M21 8v3m-1.5-1.5h3"/></svg>
+        </button>
+        <button data-course="sunset" aria-pressed="false">
+          <i>03</i><span><b data-t="sunsetName"></b><small data-t="sunset"></small></span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.4"/><ellipse cx="12" cy="12" rx="12" ry="3" transform="rotate(-32 12 12)"/></svg>
+        </button>
+      </div>
+      <div class="stats">
+        <span><svg><use href="#flag"/></svg><b class="length"></b> km</span>
+        <span><svg><use href="#watch"/></svg><span data-t="record"></span> <b class="best"></b></span>
+      </div>
+      <div class="actions">
+        <button class="primary" id="start" disabled><span data-t="loading"></span><svg><use href="#forward"/></svg></button>
+        <button id="help"><svg><use href="#gamepad"/></svg><span data-t="guide"></span></button>
+      </div>
+      <p id="error" hidden data-t="error"></p>
+    </main>
+    <div id="bindings"></div>
+  </div>
+
+  <nav>
+    <button id="language"></button>
+    <button id="sound"><svg><use href="#volume"/></svg></button>
+    <button id="fullscreen"><svg><use href="#expand"/></svg></button>
+    <button id="pause"><svg><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+  </nav>
+
+  <div id="hud" hidden>
+    <section class="time"><svg><use href="#watch"/></svg><b id="clock"></b></section>
+    <section class="progress">
+      <div><b id="zone"></b><span id="distance"></span></div>
+      <div class="rail"><i id="position"></i></div>
+    </section>
+    <div id="notice" hidden></div>
+    <div id="countdown" hidden></div>
+    <section class="drive">
+      <div><svg><use href="#bolt"/></svg><b data-t="charge"></b><span id="power"></span></div>
+      <div class="energy"><i></i></div>
+    </section>
+    <section class="speed">
+      <div class="ticks"></div>
+      <b id="speed"></b><small>km/h</small>
+    </section>
+    <div id="touch">
+      <div><button data-key="left">‹</button><button data-key="right">›</button></div>
+      <div>
+        <button data-key="brake" data-t="brake"></button>
+        <button data-key="jump" data-t="jump"></button>
+        <button data-key="boost"><svg><use href="#bolt"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="menu">
+    <div class="eyebrow"><b></b> RIVER RUSH</div>
+    <h2></h2>
+    <div id="manual"><div id="controls"></div><p data-t="tips"></p><p id="nightTips" data-t="nightTips" hidden></p><p id="sunsetTips" data-t="sunsetTips" hidden></p><p id="targets"></p></div>
+    <div id="result"></div>
+    <div class="actions">
+      <button class="primary" id="resume"></button>
+      <button id="restart" data-t="restart"></button>
+      <button id="home" data-t="home"></button>
+    </div>
+  </dialog>
+</body>
+</html>

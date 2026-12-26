@@ -38,6 +38,7 @@
 
   // Load only after the article language redirect has been resolved.
   document.addEventListener("DOMContentLoaded", () => {
+    if (document.querySelector('meta[name="robots"][content*="noindex"]')) return;
     const metrics = document.createElement("script");
     metrics.src = "/site-metrics.js";
     document.head.append(metrics);

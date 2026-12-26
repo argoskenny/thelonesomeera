@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import english from "../src/data/english.json";
-import { demos } from "../src/data/demos";
+import { allDemos } from "../src/data/demos";
 import { aiHubCollections } from "../src/data/ai-hub-demos";
 import { demoFile } from "../src/data/demo-pages";
 import { SITE_ORIGIN, SITE_NAME } from "../src/lib/site-metadata";
 
 const labels: Record<string, string> = english;
 const copy = new Map<string, [string, string]>();
-for (const demo of demos) {
+for (const demo of allDemos) {
   copy.set(demoFile(demo.href), [labels[demo.title] ?? demo.title, labels[demo.description]]);
 }
 for (const collection of aiHubCollections) {
@@ -42,7 +42,7 @@ const languageScript = "/language.js?v=" +
 
 export function languageTags(href: string) {
   const key = href.split("/")[2] ?? "selfiecat";
-  const native = ["selfiecat", "taiwan_night_market", "rongan-after-rain", "trash-dash", "taiwan-demolition"].includes(key);
+  const native = ["selfiecat", "taiwan_night_market", "rongan-after-rain", "trash-dash", "taiwan-demolition", "sonic-river"].includes(key);
   // Production caches JavaScript for seven days, including unbundled dictionaries.
   const file = "/locales/" + key + ".js";
   const dictionary = native ? "" : file + "?v=" +

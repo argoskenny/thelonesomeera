@@ -1,5 +1,6 @@
 // Directory names shared by dependency installation and standalone builds.
 export const projects = [
+  "sonic-river",
   "trash-dash",
   "qingtian-lane",
   "taiwan-demolition",
@@ -39,6 +40,7 @@ export const checks = {
   lint: ["pulsesync", "course-of-empire"],
   typecheck: ["colorful_kart", "mini_fantasy", "pulsesync", "room", "taiwan_night_market", "untamed", "easylog"],
   test: [
+    "sonic-river",
     "hell-rider-taipei", "taiwan_night_market", "taiwan-demolition", "trash-dash",
     "monsoon-run", "taipei-titans", "iron-pour", "ashfall", "hell-rider-3", "hell-rider-2",
     "rongan-after-rain", "colorful_kart", "mini_fantasy", "pulsesync", "room", "bpd", "untamed",
