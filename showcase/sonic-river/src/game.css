@@ -58,11 +58,9 @@ kbd:last-child { margin-right:.25em }
 dialog { position:fixed; background:linear-gradient(125deg,#0b3356fa,#051730fc); color:white; width:min(560px,91vw); padding:clamp(24px,4vw,46px); border:1px solid #ffffff50; border-top:4px solid var(--acid); border-radius:7px; max-height:92dvh; touch-action:pan-y }
 dialog::backdrop { background:#00133080; backdrop-filter:blur(7px) }
 h2 { font-size:clamp(27px,3vw,46px); margin:.23em 0 .48em; transform:skew(-8deg) }
-#controls,#result { display:grid; gap:8px }
-#controls span,#result span { display:flex; align-items:center; gap:5px; font-size:16px }
-#controls span b,#result span b { margin-left:auto }
-#result span { border-bottom:1px solid #ffffff22; padding-bottom:10px }
-#result b { font:24px Anton; color:var(--blue); letter-spacing:.04em }
+#controls { display:grid; gap:8px }
+#controls span { display:flex; align-items:center; gap:5px; font-size:16px }
+#controls span b { margin-left:auto }
 dialog p { line-height:1.65; color:#cde4fb; font-size:14px; font-weight:500 }
 #targets { color:var(--acid); font-weight:700; text-align:center }
 dialog .actions { gap:9px; margin-top:24px; flex-wrap:wrap }
@@ -185,7 +183,7 @@ body[data-stage=night] { --acid:#62f8ff; --blue:#92e5ff }
 body[data-stage=night] #title {
   background:linear-gradient(0deg,#030922e6,transparent 26%),
     linear-gradient(90deg,#050c28ee,#111337bc 31%,transparent 61%),
-    url('/night-cover.webp') 65% center/cover no-repeat,#111933;
+    url('/night-cover.webp?v=2') 65% 9%/cover no-repeat,#111933;
 }
 body[data-stage=night] h1 { filter:drop-shadow(.025em .05em 0 #2c1e70) drop-shadow(0 0 .32em #208dff42) }
 body[data-stage=night] .actions .primary:hover:not(:disabled) { background:#d1fbff }
@@ -216,8 +214,9 @@ main .actions { margin-top:clamp(18px,3.7vh,46px) }
   :lang(en) h1 { font-size:min(6.35vw,10.9vh) }
 }
 @media (max-aspect-ratio:1/1) {
-  body[data-stage=night] #title { background:linear-gradient(0deg,#07102a 28%,#0c103193 52%,transparent 75%),
-      linear-gradient(#0913328c,transparent 18%),url('/night-cover.webp') 80% top/auto 73% no-repeat,#111933 }
+  body[data-stage=night] #title {
+    background:linear-gradient(#07102a8c,transparent 13%,transparent min(43%,68vw),#07102a min(88%,max(124vw,64vh))),
+      url('/night-cover-portrait.webp') center top/max(100%,52vh) auto no-repeat,#07102a; }
   main { bottom:6vh }
   #stages { margin:1em 0 }
 }
@@ -243,43 +242,49 @@ main .actions { margin-top:clamp(18px,3.7vh,46px) }
   :lang(en) h1 { font-size:min(7.1vw,10.25vh) }
 }
 
-/* Keep the extra challenges and both actions in the same viewport. */
+/* The guide is a second dialog so closing it never resumes the race. */
+#pauseHelp { position:absolute; top:16px; right:17px; width:44px; height:44px; border-radius:50%; color:var(--acid); font-size:21px }
+#guideTitle { outline:none }
+#manual[open] { display:flex; flex-direction:column }
+#instructions { overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y }
+#instructions:focus-visible { outline:1px solid var(--blue); outline-offset:3px }
+#instructions #targets { margin-bottom:0 }
+[data-state=paused] #menu { padding:32px; width:min(462px,91vw) }
+[data-state=paused] #menu h2 { font-size:32px; margin-bottom:18px }
+[data-state=paused] #menu h2 svg { display:none }
+[data-state=paused] .actions { margin-top:0 }
+[data-state=paused] #resume { flex-basis:100% }
 @media (max-height:780px) {
-  #menu { padding:20px 26px }
-  #menu h2 { font-size:27px; margin:3px 0 12px }
-  #menu .eyebrow { display:none }
-  #menu .actions { margin-top:14px }
-  #menu p { line-height:1.45; margin:9px 0 }
-  #menu #result { gap:5px }
-  #menu #result span { font-size:14px; padding-bottom:6px }
-  #menu #result b { font-size:21px }
+  #manual { padding:20px 24px }
+  #manual h2 { font-size:24px; margin:0 0 12px }
+  #manual .eyebrow { display:none }
+  #manual .actions { margin-top:14px }
+  #manual p { line-height:1.45; margin:9px 0 }
 }
-@media (max-height:520px) and (orientation:landscape) {
-  #menu { padding:13px 18px }
-  #menu h2 { font-size:20px; margin:0 0 8px }
-  #menu #result { grid-template-columns:1fr 1fr; gap:4px 16px }
-  #menu #result span { font-size:12px; padding-bottom:3px }
-  #menu #result b { font-size:17px; white-space:nowrap }
-  #menu .actions { margin-top:8px }
+@media (max-height:440px) {
+  #manual { padding:12px 20px }
+  #manual .actions { margin-top:9px }
+  #manual h2 { font-size:20px; margin-bottom:8px }
 }
-@media (max-width:380px) {
-  #menu { padding:16px }
-  #menu #result span { font-size:12px }
-  #menu #result b { font-size:18px }
+@media (max-height:520px), (max-width:390px) {
+  [data-state=paused] #menu { padding:22px 18px }
+  [data-state=paused] #menu h2 { font-size:26px }
+  #pauseHelp { top:10px; right:10px }
 }
 
 body[data-stage=sunset] { --acid:#ffbc68; --blue:#65f8ff }
 body[data-stage=sunset] #title {
   background:linear-gradient(0deg,#08071fe8,transparent 26%),
     linear-gradient(90deg,#110e24ef,#1c143ab8 31%,transparent 65%),
-    url('/sunset-cover.webp') 64% center/cover no-repeat,#151225;
+    url('/sunset-cover.webp?v=2') 64% 9%/cover no-repeat,#151225;
 }
 body[data-stage=sunset] h1 { filter:drop-shadow(.025em .05em 0 #4c2540) drop-shadow(0 0 .3em #fc9c5838) }
 body[data-stage=sunset] .actions .primary:hover:not(:disabled) { background:#ffe2a7 }
 #stages [data-course=sunset] { --tint:#ffbc68 }
 @media (max-aspect-ratio:1/1) {
-  body[data-stage=sunset] #title { background:linear-gradient(0deg,#100c22 25%,#130f2485 55%,transparent 75%),
-    linear-gradient(#17143299,transparent 18%),url('/sunset-cover.webp') 80% top/auto 73% no-repeat,#100c22 }
+  body[data-stage=sunset] #title {
+    background:linear-gradient(#100c228c,transparent 13%,transparent min(43%,68vw),#100c22 min(88%,max(124vw,64vh))),
+      url('/sunset-cover-portrait.webp') center top/max(100%,52vh) auto no-repeat,#100c22; }
 }
 @media (max-width:1040px) {
   #stages svg { display:none }
@@ -394,7 +399,52 @@ main .actions { margin-top:clamp(12px,2.2vh,24px) }
   h1,:lang(en) h1 { font-size:8vh }
   #editName { padding-block:3px }
   .profile,main .actions { margin-top:5px }
-  #menu { padding:10px 16px }
-  #menu #result { row-gap:2px }
-  #menu h2 { margin-bottom:5px }
+}
+
+/* The orbit camera frames the rider in the open space beside this card. */
+[data-state=results] nav,[data-state=results] #menu .eyebrow { display:none }
+[data-state=results] #menu::backdrop { background:#02102b24; backdrop-filter:none }
+[data-state=results] #menu {
+  width:min(462px,92vw); padding:24px 28px; margin:auto; font-variant-numeric:tabular-nums;
+  background:linear-gradient(135deg,#0d3452ec,#04142cf7 76%); box-shadow:0 18px 62px #01112666;
+}
+[data-state=results] #menu h2 { display:flex; align-items:center; gap:.38em; font-size:30px; line-height:1.18; margin:0 0 18px }
+#menu h2 svg { color:var(--acid); width:1.06em; height:1.06em }
+#result { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px }
+#result span { display:flex; flex-direction:column; gap:4px; font-size:13px; color:#c3dbee; padding:8px 0; border-bottom:1px solid #ffffff26 }
+#result span:nth-child(-n+2) { padding-top:0; padding-bottom:12px; border-color:#ffffff66 }
+#result b { color:white; font:20px/1.22 Anton,system-ui,sans-serif; letter-spacing:.025em }
+#result span:nth-child(-n+2) b { font-size:clamp(25px,4.15vw,36px); color:var(--blue) }
+#result span:first-child b { color:var(--acid) }
+#result span:nth-child(3) b { font-family:inherit; font-weight:900 }
+#result span:last-child:nth-child(odd) { grid-column:1/-1; flex-direction:row; align-items:center; justify-content:space-between }
+[data-state=results] #menu .actions { margin-top:14px }
+@media (min-aspect-ratio:114/100) {
+  [data-state=results] #menu { width:clamp(min(356px,85vw),51vw,462px) }
+}
+@media (max-height:630px), (max-width:520px) {
+  [data-state=results] #menu { padding:15px 18px }
+  [data-state=results] #menu h2 { font-size:23px; margin-bottom:10px }
+  #result { column-gap:12px }
+  #result span { padding:6px 0; gap:2px; font-size:12px }
+  #result span:nth-child(-n+2) { padding-bottom:7px }
+  #result b { font-size:17px }
+  #result span:nth-child(-n+2) b { font-size:25px }
+  [data-state=results] #menu .actions { margin-top:8px }
+}
+@media (max-height:440px), (max-height:700px) and (orientation:portrait) {
+  [data-state=results] #menu { padding:10px 16px }
+  [data-state=results] #menu h2 { font-size:19px; margin-bottom:6px }
+  #result span:nth-child(n+3) { flex-direction:row; justify-content:space-between; align-items:center; padding:4px 0; line-height:1.2 }
+  #result b { white-space:nowrap; font-size:15px }
+  #result span:nth-child(-n+2) b { font-size:21px }
+  #submission { margin-top:6px }
+  #submission button,#menu .actions button { height:40px; min-height:40px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-state=results] #menu[open] { animation:reveal-result .45s .86s both }
+  @keyframes reveal-result {
+    from { opacity:0; transform:translateY(14px) }
+    to { opacity:1; transform:none }
+  }
 }

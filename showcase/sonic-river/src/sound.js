@@ -1,7 +1,50 @@
-// Wind and tyre hiss use filtered noise. Pickup transients bypass the wind
-// filter and briefly dip the continuous layers, even at full throttle.
+// One decoded copy of each Foley recording serves every course. Only the
+// continuous road bed ducks under transients, never the preceding pickup.
 export function createSound() {
   let context, bus, engine, noise, wind, motor, skid, muted = false
+  const clips = new Map(), playing = new Map()
+  const vary = () => .94 + Math.random() * .12
+
+  async function load(name) {
+    try {
+      const response = await fetch(import.meta.env.BASE_URL + 'audio/' + name + '.wav')
+      if (!response.ok) throw new Error(response.statusText)
+      clips.set(name, await context.decodeAudioData(await response.arrayBuffer()))
+    } catch {
+      // A missing recording must not interrupt the simulation or other cues.
+      console.warn('Audio clip unavailable:', name)
+    }
+  }
+  function watch(source, level) {
+    playing.set(source, level.gain)
+    source.onended = () => playing.delete(source)
+  }
+  function clear() {
+    if (!context) return
+    const t = context.currentTime
+    for (const [source, gain] of playing) {
+      gain.cancelScheduledValues(t)
+      gain.setTargetAtTime(0, t, .004)
+      source.stop(t + .025)
+    }
+    playing.clear()
+    engine.gain.cancelScheduledValues(t)
+    engine.gain.setTargetAtTime(1, t, .03)
+  }
+  function play(name, volume, rate = 1, offset = 0, delay = 0) {
+    const clip = clips.get(name)
+    if (!clip) return false
+    const source = context.createBufferSource()
+    source.buffer = clip
+    source.playbackRate.value = rate
+    const level = context.createGain(), at = context.currentTime + delay
+    level.gain.setValueAtTime(0, at)
+    level.gain.linearRampToValueAtTime(volume, at + .004)
+    source.connect(level).connect(bus)
+    watch(source, level)
+    source.start(at, offset)
+    return true
+  }
 
   function voice(wave, hz, gain, end, duration, delay = 0) {
     const at = context.currentTime + delay
@@ -32,7 +75,10 @@ export function createSound() {
       level.gain.exponentialRampToValueAtTime(.0001, tail)
     } else level.gain.value = gain
     source.start(at)
-    if (duration) source.stop(at + duration)
+    if (duration) {
+      watch(source, level)
+      source.stop(at + duration)
+    }
     return { level: level.gain, frequency }
   }
 
@@ -40,6 +86,7 @@ export function createSound() {
     if (!window.AudioContext || muted) return
     if (!context) {
       context = new AudioContext()
+      for (const name of ['engage', 'tyre', 'frame', 'pass', 'cheer']) load(name)
       engine = context.createGain()
       bus = context.createGain()
       const limiter = context.createDynamicsCompressor()
@@ -58,19 +105,23 @@ export function createSound() {
     context.resume().catch(() => {})
   }
 
-  function dip(seconds) {
+  function dip(seconds, level = .36) {
     const t = context.currentTime
     engine.gain.cancelScheduledValues(t)
-    engine.gain.setTargetAtTime(.36, t, .008)
+    engine.gain.setTargetAtTime(level, t, .008)
     engine.gain.setTargetAtTime(1, t + seconds, .065)
   }
   function cue(name) {
     if (!context || muted) return
     if (name === 'charge') {
-      dip(.076)
-      voice('sine', 680, .165, 1490, .107)
-      voice('sine', 1860, .085, 2180, .165, .038)
-      voice('noise', 8700, .08, 1250, .054)
+      dip(.065, .61)
+      // A short metal strike with inharmonic overtones. Keep the decay
+      // short enough for the next cell in a full-speed run.
+      const pitch = 1 + (Math.random() - .5) * .048
+      play('engage', .46, 1.26 * pitch, .028)
+      voice('sine', 1730 * pitch, .09, 1730 * pitch, .144)
+      voice('sine', 2910 * pitch, .052, 2910 * pitch, .086)
+      voice('sine', 4620 * pitch, .027, 4620 * pitch, .048)
     } else if (name === 'baseHit' || name === 'homeRun') {
       const full = name === 'homeRun'
       dip(full ? .41 : .14)
@@ -101,27 +152,39 @@ export function createSound() {
       voice('noise', 6500, .39, 230, .85)
       voice('sine', 190, .27, 31, .53)
       voice('triangle', 96, .078, 830, .68)
-    } else if (name === 'avoid') {
-      voice('noise', 4700, .34, 820, .39)
-      voice('sine', 1370, .055, 380, .31)
-    } else if (['hit', 'down', 'land', 'retry', 'rub'].includes(name)) {
-      voice('noise', 2400, .44, 240, .28)
-      voice('sine', 101, .38, 32, .3)
+    } else if (name === 'avoid' || name === 'rub') {
+      dip(.19)
+      voice('noise', 3200, .26, 720, .39)
+      if (name === 'rub') {
+        play('frame', .5, vary() * 1.2, .04)
+        play('pass', .35, vary() * .6, .99)
+      } else play('pass', .52, vary() * 1.28, .85)
+    } else if (['hit', 'down', 'land', 'retry'].includes(name)) {
+      const hit = name === 'hit' || name === 'retry'
+      dip(hit ? .24 : .085)
+      play('tyre', hit ? .88 : name === 'land' ? .59 : .33, vary() * (hit ? .86 : 1.12), .012)
+      play('frame', hit ? .8 : .26, vary(), hit ? .03 : .21, .044)
+      voice('noise', hit ? 1700 : 780, hit ? .32 : .18, 140, hit ? .23 : .13)
+    } else if (name === 'finish') {
+      dip(1.2)
+      play('pass', .42, .88, .82)
+      play('cheer', 1.08)
+      voice('noise', 2900, .29, 220, .87)
     } else if (name === 'jump') voice('noise', 400, .24, 2300, .34)
     else if (name === 'tick') voice('sine', 620, .14, 620, .21)
-    else if (name === 'go' || name === 'finish' || name === 'short') voice('sine', 890, .18, 1400, .46)
+    else if (name === 'go' || name === 'short') voice('sine', 890, .18, 1400, .46)
   }
   function update(r, playing) {
     if (!context) return
     const t = context.currentTime
     const speed = playing ? Math.min(1.32, r.speed / 114) : 0
     wind.frequency.setTargetAtTime(170 + 1300 * speed, t, .12)
-    wind.level.setTargetAtTime(.3 * speed, t, .064)
+    wind.level.setTargetAtTime(.245 * speed, t, .064)
     skid.level.setTargetAtTime((r.brake ? .21 : r.air ? 0 : .033) * speed, t, .08)
     motor.frequency.setTargetAtTime(38 + speed * 105 + r.boost * 86, t, .045)
     motor.level.setTargetAtTime(speed * (.026 + .041 * r.boost), t, .048)
   }
-  return { start, cue, update, toggle() {
+  return { start, cue, update, clear, toggle() {
     muted = !muted
     if (!muted) start()
     if (bus) bus.gain.setTargetAtTime(muted ? 0 : 1, context.currentTime, .008)

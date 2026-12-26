@@ -2,6 +2,8 @@ import { createCourse } from './course.js'
 import { newRace, step, tick } from './race.js'
 
 export const courses = ['day', 'night', 'sunset']
+// Archive the previous layouts in their own slots. Only 25 km runs count for this board.
+export const recordSlot = stage => stage === 'sunset' ? 'sunset-v4' : stage
 export const guest = '無名車手'
 export function riderName(value) {
   if (typeof value !== 'string') return ''

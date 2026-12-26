@@ -3,19 +3,21 @@ import { createCourse } from './course.js'
 import { createMotionSampler, newRace, step, tick, crestWindow } from './race.js'
 import { trafficHint } from './traffic.js'
 import { chooseText, clock } from './text.js'
-import { maxTicks, record } from './ranking.js'
+import { maxTicks, record, recordSlot } from './ranking.js'
 import { setupLeaderboard, saved, save } from './leaderboard.js'
 import { createSound } from './sound.js'
 import { createWorld } from './world.js'
+import { createRollout } from './rollout.js'
 
 const $ = id => document.getElementById(id)
 const all = selector => document.querySelectorAll(selector)
 const sound = createSound()
 const menu = $('menu')
+const manual = $('manual')
 const stages = {
   day: { key: 'sonic-river-v2', targets: [143, 155, 180] },
   night: { key: 'sonic-river-night-v2', targets: [135, 149, 175] },
-  sunset: { key: 'sonic-river-sunset-v2', targets: [244, 265, 307] }
+  sunset: { key: 'sonic-river-' + recordSlot('sunset'), targets: [232, 253, 295] }
 }
 let course, awards, loading = false
 const motion = createMotionSampler()
@@ -28,7 +30,7 @@ let muted = false, best = 0
 const qualityKey = 'sonic-river-quality'
 const mobile = matchMedia('(pointer:coarse), (max-width:700px)').matches
 let lite = (saved(qualityKey) || (mobile ? 'low' : 'high')) === 'low'
-let trace, ticks
+let trace, ticks, rollout
 const board = setupLeaderboard(key => text(key), () => course.stage, updateProfile)
 const recordKey = () => stages[course.stage].key + board.suffix()
 function updateProfile() {
@@ -61,6 +63,7 @@ function localize() {
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'
   document.title = title + ' | The Lonesome Era'
   $('cancelName').ariaLabel = text('cancelName')
+  $('pauseHelp').ariaLabel = $('pauseHelp').title = text('guide')
   $('riderName').placeholder = text('guest')
   document.body.dataset.quality = lite ? 'low' : 'high'
   $('quality').textContent = text(document.body.dataset.quality)
@@ -138,8 +141,10 @@ $('fullscreen').onclick = async () => {
 function mode(next) {
   state = next
   document.body.dataset.state = next
-  $('hud').hidden = next === 'title'
+  $('hud').hidden = next === 'title' || next === 'results'
+  if (next !== 'results') rollout = null
   if (next !== 'run') {
+    if (next !== 'results') sound.clear()
     clearInput()
     sound.update(r, false)
   }
@@ -161,16 +166,14 @@ function start() {
   updateHUD()
 }
 function dialog(kind) {
-  const manual = kind === 'guide', pause = kind === 'paused'
-  menu.querySelector('h2').textContent = text(kind)
-  $('manual').hidden = !(manual || pause)
-  $('result').hidden = manual || pause
-  $('submission').hidden = manual || pause
-  $('resume').hidden = !(manual || pause)
-  $('resume').textContent = text(manual ? 'close' : 'resume')
-  $('restart').hidden = $('home').hidden = manual
+  const paused = kind === 'paused'
+  $('menuTitle').textContent = text(kind)
+  $('result').hidden = $('submission').hidden = paused
+  $('resume').hidden = $('pauseHelp').hidden = !paused
+  $('restart').classList.toggle('primary', !paused)
   if (!menu.open) menu.showModal()
   menu.scrollTop = 0
+  $(paused ? 'resume' : 'restart').focus({ preventScroll: true })
 }
 function pause() {
   if (state !== 'run' && state !== 'count') return
@@ -188,6 +191,7 @@ function resume() {
 }
 function finish() {
   mode('results')
+  rollout = createRollout(r, course)
   const record = !best || r.time < best
   if (record) {
     best = r.time
@@ -211,7 +215,10 @@ $('home').onclick = () => {
   localize()
   $('start').focus({ preventScroll: true })
 }
-$('help').onclick = () => dialog('guide')
+$('help').onclick = $('pauseHelp').onclick = () => {
+  manual.showModal()
+  $('instructions').scrollTop = 0
+}
 $('start').onclick = $('restart').onclick = start
 $('pause').onclick = pause
 $('resume').onclick = resume
@@ -222,7 +229,7 @@ menu.oncancel = e => {
 }
 
 window.addEventListener('keydown', e => {
-  if (e.metaKey || e.altKey || e.ctrlKey || $('board').open || $('nameDialog').open) return
+  if (e.metaKey || e.altKey || e.ctrlKey || $('board').open || $('nameDialog').open || manual.open) return
   const code = e.code
   if (code === 'KeyR' && state !== 'title' && !e.repeat) return start()
   if (menu.open) return
@@ -335,6 +342,12 @@ function loop(now) {
   requestAnimationFrame(loop)
   const dt = Math.max(0, Math.min(.15, (now - last) / 1000))
   last = now
+  if (state === 'results') {
+    const view = rollout(dt)
+    sound.update(view, true)
+    draw(view, dt, 0, menu)
+    return
+  }
   if (state !== 'count' && state !== 'run') return
   if (state === 'count') {
     const n = Math.ceil(countdown)

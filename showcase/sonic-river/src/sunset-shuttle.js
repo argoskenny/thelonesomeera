@@ -333,25 +333,43 @@ function shuttle() {
 }
 
 export function createShuttle(scene, course) {
-  const orbitalHeight = course.sections.find(s => s.kind === 'ascent').main.end.y
+  const arrival = course.sections.find(s => s.kind === 'ascent').main.end
+  const orbitalHeight = arrival.y
+  const links = -course.at(course.chapters.find(c => c.name === 'zeroG').d).p.z
+  const finish = -course.at(course.length).p.z
   const satelliteA = satellite(), shuttleA = shuttle()
   const spacecraft = [satelliteA, satelliteA.clone(), shuttleA, shuttleA.clone()]
   scene.add(...spacecraft)
+  // Park on the two raised decks in the finish hall with engines cold.
+  const berthed = new T.Group()
+  for (const [side, z] of [[1, 121], [-1, 49], [1, -47], [-1, -95]]) {
+    const craft = shuttleA.clone()
+    craft.getObjectByName('Exhaust').visible = false
+    craft.position.set(side * 28.7, 4.16, z)
+    craft.rotation.y = side * .11
+    craft.scale.setScalar(.75)
+    berthed.add(craft)
+  }
+  berthed.position.copy(course.at(course.length).p)
+  scene.add(berthed)
   const plumes = spacecraft.slice(2).map(craft => craft.getObjectByName('Exhaust'))
   const smooth = T.MathUtils.smoothstep
   return (pose, race) => {
     const s = -pose.p.z, t = race.time
+    berthed.visible = s > finish - 380
     for (let i = 0; i < 2; i++) {
       const sat = spacecraft[i], ship = spacecraft[i + 2], side = i ? 1 : -1
-      sat.position.set(i ? -82 : -36, orbitalHeight + (i ? 92 : 24), i ? -20696 : -18965)
+      sat.position.set(i ? -82 : -36, orbitalHeight + (i ? 92 : 24), i ? -links + 315 : arrival.z + 36)
       sat.visible = s < -sat.position.z + 65 && pose.p.distanceToSquared(sat.position) < 1800 ** 2
       sat.rotation.set(.31 + .11 * sin(t * .17 + i), .36 + .22 * cos(t * .22), side * .41 + .12 * sin(t * .37))
       // Match the escort to progress so that even riders who brake through
       // the low-gravity section see the approach and overtake.
-      const station = i ? 22565 + 245 * smooth(s,22414,22785) : 21310 + 450 * smooth(s,21040,21950)
-      ship.position.set(side * (34 + .84 * sin(t * .52)), orbitalHeight + 19 + 1.2 * sin(t * .57), -station)
+      // Peel away in front of the pressure shell while the rider enters.
+      const turn = i ? smooth(s, finish-670, finish-348) : 0
+      const station = i ? finish - 564 + 268 * turn : links + 153 + 384 * smooth(s,links-80,links+661)
+      ship.position.set(side * (34 + 79 * turn * turn + .84 * sin(t * .52)), orbitalHeight + 19 + 1.2 * sin(t * .57), -station)
       ship.visible = s < station + 62 && station - s < 1350
-      ship.rotation.set(.039, side * .082, side * .19 + .048 * sin(t * .66))
+      ship.rotation.set(.039, side * .082 - .58 * turn, side * .19 + .048 * sin(t * .66))
       plumes[i].scale.z = 1 + .061 * sin(t * 24 + i) + .043 * sin(t * 37)
     }
   }

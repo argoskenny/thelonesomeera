@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { Surface, paint, tau, vec } from './bank-geometry.js'
 import { amber, assemble, band, cyan, injector, polar } from './sunset-injector.js'
+import { createTerminal } from './sunset-terminal.js'
 
 const chalk = 0xf2f1eb, steel = 0x8e9fb6, carbon = 0x25314a, orange = 0xe3571e, gold = 0xe6a048
 
@@ -121,6 +122,24 @@ function dock(materials) {
   return assemble(shell,light,materials)
 }
 
+// Split magnetic arches sit on the shoulders of the three loops. Keep the
+// crown open so a rider can see the next stretch of track through the arch.
+function loopArch(materials, tint) {
+  const shell = new Surface(), light = new Surface()
+  for (const side of [-1,1]) {
+    shell.block(side*6.5, -.5, 0, 4, 1.15, 2.9, steel)
+    shell.block(side*7.8, .5, 0, 2.4, 2, 2.2, carbon)
+    for (let i=0; i<5; i++) {
+      const a = side > 0 ? .24*i : Math.PI - .24*(i+1)
+      band(shell,8.6,1.21,.83,1.66, i===0 ? orange : chalk, a,.232,6)
+      band(shell,9.1,.55,.52,1.04,steel,a,.24,6)
+      band(light,7.44,.24,.94,1.88,tint,a,.223,6)
+      band(light,8.4,.36,.91,.12,tint,a+.03,.132,4)
+    }
+  }
+  return assemble(shell,light,materials)
+}
+
 function sign() {
   const map = paint(1536, 256, (g,w,h) => {
     g.fillStyle='#142039'
@@ -140,7 +159,7 @@ function sign() {
   return new T.Mesh(new T.PlaneGeometry(38,6.34), new T.MeshBasicMaterial({ map }))
 }
 
-export function createOrbit(scene, course) {
+export function createOrbit(scene, course, camera, lite) {
   const materials = {
     hull: new T.MeshStandardMaterial({vertexColors:true, metalness:.48, roughness:.36, side:T.DoubleSide}),
     emitter: new T.MeshBasicMaterial({vertexColors:true, side:T.DoubleSide})
@@ -148,7 +167,11 @@ export function createOrbit(scene, course) {
   const launch = injector(scene,course,materials)
   const panel = solar(materials), cabin = lab(materials), torus = habitat(materials)
   const portal = dock(materials), insignia = sign()
-  const anchor = course.sections.find(s => s.kind === 'ascent').main.end.y
+  const ascent = course.sections.find(s => s.kind === 'ascent')
+  const anchor = ascent.main.end.y, arrival = -ascent.main.end.z
+  const startZ = name => -course.at(course.chapters.find(c => c.name === name).d).p.z
+  const drum = startZ('centrifuge'), exit = startZ('arrays')
+  const links = startZ('zeroG'), fork = (exit + links) * .5
   const groups = [], rotating = [], tracking = []
   function place(asset,x,y,s,scale=1) {
     const mesh = asset.clone()
@@ -175,35 +198,34 @@ export function createOrbit(scene, course) {
     place(cabin,x,y,s-37*scale,scale*1.36)
   }
   // The first turn takes the rider around the outside of the power bus.
-  cluster(185,54,19182,.96)
-  place(portal,0,2,18992,1.04)
-  place(insignia,0,18,18990,.81)
-  cluster(-126,-88,19310,.73)
-  place(cabin,-40,-18,19430,1.6)
-  // The core follows the axis of the helix. Spokes cross only beside
-  // the helix ends, leaving the entire rotating riding corridor clear.
-  for (let j=0; j<8; j++) place(cabin,0,72,19518+j*83,1.12)
-  for (const s of [19515,20183]) {
-    const wheel = place(torus,0,72,s)
+  cluster(190,58,arrival+109,.89)
+  place(portal,0,2,arrival-8,1.04)
+  place(insignia,0,18,arrival-10,.81)
+  cluster(-126,-98,arrival+167,.7)
+  place(cabin,-51,-18,drum-95,1.37)
+  // The core follows the axis of the helix. The entrance and exit spokes
+  // stay on the straight portions, clear of the rotating riding corridor.
+  for (let j=0; j<6; j++) place(cabin,0,57,drum+4+j*72,.97)
+  for (const s of [drum+4,exit-12]) {
+    const wheel = place(torus,0,57,s,.82)
     wheel.rotation.z = .09
   }
   for (const side of [-1,1]) {
-    for (let i=0; i<3; i++) {
-      wing(side*149,72,19600+i*215,side*.57,1.27)
-      place(cabin,side*119,72,19555+i*212,2.65)
+    for (let i=0; i<2; i++) {
+      wing(side*132,57,drum+114+i*192,side*.57,1.18)
+      place(cabin,side*104,57,drum+39+i*186,2.31)
     }
   }
-  // A free-turning habitat to the right, with the shortcut diving between
-  // the two splayed photovoltaic fields below the research modules.
-  const wheel = place(torus,285,62,20632,1.08)
+  // The express lane dives beneath the two photovoltaic fields.
+  const wheel = place(torus,253,62,fork-94,.97)
   rotating.push(wheel)
-  place(cabin,285,62,20572,2.6)
-  cluster(0,165,20785,.84)
-  cluster(-236,3,20935,.62)
-  place(cabin,0,5,20752,.94)
-  place(cabin,0,5,20828,.94)
-  // Communications corridor with an open Earth-facing port side.
-  for (const [i,s] of [21152,21402,21654,21905].entries()) {
+  place(cabin,253,62,fork-147,2.6)
+  cluster(0,169,fork+36,.78)
+  cluster(-238,3,fork+120,.61)
+  place(cabin,0,5,fork+10,.93)
+  // Communications corridor.
+  for (const [i,offset] of [18,226,434,637].entries()) {
+    const s = links + offset
     place(cabin,49,0,s,1.1)
     const arm = new Surface(), lights = new Surface()
     truss(arm,-10,130,-22,0,3.2)
@@ -213,34 +235,43 @@ export function createOrbit(scene, course) {
     wing(117,-22,s+30,-.5,.97)
     if (i%2===1) wing(163,-22,s+30,.47,.86)
   }
-  cluster(-143,70,22185,.88)
-  place(portal,0,3,21936,.87)
-  place(portal,0,4,22484,1.2)
-  place(insignia,0,24,22482,1.05)
-  // The final bay frames the finish banner, with no beams at head height.
-  for (const x of [-1,1]) {
-    for (let j=0; j<4; j++) place(cabin,x*22,-17,22477+j*93,1.19)
-  }
-  const hangar = new Surface(), guides = new Surface()
-  for (let i=0; i<12; i++) {
-    const z=-i*24
-    truss(hangar,-32,32,-6,z,1.49)
-    for (const side of [-1,1]) {
-      hangar.block(side*13,-2.8,z,15,.77,23.5,chalk)
-      hangar.block(side*8,-2,z,3,2,22,carbon)
-      guides.block(side*8,-.94,z,1.5,.12,16, i%4 ? cyan : amber)
-      if (i%3) continue
-      hangar.tube([vec(side*16,-3,z),vec(side*16,6,z),vec(side*12,10,z)],.7,steel)
-      guides.tube([vec(side*16,6,z),vec(side*12,10,z)],.74,amber)
+  place(portal,0,3,startZ('lunarLoop')-33,.87)
+  const arches = [loopArch(materials, cyan), loopArch(materials, amber)]
+  const loops = course.sections.filter(s => s.kind === 'loop' && s.surface === 'ion')
+  for (const [i, loop] of loops.entries()) {
+    for (const fraction of [.1, .25, .43, .5, .57, .75, .9]) {
+      const {p, q} = course.at(loop.start + loop.main.size * fraction)
+      place(arches[i%2],p.x,p.y-anchor,-p.z).quaternion.copy(q)
     }
   }
-  place(assemble(hangar,guides,materials),0,0,22508)
-  cluster(-164,7,22745,.72)
-  place(portal,0,1,22881,2.7)
+  // Hang the service complex to starboard, outside the Earth-facing turn.
+  const bus = -loops[0].main.end.z
+  const hub = place(torus,214,68,bus+343)
+  hub.rotation.y = -.81
+  rotating.push(hub)
+  place(cabin,214,68,bus+343,1.65).rotation.y = -.81
+  wing(124,41,bus-26,-.55,1.15)
+  place(cabin,124,41,bus-59,1.1)
+  cluster(-121,-100,bus+449,.78)
+  const twins = -loops[1].main.end.z
+  place(cabin,-157,81,twins-74,1.8)
+  wing(-157,81,twins+5,.33,1.12)
+  place(cabin,161,96,twins+168,1.7)
+  wing(161,96,twins+232,-.44,1.2)
+
+  const finish = -course.at(course.length).p.z
+  cluster(-171,79,finish-529,.81)
+  for (const side of [-1,1]) {
+    place(cabin,side*162,4,finish-206,1.85)
+    wing(side*204,4,finish-146,side*.47,1.38)
+    wing(side*278,4,finish-146,side*.47,1.38)
+  }
+  const terminal = createTerminal(scene, course, materials, camera, lite)
   return (pose,r) => {
     launch(r)
+    terminal(r)
     const z = -pose.p.z
-    for (const {mesh,s} of groups) mesh.visible = z > s-1170 && z < s+400
+    for (const {mesh,s} of groups) mesh.visible = Math.abs(z-s) < 1170
     for (const wheel of rotating) wheel.rotation.z = r.time*.045
     for (const {mesh,angle} of tracking) mesh.rotation.y = angle + .19*Math.sin(r.time*.235)
   }

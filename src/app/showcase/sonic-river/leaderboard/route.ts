@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { courses, replay, riderName } from "../../../../../showcase/sonic-river/src/ranking.js";
+import { courses, recordSlot, replay, riderName } from "../../../../../showcase/sonic-river/src/ranking.js";
 
 type RecordRow = { id: string; name: string; times: Record<string, number> };
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
@@ -28,8 +28,8 @@ function standings(riders: RecordRow[], id: string | null) {
   const boards = Object.fromEntries([...courses, "total"].map(stage => {
     const rows = riders.flatMap(rider => {
       const time = stage === "total"
-        ? courses.reduce((sum, key) => sum + rider.times[key], 0)
-        : rider.times[stage];
+        ? courses.reduce((sum, key) => sum + rider.times[recordSlot(key)], 0)
+        : rider.times[recordSlot(stage)];
       return time ? [{ name: rider.name, time, mine: rider.id === id }] : [];
     }).sort((a, b) => a.time - b.time);
     let rank = 0;
@@ -85,8 +85,9 @@ export async function POST(request: Request) {
     row = { id, name, times: {} };
     riders.push(row);
   }
-  if (!row.times[data.stage] || row.times[data.stage] > time) {
-    row.times[data.stage] = time;
+  const slot = recordSlot(data.stage);
+  if (!row.times[slot] || row.times[slot] > time) {
+    row.times[slot] = time;
     const dir = directory();
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     const file = join(dir, "riders.json");

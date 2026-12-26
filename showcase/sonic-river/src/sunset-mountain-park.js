@@ -1,12 +1,13 @@
 import * as T from 'three'
+import { landscapeBatch } from './sunset-geology.js'
 import { PI, tau, Surface, paint, vec, polar, rng } from './bank-geometry.js'
 
-const observatory = { x: -63, s: 10380, y: 158, radius: 26 }
+const observatory = { x: -63, s: 9995, y: 158, radius: 26 }
 const lodge = { x: -39, s: 9136, y: 105, radius: 19 }
 const springs = [
-  [-26, 9242, 106], [32, 9307, 118], [-33, 9379, 123], [27, 9432, 122],
-  [4, 9685, 132], [35, 9787, 123], [-14, 9855, 129], [10, 9912, 128],
-  [34, 10238, 134], [-31, 10298, 139]
+  [-26, 9242, 106], [32, 9300, 118], [-33, 9382, 123], [27, 9490, 122],
+  [4, 9548, 132], [35, 9626, 123], [-14, 9689, 129], [10, 9740, 128],
+  [34, 9860, 134], [-31, 9918, 139]
 ].map(([x, s, y]) => ({ x, s, y, vent: true, radius: 11 }))
 export const clearings = [observatory, lodge, ...springs]
 const sides = [-1, 1]
@@ -126,7 +127,7 @@ function vapour(sites, time) {
         vec3 base = instanceMatrix[3].xyz;
         float seed = instanceMatrix[0].x;
         float t = fract(seed + time * (.14 + .036 * sin(seed * 8.)));
-        float width = 8. + t * 30.;
+        float width = 7. + t * 26.;
         vec3 p = base + vec3(-9. * t * t + sin(seed * 9. + t * 3.) * t * 4., 25. * t, cos(seed * 4.) * 3. * t);
         vec4 eye = modelViewMatrix * vec4(p, 1.);
         eye.xy += position.xy * width;
@@ -139,7 +140,7 @@ function vapour(sites, time) {
       varying float weight;
       uniform sampler2D mist;
       void main() {
-        gl_FragColor = vec4(1.42,1.18,.95,texture2D(mist,v).a * weight * .34);
+        gl_FragColor = vec4(1.,.94,.88,texture2D(mist,v).a * weight * .17);
       }`
   })
   const cloud = new T.InstancedMesh(new T.PlaneGeometry(1,1), material, count)
@@ -154,7 +155,85 @@ function vapour(sites, time) {
   return cloud
 }
 
-export function geothermalPark(scene, course, rock, time) {
+// Interlocking basalt columns flank the falls. Each stream leaves the lip
+// horizontally and accelerates downwards. UVs use flight time so the bright
+// streaks accelerate with the water, without updating a mesh each frame.
+function ravine(scene, geology, time) {
+  const group = new T.Group(), random = rng(4362), slabs = [], thickets = []
+  const falls = new Surface(), normal = vec(0, 0, 1), up = vec(0, 1, 0)
+  const { lite } = geology
+  for (let i = -8; i <= 8; i++) {
+    const x = -47 + i*3.4, h = 124 - Math.abs(i)*1.44 + random()*8
+    const s = 8961 - 1.7*Math.abs(i) + random()*6
+    for (let j = 0; j < 4; j++) {
+      const width = 3.7 + random()*3.2
+      slabs.push({ x, y: h - 15 - j*20, s: s - j*1.25, size: width, depth: 8 + random()*4, height: 15,
+        yaw: random()*.75, tint: new T.Color(0x909991).multiplyScalar(.63 + random()*.57) })
+      if (Math.abs(i) >= 3) thickets.push({ x, s: s - 6 - 1.6*j, y: h - j*20 - 3, size: 1.1,
+        height: .34 + .48*random(), depth: 1, yaw: i+j, tint: new T.Color(0xd6dbaf) })
+    }
+  }
+  landscapeBatch(group, geology.ledge, slabs)
+  landscapeBatch(group, geology.forest, thickets)
+  const steps = lite ? 14 : 26
+  for (let j = 0; j < (lite ? 8 : 13); j++) {
+    const offset = (random() - .5)*14
+    const width = .52 + random()**2*1.92
+    const tint = new T.Color(0xc0e0e1).lerp(new T.Color(0xfff9ef), random())
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps
+      const z = -8966 + 35*t + 1.7*Math.sin(t*4 + j)
+      const y = 125.5 - 95*t*t + .27*Math.cos(j*1.8)
+      for (const side of [-1, 1]) {
+        const x = -47 + offset*(.82 + t*.54) + side*width*(.79 + t*t) + t*Math.sin(j + t*10)
+        falls.vertex(vec(x, y, z), normal, tint, side*.5 + .5, t + j)
+      }
+      const k = falls.positions.length/3
+      if (i > 0) falls.faces.push(k-4,k-3,k-1, k-4,k-1,k-2)
+    }
+  }
+  const spray = new T.ShaderMaterial({
+    side: T.DoubleSide, transparent: true, depthWrite: false, vertexColors: true,
+    uniforms: { time, grain: { value: geology.terrain.map } },
+    vertexShader: `
+      varying vec2 stream;
+      varying vec3 water;
+      void main(){
+        stream = uv;
+        water = color;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      uniform sampler2D grain;
+      uniform float time;
+      varying vec2 stream;
+      varying vec3 water;
+      void main(){
+        vec2 flow = stream * vec2(.45,1.9) - vec2(0., time*.42);
+        float streak = texture2D(grain,flow).g + texture2D(grain,flow*vec2(1.8,.38)).r;
+        float edge = smoothstep(0.,.32,min(stream.x,1.-stream.x));
+        float air = smoothstep(.05,.75,fract(stream.y));
+        gl_FragColor = vec4(water*(.58 + .44*air + streak),edge*min(.91,.15 + streak*.88));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  })
+  group.add(new T.Mesh(falls.geometry(), spray))
+  group.add(vapour([{ x: -48, s: 8931, y: 32 }, { x: -40, s: 8938, y: 33 }], time))
+  const pool = new Surface()
+  for (let i = 0; i <= 36; i++) {
+    const a = tau*i/36
+    pool.vertex(vec(-47, 36, -8932), up, new T.Color(0xbbe2cc), 0, 0)
+    pool.vertex(vec(-47 + Math.cos(a)*21, 36, -8932 + Math.sin(a)*33), up, new T.Color(0x153a3c), 0, 0)
+    if (i) pool.faces.push(i*2, i*2+1, i*2-1)
+  }
+  group.add(new T.Mesh(pool.geometry(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .18 })))
+  scene.add(group)
+  return group
+}
+
+export function geothermalPark(scene, course, rock, time, geology) {
+  const falls = ravine(scene, geology, time)
   const group = new T.Group()
   const building = new Surface(), light = new Surface(), ground = new Surface()
   const clear = site => course.clearance(site.x, -site.s, site.radius + 2, Infinity)
@@ -171,5 +250,8 @@ export function geothermalPark(scene, course, rock, time) {
   group.add(new T.Mesh(light.geometry(), new T.MeshBasicMaterial({ vertexColors: true })))
   group.add(vapour(sites, time))
   scene.add(group)
-  return d => { group.visible = d > 8170 && d < 10500 }
+  return d => {
+    falls.visible = d > 8330 && d < 9030
+    group.visible = d > 8360 && d < 10166
+  }
 }

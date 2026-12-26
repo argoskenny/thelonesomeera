@@ -232,7 +232,9 @@ export function createObjects(scene, course) {
   const title = { night: '霓虹台北', sunset: '暮光軌道', day: '河濱狂飆' }[course.stage]
   const start = course.stage === 'sunset' ? 32 : 10
   for (const [d, text, english] of [[start, title, 'START'], [course.length, '終 點', 'FINISH']]) {
-    const flag = roadSign(text, english, true, '', true, course.stage === 'sunset' && d === course.length)
+    // The station has its own overhead gantry. Keep the same timing stripe.
+    const terminal = course.stage === 'sunset' && d === course.length
+    const flag = terminal ? new T.Group() : roadSign(text, english, true, '', true)
     const check = paint(512, 64, g => {
       g.fillStyle = '#112335'
       g.fillRect(0, 0, 512, 64)
@@ -245,7 +247,8 @@ export function createObjects(scene, course) {
   return r => {
     for (const { e, obj, base } of entries) {
       const distance = e.d - r.d
-      base.visible = distance > -5 && distance < 385 && !r.taken.has(e)
+      const behind = r.finished && e.d === course.length ? 175 : 5
+      base.visible = distance > -behind && distance < 385 && !r.taken.has(e)
       if (!base.visible) continue
       if (e.kind === 'charge') {
         obj.position.y = 1.06 + Math.sin(r.time * 3 + e.d * .083) * .105

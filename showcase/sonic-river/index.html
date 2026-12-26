@@ -65,7 +65,7 @@
       </div>
       <div class="actions">
         <button class="primary" id="start" disabled><span data-t="loading"></span><svg><use href="#forward"/></svg></button>
-        <button id="help"><svg><use href="#gamepad"/></svg><span data-t="guide"></span></button>
+        <button id="help" aria-haspopup="dialog" aria-controls="manual"><svg><use href="#gamepad"/></svg><span data-t="guide"></span></button>
       </div>
       <p id="error" hidden data-t="error"></p>
     </main>
@@ -122,10 +122,12 @@
       </div>
     </form>
   </dialog>
-  <dialog id="menu">
+  <dialog id="menu" aria-labelledby="menuTitle">
     <div class="eyebrow"><b></b> RIVER RUSH</div>
-    <h2></h2>
-    <div id="manual"><div id="controls"></div><p data-t="tips"></p><p id="nightTips" data-t="nightTips" hidden></p><p id="sunsetTips" data-t="sunsetTips" hidden></p><p id="targets"></p></div>
+    <h2><svg aria-hidden="true"><use href="#trophy"/></svg><span id="menuTitle"></span></h2>
+    <button id="pauseHelp" aria-haspopup="dialog" aria-controls="manual">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.7 8.2a4.35 4.35 0 1 1 7.05 3.4C13.3 12.7 12 13 12 15" stroke-width="2.6"/><circle cx="12" cy="19" r="1.48" stroke="none" fill="currentColor"/></svg>
+    </button>
     <div id="result"></div>
     <div id="submission" hidden>
       <span id="posted" role="status"></span>
@@ -133,10 +135,22 @@
       <button id="resultScores"><svg aria-hidden="true"><use href="#trophy"/></svg><span data-t="scores"></span></button>
     </div>
     <div class="actions">
-      <button class="primary" id="resume"></button>
+      <button class="primary" id="resume" data-t="resume"></button>
       <button id="restart" data-t="restart"></button>
       <button id="home" data-t="home"></button>
     </div>
+  </dialog>
+  <dialog id="manual" aria-labelledby="guideTitle">
+    <div class="eyebrow"><b></b> RIVER RUSH</div>
+    <h2 id="guideTitle" data-t="guide" tabindex="-1" autofocus></h2>
+    <div id="instructions" tabindex="0">
+      <div id="controls"></div>
+      <p data-t="tips"></p>
+      <p id="nightTips" data-t="nightTips" hidden></p>
+      <p id="sunsetTips" data-t="sunsetTips" hidden></p>
+      <p id="targets"></p>
+    </div>
+    <form method="dialog" class="actions"><button class="primary" id="closeHelp" data-t="close"></button></form>
   </dialog>
   <dialog id="board" aria-labelledby="boardTitle">
     <div class="board-heading">

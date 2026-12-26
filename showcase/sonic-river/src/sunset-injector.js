@@ -107,7 +107,7 @@ function makeLinks(scene, course, materials) {
   })
   return r => {
     for (const { base, hoop, e } of links) {
-      base.visible = r.d > e.d - 485 && r.d < e.d + 10 && !r.taken.has(e)
+      base.visible = r.d > e.d - 485 && r.d < e.d + 1 && !r.taken.has(e)
       hoop.rotation.z = r.time * .86
     }
   }
@@ -146,22 +146,22 @@ export function injector(scene, course, materials) {
   const helix = assemble(guides, rays, materials)
   scene.add(helix)
   const ports = [], random = rng(3283)
-  for (let n = 0; n < 12; n++) {
+  for (let n = 0; n * 222 < ascent.main.size; n++) {
     const beams = new Surface(), supports = new Surface()
     const start = ascent.start + n * 222
     for (let i = 0; i < 6; i++) {
       const dist = start + i * 37
-      if (Math.abs(dist - d) < 101) continue
+      if (dist >= ascent.end || Math.abs(dist - d) < 101) continue
       const f = course.at(dist)
       for (const side of [-1, 1]) {
         const at = (x, h, z) => f.p.clone().addScaledVector(f.right, side * x).addScaledVector(f.up, h).addScaledVector(f.f, z)
         supports.tube([at(3.6,-1,0),at(7.2,-.6,0),at(8.26,2.9,0)], [.9,.62,.31], 0x556a87, 8)
-        beams.tube([at(7.56,.35,.2),at(8.26,2.9,.2)], .31, n < 4 ? amber : cyan)
+        beams.tube([at(7.56,.35,.2),at(8.26,2.9,.2)], .31, dist < d ? amber : cyan)
       }
     }
     if (start > d - 200) {
       for (let j = 0; j < 130; j++) {
-        const f = course.at(start + random() * 222)
+        const f = course.at(start + random() * Math.min(222, ascent.end - start))
         const a = random() * tau, radius = 14 + random() * 75
         const p = f.p.clone().addScaledVector(f.right, radius*cos(a)).addScaledVector(f.up, radius*sin(a))
         beams.tube([p, p.clone().addScaledVector(f.f, 14 + random() * 62)], [.015, .038 + random() * .11],

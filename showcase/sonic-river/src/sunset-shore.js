@@ -1,11 +1,13 @@
 import * as T from 'three'
 
-export const chartStart = 11500
-const width = 640, height = 4096, pitch = 2
+export const chartStart = 10600
 
 // Cut each triangle at sea level, including the transformed rocks. A footprint
 // ellipse would also paint surf across coves and the channel under the jump.
-export function shorelineChart(groups, tide) {
+export function shorelineChart(groups, tide, lite = false) {
+  // Same 1.32 × 6.14 km footprint. A three-metre texel is enough for the
+  // broad swash on a phone; neither chart includes the old launch straight.
+  const width = lite ? 440 : 660, height = lite ? 2048 : 3072, pitch = lite ? 3 : 2
   const pixels = new Uint8Array(width * height).fill(255)
   const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3()
   const matrix = new T.Matrix4()

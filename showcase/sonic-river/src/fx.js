@@ -196,8 +196,48 @@ export function contactShadow() {
     new T.MeshBasicMaterial({ map: shadow, transparent: true, depthWrite: false }))
 }
 
+// A pair of banks along the runout fires once. The streamers stay in
+// road space so the orbit can look back through them as they fall.
+function streamers(scene) {
+  const rand = rng(618), count = 350, piece = new T.Object3D()
+  const paper = new T.InstancedMesh(new T.PlaneGeometry(.034, .105),
+    new T.MeshBasicMaterial({ side: T.DoubleSide }), count)
+  paper.frustumCulled = false
+  paper.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  const colors = [0xffb22e, 0xffefad, 0xffffff, 0x4eefff, 0xff6358].map(c => new T.Color(c).multiplyScalar(1.7))
+  const strips = Array.from({ length: count }, (_, i) => ({
+    side: i % 2 ? 1 : -1, launch: rand() * 2.6, offset: rand() * 9 - 4.5,
+    speed: 3 + rand() * 5, rise: 5 + rand() * 4, phase: rand() * 6.28,
+    color: colors[i % colors.length]
+  }))
+  scene.add(paper)
+  return (r, pose, reduced) => {
+    paper.visible = !reduced && r.rollTime > 0 && r.rollTime < 5
+    if (!paper.visible) return
+    paper.position.copy(pose.p)
+    paper.quaternion.copy(pose.q)
+    paper.count = 0
+    for (const s of strips) {
+      const t = r.rollTime - s.launch
+      if (t <= 0) continue
+      const drift = 1 - Math.exp(-t * 1.9)
+      const y = .36 + s.rise * drift * .78 - t * 3
+      if (y < 0) continue
+      piece.position.set(s.side * (4.25 - s.speed * drift * .78) + .18 * Math.sin(t * 7 + s.phase),
+        y, r.streamerOffset - r.cruise * s.launch + s.offset)
+      piece.rotation.set(t * s.speed, s.phase + t * 4, s.phase + t * s.rise)
+      piece.updateMatrix()
+      paper.setMatrixAt(paper.count, piece.matrix)
+      paper.setColorAt(paper.count++, s.color)
+    }
+    paper.instanceMatrix.needsUpdate = true
+    if (paper.instanceColor) paper.instanceColor.needsUpdate = true
+  }
+}
+
 export function effects(scene, rider, camera) {
   const rand = rng(213)
+  const celebrate = streamers(scene)
   const shade = contactShadow()
   scene.add(shade)
   const glow = paint(128, 512, g => {
@@ -245,6 +285,7 @@ export function effects(scene, rider, camera) {
     radius: 2 + rand() * 6, angle: rand() * Math.PI * 2, start: rand(), rate: 1 + rand()
   }))
   return (r, pose, smallMotion) => {
+    celebrate(r, pose, smallMotion)
     shade.position.copy(pose.p).addScaledVector(pose.right, r.x).addScaledVector(pose.up, .045)
     shade.quaternion.copy(pose.q)
     shade.material.opacity = .78 / (1 + r.air)

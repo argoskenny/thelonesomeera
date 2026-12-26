@@ -30,7 +30,7 @@ export function duskReflections() {
 // Slice a band of sunlit vapour around the climb. Its particles stay in
 // world space, so gaps open up and sweeps of mist pass the player at speed.
 export function cloudBank(scene, course) {
-  const start = course.sections.find(s => s.kind === 'ascent').start
+  const { start, ignition } = course.sections.find(s => s.kind === 'ascent')
   const layer = new T.Group(), rand = rng(9531)
   const material = new T.ShaderMaterial({
     transparent: true, depthWrite: false, side: T.DoubleSide,
@@ -68,7 +68,7 @@ export function cloudBank(scene, course) {
   const banks = new T.InstancedMesh(new T.PlaneGeometry(1,1), material, 85)
   const matrix = new T.Object3D()
   for (let i = 0; i < banks.count; i++) {
-    const path = course.at(start + 270 + rand()*492)
+    const path = course.at(start + (ignition - start) * (.24 + rand()*.5))
     const side = i%2 ? -1 : 1
     const size = 68 + rand()*205
     matrix.position.copy(path.p).addScaledVector(path.up, rand()*135-68)
@@ -81,19 +81,20 @@ export function cloudBank(scene, course) {
   }
   layer.add(banks)
   scene.add(layer)
-  return (_, r) => { layer.visible = r.d > start-640 && r.d < start+972 }
+  return (_, r) => { layer.visible = r.d > start-640 && r.d < ignition+210 }
 }
 
 export async function createSky(scene, camera) {
   const load = new T.TextureLoader()
-  const [world, clouds, cities] = await Promise.all(['daymap', 'clouds', 'nightmap'].map(async name => {
-    const map = await load.loadAsync(import.meta.env.BASE_URL + 'earth-' + name + '.webp')
+  const maps = ['earth-daymap', 'earth-clouds', 'earth-nightmap', 'moon']
+  const [world, clouds, cities, moon] = await Promise.all(maps.map(async name => {
+    const map = await load.loadAsync(import.meta.env.BASE_URL + name + '.webp')
     map.wrapS = T.RepeatWrapping
-    if (name !== 'clouds') map.colorSpace = T.SRGBColorSpace
+    if (name !== 'earth-clouds') map.colorSpace = T.SRGBColorSpace
     return { value: map }
   }))
-  const uniforms = { world, clouds, cities, time: { value: 0 }, orbit: { value: 0 },
-    climb: { value: 0 }, flash: { value: 0 }, tilt: { value: 0 } }
+  const uniforms = { world, clouds, cities, moon, time: { value: 0 }, orbit: { value: 0 },
+    climb: { value: 0 }, flash: { value: 0 }, tilt: { value: 0 }, wide: { value: 1 } }
   const sky = new T.Mesh(new T.SphereGeometry(3400, 40, 24), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, uniforms,
     vertexShader: `
@@ -104,8 +105,8 @@ export async function createSky(scene, camera) {
       }`,
     fragmentShader: `
       varying vec3 direction;
-      uniform sampler2D world, clouds, cities;
-      uniform float time, orbit, climb, flash, tilt;
+      uniform sampler2D world, clouds, cities, moon;
+      uniform float time, orbit, climb, flash, tilt, wide;
       float hash(vec2 p){
         vec3 h=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
         h+=dot(h,h.yzx+33.33);
@@ -163,25 +164,39 @@ export async function createSky(scene, camera) {
         return space;
       }
       vec3 cosmos(vec3 ray){
-        vec3 axis=normalize(vec3(-.53,-.345,-1.));
-        axis.yz=mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*axis.yz;
-        float a=dot(ray,axis), radius=.543;
+        // Level the sky through the launch transition. Once in orbit both
+        // bodies stay in world space, independent of the rider and camera.
+        ray.yz=mat2(cos(tilt),-sin(tilt),sin(tilt),cos(tilt))*ray.yz;
+        bool lunar=ray.z<0.;
+        // Leave room for the limb on tall phone screens.
+        vec3 axis=normalize(lunar ? vec3(mix(vec2(-.14,.22),vec2(-.32,.16),wide),-1.)
+                                  : vec3(mix(vec2(-.12,.16),vec2(-.325,.075),wide),1.));
+        float a=dot(ray,axis), radius=lunar ? mix(.165,.2,wide) : mix(.21,.32,wide);
         float delta=radius*radius+a*a-1.;
         if(a<0. || delta<0.){
-          return stars(ray)+vec3(.06,.42,1.)*exp(-abs(delta)*117.)*max(0.,a)*1.47;
+          vec3 sky=stars(ray);
+          if(lunar) return sky;
+          return sky+vec3(.06,.42,1.)*exp(-abs(delta)*280.)*max(0.,a)*1.12;
         }
         vec3 n=normalize(ray*(a-sqrt(delta))-axis);
         vec3 face=-axis;
         vec3 right=normalize(cross(axis,vec3(0.,1.,0.)));
         vec3 north=cross(face,right);
         vec3 q=vec3(dot(n,right),dot(n,north),dot(n,face));
+        vec3 light=normalize(vec3(.82,.67,.22));
+        float day=dot(n,light);
+        if(lunar){
+          vec2 uv=vec2(.5+atan(q.x,q.z)*.159155,.5+asin(clamp(q.y,-1.,1.))*.31831);
+          vec3 rock=texture2D(moon,uv).rgb;
+          // Earthshine on the unlit maria and a sharp airless terminator.
+          vec3 sunlit=vec3(1.6,1.52,1.4)*pow(max(day,0.),.65);
+          return rock*(vec3(.058,.097,.19)+sunlit);
+        }
         q.yz=mat2(.94,-.341,.341,.94)*q.yz;
-        vec2 uv=vec2(.86+atan(q.x,q.z)*.159155+time*.00019,.5+asin(clamp(q.y,-1.,1.))*.31831);
+        vec2 uv=vec2(.83+atan(q.x,q.z)*.159155+time*.00019,.5+asin(clamp(q.y,-1.,1.))*.31831);
         vec3 land=texture2D(world,uv).rgb;
         vec3 city=texture2D(cities,uv).rgb;
         float cloud=texture2D(clouds,uv+vec2(time*.000055,.0)).r;
-        vec3 light=normalize(vec3(.82,.67,.13));
-        float day=dot(n,light);
         float sea=smoothstep(.003,.077,land.b-land.r);
         vec3 surface=land*vec3(.94,1.2,1.34)+vec3(0.,.018,.127)*sea;
         surface+=vec3(.56,.81,1.)*sea*pow(max(0.,dot(reflect(ray,n),light)),30.);
@@ -190,7 +205,7 @@ export async function createSky(scene, camera) {
         globe+=city*(1.-smoothstep(-.2,.25,day))*vec3(2.4,1.67,.85);
         float rim=1.-max(0.,dot(-ray,n));
         globe+=vec3(.045,.3,1.)*pow(rim,2.6)*(.48+max(day,0.));
-        globe+=vec3(.18,.68,1.)*exp(-delta*220.)*2.3;
+        globe+=vec3(.18,.68,1.)*exp(-delta*380.)*1.9;
         return globe;
       }
       void main(){
@@ -209,5 +224,6 @@ export async function createSky(scene, camera) {
     uniforms.climb.value = rise
     uniforms.flash.value = pulse
     uniforms.tilt.value = tilt
+    uniforms.wide.value = T.MathUtils.smoothstep(camera.aspect, .46, .98)
   }
 }

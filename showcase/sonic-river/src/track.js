@@ -244,8 +244,21 @@ function median(walls, center, direction) {
 export function createTrack(scene, course) {
   const { materials, ready, dispose } = paving(course.stage === 'night', course.stage === 'sunset')
   const chunks = buildRoadMeshes(scene, course.sections, materials, stencil())
-  const update = p => {
+  const finish = materials[course.sections.at(-1).surface]
+  const maps = [finish.map, finish.normalMap, finish.roughnessMap].filter(Boolean)
+  const markers = chunks.flatMap(({ group }) => group.children.filter(m => m.userData.runout))
+  let scrolling = false
+  const update = (p, scroll = 0) => {
     for (const { group, center } of chunks) group.visible = center.distanceToSquared(p) < 790 ** 2
+    if (scroll || scrolling) {
+      // Road paint repeats every 18 m, wet reflections every two tiles.
+      for (const map of maps) map.offset.y = (scroll % 36) / 18 * map.repeat.y
+      for (const mark of markers) {
+        const { z, length, distance } = mark.userData.runout
+        mark.position.z = z + scroll - length * Math.ceil((scroll - distance) / length)
+      }
+      scrolling = scroll > 0
+    }
   }
   update.ready = ready
   update.dispose = dispose
@@ -278,6 +291,9 @@ export function buildRoadMeshes(scene, sections, materials, roadMark) {
             mark.receiveShadow = true
             mark.position.copy(path.sample(distance, frame()).p)
             mark.position.y += .009
+            if (s === sections.at(-1)) {
+              mark.userData.runout = { z: mark.position.z, length: path.size, distance }
+            }
             group.add(mark)
           }
         }

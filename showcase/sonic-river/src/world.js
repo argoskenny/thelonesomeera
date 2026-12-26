@@ -25,7 +25,7 @@ export async function createWorld(canvas, course, lite = false) {
   const track = createTrack(scene, course)
   if (sunset) {
     const { createSunsetWorld } = await import('./sunset-world.js')
-    environment = await createSunsetWorld(scene, renderer, course, camera)
+    environment = await createSunsetWorld(scene, renderer, course, camera, lite)
   } else if (night) {
     const { createNightWorld } = await import('./night-world.js')
     environment = createNightWorld(scene, renderer, course, camera)
@@ -58,7 +58,7 @@ export async function createWorld(canvas, course, lite = false) {
   let lastD = -1, lookX = 0, zoom = 0, pitch = 0, flight = 0
   const pose = frame(), future = frame(), guide = frame()
   const target = new T.Vector3(), offset = new T.Vector3(), normal = new T.Vector3()
-  const render = (r, dt, countdown = 0) => {
+  const render = (r, dt, countdown = 0, results = null) => {
     const snap = lastD < 0 || r.d < lastD || r.d - lastD > Math.max(15, (r.warp ? 310 : 180) * dt) || !r.time
     lastD = r.d
     const reduced = motion.matches
@@ -103,7 +103,6 @@ export async function createWorld(canvas, course, lite = false) {
     zoom = damp(zoom, Math.min(1.68, r.speed / 114), 6)
     const bump = reduced || r.air ? 0 : .035 * Math.sin(57 * r.time) * r.flash
     camera.fov = (camera.aspect < .85 ? 70 : 55) + (reduced ? 5 : zoom * 11 + r.boost * 8)
-    camera.updateProjectionMatrix()
     const distance = (camera.aspect < .85 ? 4.24 : 4.02) - .09 * zoom + .46 * flight
     const h = 1.59 + .44 * zoom + air + bump + flight * .57
     camera.position.copy(pose.p).addScaledVector(pose.right, .33 * r.x + .67 * lookX - r.lean * .39 + swing * 1.64)
@@ -132,10 +131,35 @@ export async function createWorld(canvas, course, lite = false) {
       camera.position.set(Math.sin(angle) * radius, h - .58 * intro, Math.cos(angle) * radius).add(pose.p)
       target.lerp(bike.position.clone().addScaledVector(pose.up, .96), 1 - (1 - intro) ** 6)
     }
+    if (results) {
+      // A gentle lens shift leaves space for the score card. Cap the field
+      // of view on narrow phones even if the card covers part of the bike.
+      const t = r.rollTime
+      const blend = reduced ? 1 : T.MathUtils.smootherstep(t, 0, 1.35)
+      const angle = reduced ? 1.18 : t * Math.PI / 8
+      const above = width / height < 1.14
+      const space = above ? (height - results.offsetHeight) / 2 : (width - results.offsetWidth) / 2
+      const radius = 3.75
+      const span = clamp(2.36 * height / Math.max(60, space), 3.48, above ? 8.1 : 5.3)
+      const fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * radius)))
+      camera.fov = T.MathUtils.lerp(camera.fov, fov, blend)
+      const shift = Math.min(above ? .334 : .36, .5 - space / (2 * (above ? height : width)))
+      camera.setViewOffset(width, height, above ? 0 : blend * width * shift,
+        above ? blend * height * shift : 0, width, height)
+      offset.copy(bike.position).addScaledVector(pose.up, .83)
+      target.lerp(offset, blend)
+      offset.addScaledVector(pose.f, -radius * Math.cos(angle))
+        .addScaledVector(pose.right, radius * Math.sin(angle))
+        .addScaledVector(pose.up, .57 + .28 * Math.cos(angle * 2))
+      camera.position.lerp(offset, blend)
+    } else {
+      if (camera.view?.enabled) camera.clearViewOffset()
+      camera.updateProjectionMatrix()
+    }
     camera.lookAt(target)
     camera.rotateZ((reduced ? 0 : .042) * r.lean)
     environment(pose, r)
-    track(pose.p)
+    track(pose.p, r.scroll)
     objects(r)
     traffic(r, dt)
     fx(r, pose, reduced)

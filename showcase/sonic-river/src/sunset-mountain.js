@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { createFlora } from './bank-flora.js'
 import { rng, vec, tau, Surface } from './bank-geometry.js'
+import { landscapeBatch } from './sunset-geology.js'
 import { frame } from './course.js'
 import { portalHeight, ziqiangTunnel } from './sunset-mountain-tunnel.js'
 import { geothermalPark, clearings } from './sunset-mountain-park.js'
@@ -50,7 +51,7 @@ function survey(course) {
   const rows = new Map()
   const pose = frame()
   for (const section of course.sections) {
-    if (-section.main.end.z < 8240 || -section.main.end.z > 12200) continue
+    if (-section.main.end.z < 8240 || -section.main.end.z > 11000) continue
     for (const road of [section.main, section.alt]) {
       if (!road) continue
       for (let i = 0; i <= road.size; i += 3) {
@@ -98,21 +99,25 @@ function landscape(x, s, road) {
     return { y, range: 40, woodland: .96, mineral: 0, empty: edge < 9 && abs(x + 9) < 24 }
   }
   const { range, deck, ceiling } = road(x, s)
-  const edge = smooth(s, 8320, 8500) * (1 - smooth(s, 11440, 11700))
+  const edge = smooth(s, 8320, 8500) * (1 - smooth(s, 10752, 10920))
   const summit = (cx, cs, w, depth, h) => h / (1 + (((x - cx) / w) ** 2 + ((s - cs) / depth) ** 2) ** 2)
-  const foothills = 94 * smooth(s, 8300, 9150) + 37 * smooth(s, 9380, 10150) - 112 * smooth(s, 10490, 11350)
-  const ridge = summit(-314, 9130, 184, 218, 198) + summit(344, 9520, 208, 318, 176)
-    + summit(-276, 9980, 163, 290, 265) + summit(284, 10540, 155, 216, 179)
-    + summit(-350, 11142, 170, 252, 142)
+  const foothills = 94 * smooth(s, 8300, 9150) + 37 * smooth(s, 9320, 9810) - 112 * smooth(s, 10087, 10783)
+  const ridge = summit(-314, 9130, 184, 218, 198) + summit(344, 9480, 208, 318, 176)
+    + summit(-276, 9710, 163, 290, 265) + summit(284, 10143, 155, 216, 179)
+    + summit(-350, 10641, 170, 252, 142)
   const flank = smooth(abs(x), 146, 550)
   const hill = foothills + ridge + flank * (84 + 45 * sin(.009 * x + .005 * s))
-  const folds = sin(.013 * s + .021 * x) * 19 + (28 + 46 * flank) * crest + rocks
+  const folds = sin(.013 * s + .021 * x) * 17 + (23 + 43 * flank) * crest + rocks * .8
   let y = min(ceiling, blend(deck - 4.8, hill + folds, smooth(range, 8, 48)) * edge)
   // The flight guide through the gap has no pavement. Cut across the
   // ridge below it so the upper trail ends at a real rocky ravine.
   const valley = smooth(s, 8822, 8876) * (1 - smooth(s, 8939, 8993))
   y -= 57 * valley * (1 - smooth(abs(x), 48, 208))
-  let mineral = 0, empty = false
+  // A transverse gorge, with a basalt lip over the plunge pool.
+  const stream = 1 - smooth(abs(x + 47), 10, 33)
+  const chute = stream * smooth(s, 8884, 8910) * (1 - smooth(s, 8980, 9011))
+  y = blend(y, 32 + 88 * smooth(s, 8957, 8970) + rocks * .58, chute)
+  let mineral = 0, empty = chute > .57
   for (const site of clearings) {
     const r = Math.hypot(x - site.x, s - site.s)
     if (r > site.radius * 3.7) continue
@@ -125,7 +130,7 @@ function landscape(x, s, road) {
   return { y: max(0, y), range, mineral, empty, woodland }
 }
 
-function plants(clock) {
+function plants(clock, crown) {
   const loader = new T.TextureLoader()
   const load = file => {
     const map = loader.load(import.meta.env.BASE_URL + 'bank/' + file)
@@ -137,13 +142,14 @@ function plants(clock) {
   // Reuse the park's branch atlas and wind animation. Here the instance
   // transforms are immutable per mountain sector, including the fork.
   const pool = (geometry, material) => ({ geometry, material })
-  const flora = createFlora(pool, clock, {
-    bark: load('camphor-diff.webp'), leaf: load('leaf.webp'), crown: load('crown.webp')
+  return createFlora(pool, clock, {
+    bark: load('camphor-diff.webp'), leaf: load('leaf.webp'), crown
   })
-  return flora
 }
 
-function vegetation(flora, course, random) {
+function vegetation(flora, course, random, geology) {
+  const { lite } = geology
+  const rocks = [], crowns = []
   const batches = new Map(), pose = new T.Object3D()
   function place(model, x, y, z, size, stretch, color) {
     pose.position.set(x, y, z)
@@ -158,41 +164,60 @@ function vegetation(flora, course, random) {
   function scatter(p, site) {
     const { x, y, z } = p
     if (site.empty || abs(x) > 440 || site.range < 8 || y < .13) return
-    const woods = site.woodland * (1 - site.mineral)
-    const tint = new T.Color(1.03 + random() * .32, .86 + random() * .3, .72 + random() * .28)
-    if (site.range > 27) {
-      if (random() < woods * (abs(x) > 205 ? .25 : .61)) {
-        const scale = .93 + random() * .95
-        if (site.range > 37 || course.clearance(x, z, 2 + scale * 8.4, y + scale * 19)) {
-          place(flora.forest, x, y, z, scale, .91 + random() * .45, tint)
-        }
+    const { mineral, woodland, range } = site
+    const woods = woodland * (1 - mineral)
+    // Keep views into the thermal vents and across the radar bowl open.
+    if (mineral > .26 || (z < -9905 && z > -10078 && x < 2 && x > -139 && range > 17)) return
+    const tint = new T.Color(.93 + random() * .52, .88 + random() * .31, .8 + random() * .32)
+    // Plant into the sampled triangles rather than the analytic surface.
+    // Broad thickets alternate with silver grass on the windward summits.
+    if (range > 22) {
+      const cliff = site.slope > 1.04 || mineral > .47
+      const r = random()
+      if (cliff && range < 64 && r < (lite ? .037 : .064)) {
+        const size = min(range * .35, 3 + 8 * random())
+        if (!course.clearance(x, z, size * 1.6, y + size)) return
+        rocks.push({ x, y: y - size*.55, s: -z, size, height: size*(.74 + random()*.52),
+          depth: size*1.44, yaw: random()*1.6, roll: -.45 + random()*.63, tint })
+      } else if (r < (abs(x) > 225 ? .3 : .84) * (.49 + woods) * (cliff ? .66 : 1)) {
+        const size = (.74 + random()*.87) * (lite ? 1.28 : 1)
+        if (range < 33 && !course.clearance(x, z, size * 8.5, y + size * 12)) return
+        crowns.push({ x, y: y - .88, s: -z, size, height: size*(.83 + random()*.53),
+          depth: size, yaw: tau*random(), tint })
       }
       return
     }
-    if (random() < woods * .068) {
-      const scale = .63 + random() * .55
-      if (course.clearance(x, z, 2 + scale * 8.7, y + scale * 18)) {
-        place(flora.trees[1].distant, x, y - .21, z, scale, 1.04 + random() * .29, tint)
+    if (!course.clearance(x,z,4.88,y+7.4)) return
+    if (random() < (.025 + woods * .039) * (lite ? .55 : 1)) {
+      const scale = .78 + random()*.64
+      if (course.clearance(x, z, 2 + scale*8.7, y + scale*18)) {
+        place(flora.trees[random()>.34 ? 1 : 0].distant,x,y-.41,z,scale,1.02+random()*.27,tint)
         return
       }
     }
-    if (site.mineral > .64 || !course.clearance(x, z, 5.45, y + 6.7)) return
-    if (random() < woods * .39) {
-      place(flora.scrub, x, y - .29, z, 1.24 + random() * .29, .98, tint)
+    if (site.slope > .61 && random() < .16) {
+      const size = 1.34+random()*1.67
+      rocks.push({ x,y:y-.94,s:-z,size,height:size*.92,depth:size*1.36,yaw:random()*3,roll:.38,tint })
+    } else if (random() < woods*.55) {
+      place(flora.scrub, x, y-.39, z, 1.33 + random()*.56, 1.05, tint)
     } else {
-      place(flora.reeds, x, y - .43, z, 1.32 + random() * .83, .86 + random() * .53,
-        new T.Color(1.43 + random() * .28, 1.19 + random() * .19, .96))
+      place(flora.reeds, x, y-.31, z, 1.62+random()*1.05, .91+random()*.48,
+        new T.Color(1.54+random()*.36,1.36+random()*.26,1.15))
     }
   }
   function finish(group) {
     const nearby = []
+    const forest = landscapeBatch(group,geology.forest,crowns)
+    if (forest) nearby.push({mesh:forest,range:lite ? 550 : 750})
+    const ledges = landscapeBatch(group,geology.ledge,rocks)
+    if (ledges) nearby.push({mesh:ledges,range:lite ? 410 : 600})
     for (const [part, list] of batches) {
       const mesh = new T.InstancedMesh(part.geometry, part.material, list.length)
       list.forEach(([matrix, color], i) => {
         mesh.setMatrixAt(i, matrix)
         mesh.setColorAt(i, color)
       })
-      nearby.push({ mesh, range: part === flora.forest ? 645 : 345 })
+      nearby.push({ mesh, range: lite ? 255 : 345 })
       group.add(mesh)
     }
     return nearby
@@ -200,20 +225,23 @@ function vegetation(flora, course, random) {
   return { scatter, finish }
 }
 
-function ridges(scene, course, stone, flora) {
+function ridges(scene, course, geology, flora) {
+  const { terrain, lite } = geology
   const road = survey(course), rand = rng(1038)
   const cols = [0]
   const chunks = []
-  for (let i = 1; i <= 64; i++) {
-    const x = i * 6 + max(0, i - 34) ** 2 * .91
+  const step = lite ? 7 : 4.8
+  const center = Math.ceil(190 / step)
+  for (let i = 1; i <= center + 25; i++) {
+    const x = i * step + max(0,i-center) ** 2 * 1.28
     cols.unshift(-x)
     cols.push(x)
   }
   const up = vec(0, 1, 0)
   function sector(begin, stop) {
     const group = new T.Group(), ground = new Surface()
-    const trees = vegetation(flora, course, rand)
-    const rows = Math.ceil((stop - begin) / 5)
+    const trees = vegetation(flora, course, rand, geology)
+    const rows = Math.ceil((stop - begin) / (lite ? 6.25 : 4.4))
     for (let j = 0; j <= rows; j++) {
       const s = blend(begin, stop, j / rows)
       for (let i = 0; i < cols.length; i++) {
@@ -221,18 +249,20 @@ function ridges(scene, course, stone, flora) {
         const site = landscape(x, s, road)
         const { y, mineral, woodland } = site
         const value = .88 + .11 * sin(.128 * x + .39 * s) + .072 * cos(.27 * x - s * .14)
-        const turf = new T.Color(0xb0a65d).lerp(new T.Color(0x506339), woodland)
+        const turf = new T.Color(0xa6b450).lerp(new T.Color(0x445f31), woodland)
         turf.lerp(new T.Color(0xd6ba8a), mineral).multiplyScalar(value)
         const ix = j * cols.length + i
         const p = vec(x, y, -s)
-        ground.vertex(p, up, turf, x / 17, (s + y * .55) / 17)
+        ground.vertex(p, up, turf, mineral*.86, 0)
         if (!i || !j) continue
         const prev = ix - cols.length
         ground.faces.push(prev - 1, prev, ix, prev - 1, ix, ix - 1)
         if (site.empty || site.range < 8 || abs(x) > 440) continue
         // Sample the same triangles that are sent to the GPU. Unrelated
         // height samples would let shrubs float above the steep cut faces.
-        const count = site.range < 27 ? 3 : 1
+        const west = ground.positions[(ix-1)*3+1], north = ground.positions[prev*3+1]
+        site.slope = Math.hypot(west-y,north-y) / step
+        const count = site.range < 22 ? 2 : 1
         for (let k = 0; k < count; k++) {
           const a = rand(), b = rand()
           const adjacent = a > b ? prev : ix - 1
@@ -255,14 +285,14 @@ function ridges(scene, course, stone, flora) {
         after.setXYZ(i, avg.x, avg.y, avg.z)
       }
     }
-    const mesh = new T.Mesh(geometry, stone)
+    const mesh = new T.Mesh(geometry, terrain)
     mesh.receiveShadow = true
     group.add(mesh)
     const detail = trees.finish(group)
     scene.add(group)
     chunks.push({ begin, stop, group, detail, normals: geometry.attributes.normal })
   }
-  for (const [a, b, n] of [[4600, 5320, 3], [8320, 11700, 13]]) {
+  for (const [a, b, n] of [[4600, 5320, 3], [8320, 10920, 13]]) {
     for (let i = 0; i < n; i++) sector(blend(a, b, i / n), blend(a, b, (i + 1) / n))
   }
   return d => {
@@ -273,12 +303,12 @@ function ridges(scene, course, stone, flora) {
   }
 }
 
-export function createSunsetMountain(scene, course) {
+export function createSunsetMountain(scene, course, geology) {
   const rock = volcanicRock(), time = { value: 0 }
-  const flora = plants(time)
-  const terrain = ridges(scene, course, rock, flora)
+  const flora = plants(time, geology.crown)
+  const terrain = ridges(scene, course, geology, flora)
   const tunnel = ziqiangTunnel(scene, rock, flora)
-  const park = geothermalPark(scene, course, rock, time)
+  const park = geothermalPark(scene, course, rock, time, geology)
   return (pose, race) => {
     const d = -pose.p.z
     time.value = race.time

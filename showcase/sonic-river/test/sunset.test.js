@@ -1,12 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Box3, DoubleSide, MeshBasicMaterial, Raycaster, Scene } from 'three'
+import { Box3, DoubleSide, MeshBasicMaterial, PerspectiveCamera, Raycaster, Scene } from 'three'
 import { createCourse, frame } from '../src/course.js'
 import { newRace, tick } from '../src/race.js'
 import { chooseText } from '../src/text.js'
 import { buildRoadMeshes } from '../src/track.js'
 import { clubKits } from '../src/rider-forms.js'
 import { cyclistGroups, trafficHint } from '../src/traffic.js'
+import { festivities } from '../src/sunset-celebration.js'
 
 const course = createCourse('sunset')
 const forks = course.sections.filter(s => s.alt)
@@ -14,19 +15,20 @@ const jumps = course.sections.filter(s => s.kind === 'gap')
 const ascent = course.sections.find(s => s.kind === 'ascent')
 const rings = course.events.filter(e => e.kind === 'uplink')
 const stunts = course.sections.filter(s => s.end <= ascent.start && ['loop', 'spiral', 'roll'].includes(s.kind))
+const orbitalStunts = course.sections.filter(s => s.start >= ascent.end && ['loop', 'spiral', 'roll'].includes(s.kind))
 const riders = course.traffic.filter(a => a.kind === 'cyclist')
 
 test('the dusk route passes the Taipei landmarks in order and remains over 20 km on the express lanes', () => {
   const landmarks = ['station', 'quay', 'grand', 'ziqiang', 'shilin', 'palace', 'yangming', 'cape',
-    'openSea', 'islets', 'skyward', 'orbit', 'centrifuge', 'arrays', 'zeroG', 'docking']
+    'openSea', 'islets', 'skyward', 'orbit', 'centrifuge', 'arrays', 'zeroG', 'lunarLoop', 'earthrise', 'twinArcs', 'docking', 'terminal']
   assert.deepEqual(course.chapters.map(c => c.name).filter(n => landmarks.includes(n)), landmarks)
   assert.equal(forks.length, 3)
   assert.equal(rings.length, 3)
-  assert.deepEqual(jumps.map(j => j.main.size), [161, 89, 141, 195, 261, 170])
+  assert.deepEqual(jumps.map(j => j.main.size), [161, 89, 141, 155, 261, 140])
   assert.ok(jumps.every(j => j.end < ascent.start))
   const shortest = course.length - forks.reduce((sum, s) => sum + s.main.size - s.alt.size, 0)
   assert.ok(shortest >= 20000)
-  assert.equal((course.length / 1000).toFixed(2), '26.63')
+  assert.equal(course.length, 25000)
   for (const lang of ['zh', 'en']) {
     const text = chooseText(lang)
     for (const { name } of course.chapters) assert.ok(text(name))
@@ -74,10 +76,59 @@ test('the ground leg inverts twice, spirals in opposite directions, then rolls o
   }
 })
 
-test('the five ground stunts clear their supports, adjacent road decks and chase camera', () => {
+test('the orbital leg faces the Moon, turns back to Earth and returns through opposed loops', () => {
+  assert.deepEqual(orbitalStunts.map(s => s.kind), ['roll', 'loop', 'spiral', 'loop', 'loop'])
+  const [, lunar, turn, left, right] = orbitalStunts
+  assert.ok(course.at(ascent.end).f.z < -.999 && course.at(course.length).f.z < -.999)
+  const midpoint = (turn.start + turn.end) / 2
+  for (let d = midpoint - 140; d <= midpoint + 140; d += 2) {
+    const view = course.at(d)
+    assert.ok(view.f.z > .999 && view.up.y > .999)
+  }
+  for (const s of [lunar, left, right]) {
+    const top = course.at((s.start + s.end) / 2)
+    assert.ok(top.up.y < -.9 && top.f.z > .97)
+    assert.ok(top.p.y - s.main.end.y > 120)
+    if (s !== lunar) assert.ok(top.p.x * (s === left ? -1 : 1) > 45)
+  }
+  // Check the overpass against earlier sections as well as adjacent ones.
+  const path = []
+  for (let d = lunar.start - 300; d < course.length; d += 4) {
+    const { p } = course.at(d)
+    for (let i = 0; i < path.length - 5; i++) {
+      assert.ok(path[i].distanceToSquared(p) > 18 ** 2, 'decks too close at ' + d)
+    }
+    path.push(p)
+  }
+})
+
+test('station fireworks welcome the rider and ribbons wait for the finish, including on low graphics', () => {
+  const entry = course.chapters.at(-1)
+  assert.equal(entry.name, 'terminal')
+  assert.ok(course.length - entry.d >= 300)
+  for (const lite of [false, true]) {
+    const room = new Scene()
+    const update = festivities(room, new PerspectiveCamera(), lite)
+    const [shells, paper] = room.children
+    update({ time: 287 }, 300, false)
+    assert.ok(!shells.visible && !paper.visible)
+    update({ time: 289 }, 120, false)
+    assert.ok(shells.visible && !paper.visible)
+    update({ time: 291, rollTime: 1 }, -45, false)
+    assert.ok(shells.visible && paper.visible && paper.count > 0)
+    update({ time: 292, rollTime: 2 }, -53, true)
+    assert.ok(!shells.visible && !paper.visible)
+    update({ time: 306, rollTime: 16 }, -114, false)
+    assert.ok(shells.visible && !paper.visible)
+    update({ time: 279 }, 300, false)
+    assert.ok(!shells.visible && !paper.visible)
+  }
+})
+
+test('ground and orbital stunts clear their supports, adjacent road decks and chase camera', () => {
   const paving = new MeshBasicMaterial({ side: DoubleSide })
   const f = frame(), ray = new Raycaster()
-  for (const s of stunts) {
+  for (const s of [...stunts, ...orbitalStunts]) {
     const scene = new Scene(), solids = []
     const index = course.sections.indexOf(s)
     const sections = course.sections.slice(index - 1, index + 2)
@@ -145,7 +196,7 @@ for (const boost of [false, true]) {
   test('all six flights and one injection to orbit ' + (boost ? 'under thrust' : 'at cruise speed'), () => {
     const r = newRace(), sounds = []
     const input = { boost }
-    while (!r.finished && r.time < 320) {
+    while (!r.finished && r.time < 380) {
       const turn = forks.find(s => r.d >= s.start - 125 && r.d < s.start - 20)
       input.right = turn?.side === 1
       input.left = turn?.side === -1
@@ -163,8 +214,8 @@ for (const boost of [false, true]) {
   })
 }
 
-test('low speed at the entrance of either loop or the sea roll allows another run-up', () => {
-  for (const s of stunts.filter(s => s.kind !== 'spiral')) {
+test('low speed at each loop or roll allows another run-up', () => {
+  for (const s of [...stunts, ...orbitalStunts].filter(s => s.kind !== 'spiral')) {
     const r = { ...newRace(), d: s.start - .1, speed: 43 }
     r.next = course.events.findIndex(e => e.d >= r.d)
     const controls = { boost: true, left: false, right: false }
