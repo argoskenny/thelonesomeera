@@ -18,9 +18,9 @@ export function save(key, value) {
 
 export function setupLeaderboard(text, stage, changeProfile) {
   let selected, standings, race, requestId = 0
-  field.value = saved('sonic-river-name') || ''
-  const name = () => riderName(field.value)
-  const suffix = () => name() === guest ? '' : ':' + name().toLowerCase()
+  const dialog = $('nameDialog')
+  let name = riderName(saved('sonic-river-name') || '')
+  const suffix = () => name === guest ? '' : ':' + name.toLowerCase()
   function rider() {
     const key = 'sonic-river-id' + suffix()
     let id = saved(key)
@@ -28,19 +28,29 @@ export function setupLeaderboard(text, stage, changeProfile) {
       id = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('')
       save(key, id)
     }
-    return { name: name(), id }
+    return { name, id }
   }
-  field.oninput = changeProfile
-  field.onchange = () => {
-    field.value = name() === guest ? '' : name()
-    save('sonic-river-name', field.value)
-    changeProfile()
-  }
-  field.onkeydown = e => {
-    if (e.key === 'Enter' && !e.isComposing) {
-      e.preventDefault()
-      field.blur()
+  function openName() {
+    field.value = name === guest ? '' : name
+    $('skipName').textContent = text(name === guest ? 'skipName' : 'useGuest')
+    dialog.showModal()
+    if (matchMedia('(pointer:fine)').matches) {
+      field.focus()
+      field.select()
     }
+  }
+  function commitName(value) {
+    name = riderName(value)
+    save('sonic-river-name', name === guest ? '' : name)
+    changeProfile()
+    dialog.close()
+  }
+  $('editName').onclick = openName
+  $('cancelName').onclick = () => dialog.close()
+  $('skipName').onclick = () => commitName('')
+  $('nameForm').onsubmit = event => {
+    event.preventDefault()
+    commitName(field.value)
   }
 
   async function request(profile, body) {
@@ -138,7 +148,8 @@ export function setupLeaderboard(text, stage, changeProfile) {
   }
   $('resend').onclick = submit
   return {
-    suffix,
+    suffix, openName,
+    displayName: () => name === guest ? text('guest') : name,
     begin() { race = { ...rider(), stage: stage() } },
     finish(trace) {
       race.trace = trace

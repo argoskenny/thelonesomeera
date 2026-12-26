@@ -29,9 +29,10 @@ const qualityKey = 'sonic-river-quality'
 const mobile = matchMedia('(pointer:coarse), (max-width:700px)').matches
 let lite = (saved(qualityKey) || (mobile ? 'low' : 'high')) === 'low'
 let trace, ticks
-const board = setupLeaderboard(key => text(key), () => course.stage, updateBest)
+const board = setupLeaderboard(key => text(key), () => course.stage, updateProfile)
 const recordKey = () => stages[course.stage].key + board.suffix()
-function updateBest() {
+function updateProfile() {
+  $('displayName').textContent = board.displayName()
   best = Number(saved(recordKey())) || 0
   for (const el of all('.best')) el.textContent = best ? clock(best) : '––:––.––'
 }
@@ -59,6 +60,7 @@ function localize() {
   const title = text(sunset ? 'sunsetTitle' : night ? 'nightTitle' : 'title')
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'
   document.title = title + ' | The Lonesome Era'
+  $('cancelName').ariaLabel = text('cancelName')
   $('riderName').placeholder = text('guest')
   document.body.dataset.quality = lite ? 'low' : 'high'
   $('quality').textContent = text(document.body.dataset.quality)
@@ -77,7 +79,7 @@ function localize() {
     $(id).ariaLabel = $(id).title = text(id === 'sound' && muted ? 'muted' : id)
   }
   for (const el of all('.length')) el.textContent = (course.length / 1000).toFixed(2)
-  updateBest()
+  updateProfile()
   const markup = binding.map(([id, ...codes]) =>
     '<span>' + codes.map(k => '<kbd>' + k + '</kbd>').join('') + '<b>' + text(id) + '</b></span>')
   $('bindings').innerHTML = markup.slice(0, 4).join('')
@@ -220,7 +222,7 @@ menu.oncancel = e => {
 }
 
 window.addEventListener('keydown', e => {
-  if (e.metaKey || e.altKey || e.ctrlKey || $('board').open || e.target === $('riderName')) return
+  if (e.metaKey || e.altKey || e.ctrlKey || $('board').open || $('nameDialog').open) return
   const code = e.code
   if (code === 'KeyR' && state !== 'title' && !e.repeat) return start()
   if (menu.open) return
@@ -381,4 +383,5 @@ async function load() {
 }
 const requestedStage = new URL(location.href).searchParams.get('stage')
 selectCourse(Object.hasOwn(stages, requestedStage) ? requestedStage : 'day')
+board.openName()
 requestAnimationFrame(loop)
