@@ -16,36 +16,18 @@ button:active,button.held { background:#1961b7b5; scale:.96 }
 @media (hover:hover) { button:hover:not(:disabled) { background:#2867a4bd } }
 svg { width:1.32em; height:1.32em; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none }
 canvas,#title,#hud,#shade { position:absolute; inset:0; width:100%; height:100%; overflow:hidden }
-#title {
-  background:
-    linear-gradient(0deg,#001027d9 0%,transparent 21%),
-    linear-gradient(90deg,#03162dd4 0%,#00224f87 29%,transparent 63%),
-    url('/cover.webp') center 38%/cover no-repeat;
-}
 #shade { pointer-events:none; background:linear-gradient(#05163188,transparent 18%,transparent 71%,#00113182) }
-header,nav,.brand,.actions,.stats,.stats span,.eyebrow,#bindings,#bindings span,.drive>div:first-child,.time { display:flex; align-items:center }
+header,nav,.brand,.actions,.eyebrow,#bindings,#bindings span,.drive>div:first-child,.time { display:flex; align-items:center }
 header,nav { position:absolute; top:var(--top); gap:12px; height:42px }
 header { left:var(--gutter); gap:24px }
 .brand { font:italic 24px/1 Anton; transform:skewX(-10deg); letter-spacing:.025em; gap:12px }
 .brand i,.eyebrow b { background:repeating-linear-gradient(90deg,currentColor 0 22%,transparent 22% 36%); color:var(--acid); width:33px; height:21px; transform:skewX(-18deg) }
 nav { right:max(env(safe-area-inset-right),3.5vw); z-index:3; gap:8px }
 nav button { min-width:42px; height:42px; padding:0 10px; backdrop-filter:blur(9px); font-size:15px; font-weight:800 }
-body[data-state="title"] #pause,body:not([data-state="title"]) #title,body:not([data-state="title"]) #language,body:not([data-state="title"]) #fullscreen { display:none }
-main { position:absolute; left:7.4%; top:49.5%; transform:translateY(-50%) }
+body[data-state="title"] #pause,body:not([data-state="title"]) #title,body:not([data-state="title"]) #language,body:not([data-state="title"]) #editName { display:none }
 .eyebrow { gap:.58em; font-size:clamp(12px,1.08vw,18px); font-weight:800; letter-spacing:.19em; text-shadow:0 1px 6px #103562 }
 .eyebrow svg { color:var(--acid) }
 .eyebrow b { width:24px; height:.9em; margin-left:.33em }
-h1 { margin:.23em 0 .27em; transform:skew(-11deg); letter-spacing:-.025em; font:900 min(8.45vw,14vh)/1.08 system-ui,"PingFang TC",sans-serif;
-  -webkit-text-stroke:.014em; paint-order:stroke fill; filter:drop-shadow(.025em .05em 0 #052453) drop-shadow(0 .08em .21em #03214c44) }
-h1 span,h1 strong { display:block; white-space:nowrap }
-h1 strong { font-size:1.12em; color:var(--acid); font-weight:1000; margin-left:.17em }
-:lang(en) h1 { font:normal min(6.4vw,12vh)/1.08 Anton; letter-spacing:-.006em; -webkit-text-stroke:.007em; text-transform:uppercase }
-:lang(en) h1 strong { font-weight:400; font-size:1.19em; margin-left:.045em }
-.stats { gap:1.3em; font-size:clamp(13px,1.12vw,19px); text-shadow:0 2px 7px #04182f }
-.stats>span { gap:.47em }
-.stats>span+span { border-left:1px solid #ffffff80; padding-left:1.3em }
-.stats b { font-variant-numeric:tabular-nums }
-.stats svg { color:var(--acid) }
 .actions { gap:1em; margin-top:clamp(22px,5vh,66px) }
 .actions button { min-height:clamp(48px,4.35vw,78px); padding:0 1.4em; gap:.64em; transform:skew(-9deg); border-radius:5px; font-size:clamp(16px,1.35vw,24px); font-weight:900; letter-spacing:.035em }
 .actions button>* { transform:skew(9deg) }
@@ -126,18 +108,11 @@ dialog .actions button,dialog .actions button.primary { height:46px; min-width:a
   .energy { height:12px }
 }
 @media (max-aspect-ratio: 1/1) {
-  #title { background:linear-gradient(0deg,#01152e 22%,#001a3ba0 43%,transparent 72%),linear-gradient(#031f4770,transparent 18%),url('/cover.webp') 78% top/auto 82% no-repeat,#01152e }
-  main { top:auto; bottom:9%; left:8%; transform:none }
-  h1 { font-size:min(15vw,10vh); margin:.32em 0 }
-  :lang(en) h1 { font-size:min(11vw,9.5vh) }
   .eyebrow { font-size:12px }
   header { gap:12px }
   .brand { font-size:18px }
   .brand i { width:22px; height:16px }
   #bindings { display:none }
-  .actions { margin-top:3.6vh }
-  .actions button { padding:0 1em; font-size:15px }
-  .actions button.primary { min-width:9em; font-size:17px }
   .progress { top:calc(var(--top) + max(56px,var(--nav-size,0px) + 6px)); width:90% }
   #notice { top:24%; font-size:15px }
 }
@@ -145,25 +120,15 @@ dialog .actions button,dialog .actions button.primary { height:46px; min-width:a
   :root { --top:max(env(safe-area-inset-top),2.8vh); --gutter:4vw }
   .brand { display:none }
   nav button { height:38px; min-width:38px; padding:0 8px }
-  .stats { gap:10px; font-size:12px }
-  .stats>span+span { padding-left:10px }
   :root {
     --key-width:48px; --key-height:calc(48px * var(--touch-scale)); --boost-size:53px;
     --nav-size:calc(38px * var(--touch-scale)); --pad-bottom:max(3%,env(safe-area-inset-bottom));
   }
   .actions { gap:9px }
-  main .actions button { padding:0 .8em; gap:.4em; min-height:46px }
-  main .actions button.primary { min-width:8.35em }
   .time { height:40px }
 }
 @media (max-height:520px) and (orientation:landscape) {
   :root { --top:max(env(safe-area-inset-top),10px) }
-  main { top:55% }
-  h1 { font-size:min(7.8vw,12vh) }
-  :lang(en) h1 { font-size:min(7.15vw,11vh) }
-  .stats { font-size:12px }
-  main .actions { margin-top:3vh }
-  main .actions button,main .actions button.primary { font-size:14px; min-height:40px; min-width:0 }
   #bindings { display:none }
   #notice { top:24%; font-size:14px }
   .drive { width:max(122px,18vw) }
@@ -177,70 +142,6 @@ dialog .actions button,dialog .actions button.primary { height:46px; min-width:a
   dialog .actions { margin-top:12px }
 }
 @media (prefers-reduced-motion:reduce) { * { transition:none!important } }
-
-/* Course switcher keeps the start and personal best together on small screens. */
-body[data-stage=night] { --acid:#62f8ff; --blue:#92e5ff }
-body[data-stage=night] #title {
-  background:linear-gradient(0deg,#030922e6,transparent 26%),
-    linear-gradient(90deg,#050c28ee,#111337bc 31%,transparent 61%),
-    url('/night-cover.webp?v=2') 65% 9%/cover no-repeat,#111933;
-}
-body[data-stage=night] h1 { filter:drop-shadow(.025em .05em 0 #2c1e70) drop-shadow(0 0 .32em #208dff42) }
-body[data-stage=night] .actions .primary:hover:not(:disabled) { background:#d1fbff }
-#stages {
-  display:flex; gap:.6em; margin:1.45em 0 1em;
-  font-size:clamp(14px,1.23vw,21px);
-}
-#stages button {
-  --tint:#e1ff3c;
-  gap:.68em; padding:.58em .95em; transform:skew(-8deg); border-radius:5px;
-  text-align:left; background:#071734c9; backdrop-filter:blur(9px); flex:none;
-}
-#stages [data-course=night] { --tint:#65f6ff }
-#stages button>* { transform:skew(8deg) }
-#stages button[aria-pressed=true] {
-  color:var(--tint); border-color:var(--tint);
-  box-shadow:inset 0 -3px var(--tint);
-  background:linear-gradient(115deg,color-mix(in srgb,var(--tint) 19%,#091128),#07132ae6);
-}
-#stages button:hover { border-color:var(--tint) }
-#stages i { font:1.72em/1 Anton; color:var(--tint) }
-#stages span { min-width:5.2em; line-height:1.18; white-space:nowrap }
-#stages small { display:block; color:#dfebff; font-size:.74em; margin-top:.33em; font-weight:600 }
-#stages svg { color:var(--tint); width:1.15em }
-main .actions { margin-top:clamp(18px,3.7vh,46px) }
-@media (min-aspect-ratio:1/1) {
-  h1 { font-size:min(8.45vw,12vh) }
-  :lang(en) h1 { font-size:min(6.35vw,10.9vh) }
-}
-@media (max-aspect-ratio:1/1) {
-  body[data-stage=night] #title {
-    background:linear-gradient(#07102a8c,transparent 13%,transparent min(43%,68vw),#07102a min(88%,max(124vw,64vh))),
-      url('/night-cover-portrait.webp') center top/max(100%,52vh) auto no-repeat,#07102a; }
-  main { bottom:6vh }
-  #stages { margin:1em 0 }
-}
-@media (max-width:600px), (max-height:600px) {
-  #stages { font-size:clamp(12px,3.55vw,14px); gap:.52em; margin:1em 0 }
-  #stages button { gap:.52em; padding:.65em .7em }
-  #stages small { font-size:max(10px,.76em) }
-}
-@media (max-width:374px) {
-  main { left:6% }
-  #stages svg { display:none }
-  .actions button { font-size:13px }
-  main .actions button.primary { min-width:7em }
-}
-@media (max-height:560px) and (orientation:landscape) {
-  main { top:56% }
-  main .eyebrow { display:none }
-  #stages { font-size:13px; margin:.76em 0 }
-  #stages button { padding:.46em .77em }
-  main .actions { margin-top:3vh }
-  #bindings { display:none }
-  h1 { font-size:min(8vw,11vh) }
-  :lang(en) h1 { font-size:min(7.1vw,10.25vh) }
-}
 
 /* The guide is a second dialog so closing it never resumes the race. */
 #pauseHelp { position:absolute; top:16px; right:17px; width:44px; height:44px; border-radius:50%; color:var(--acid); font-size:21px }
@@ -272,46 +173,12 @@ main .actions { margin-top:clamp(18px,3.7vh,46px) }
   #pauseHelp { top:10px; right:10px }
 }
 
-body[data-stage=sunset] { --acid:#ffbc68; --blue:#65f8ff }
-body[data-stage=sunset] #title {
-  background:linear-gradient(0deg,#08071fe8,transparent 26%),
-    linear-gradient(90deg,#110e24ef,#1c143ab8 31%,transparent 65%),
-    url('/sunset-cover.webp?v=2') 64% 9%/cover no-repeat,#151225;
-}
-body[data-stage=sunset] h1 { filter:drop-shadow(.025em .05em 0 #4c2540) drop-shadow(0 0 .3em #fc9c5838) }
-body[data-stage=sunset] .actions .primary:hover:not(:disabled) { background:#ffe2a7 }
-#stages [data-course=sunset] { --tint:#ffbc68 }
-@media (max-aspect-ratio:1/1) {
-  body[data-stage=sunset] #title {
-    background:linear-gradient(#100c228c,transparent 13%,transparent min(43%,68vw),#100c22 min(88%,max(124vw,64vh))),
-      url('/sunset-cover-portrait.webp') center top/max(100%,52vh) auto no-repeat,#100c22; }
-}
-@media (max-width:1040px) {
-  #stages svg { display:none }
-  #stages button { padding:.62em .68em; gap:.52em }
-}
-@media (max-width:580px) {
-  #stages { width:86vw; gap:1.25vw; font-size:clamp(11px,3.15vw,14px) }
-  #stages button { flex:1; padding:.68em .2em; gap:.38em; min-width:0 }
-  #stages span { min-width:0 }
-  #stages i { font-size:1.42em }
-  :lang(en) #stages button { display:grid; gap:.25em; justify-items:center; text-align:center }
-  :lang(en) #stages small { font-size:clamp(9px,2.48vw,12px) }
-}
-@media (max-width:660px) and (orientation:landscape) {
-  #stages { width:auto; gap:6px; font-size:12px }
-  #stages button { flex:none; padding:.5em .65em }
-  :lang(en) #stages button { display:flex; align-items:center; text-align:left; gap:.4em }
-  :lang(en) #stages small { font-size:10px }
-}
-
 /* Rider profile and live timing */
 body:not([data-state=title]) #quality { display:none }
 #quality { gap:.45em; font-size:13px }
 #quality::before { content:""; width:14px; height:11px; background:linear-gradient(to top,var(--acid) 40%,transparent 40%) left/24% 100% no-repeat,linear-gradient(to top,var(--acid) 70%,transparent 70%) center/24% 100% no-repeat,linear-gradient(var(--acid),var(--acid)) right/24% 100% no-repeat }
 [data-quality=low] #quality::before { clip-path:inset(0 33% 0 0) }
-.profile { display:flex; gap:10px; margin-top:clamp(12px,2.1vh,26px); width:min(100%,456px) }
-#editName,#scores,#submission button { display:flex; align-items:center; gap:9px; border:1px solid #bcdfff92; border-radius:6px; background:#041730db; color:white }
+#editName,#submission button { display:flex; align-items:center; gap:9px; border:1px solid #bcdfff92; border-radius:6px; background:#041730db; color:white }
 #editName { display:grid; grid-template-columns:auto minmax(0,1fr) auto; row-gap:0; padding:5px 11px; min-width:0; flex:1; text-align:left }
 #editName:hover { border-color:var(--acid); box-shadow:0 0 0 1px var(--acid) }
 #editName svg { grid-row:1/3 }
@@ -322,7 +189,7 @@ body:not([data-state=title]) #quality { display:none }
 #nameDialog .eyebrow { font:italic 16px Anton; color:var(--acid) }
 #nameDialog h2 { margin:16px 0 8px; font-size:32px; outline:none }
 #nameHint { margin:0 0 16px; text-wrap:balance }
-#cancelName { position:absolute; right:12px; top:10px; width:42px; height:42px; border:none; background:none }
+#cancelName { position:absolute; z-index:1; right:12px; top:10px; width:42px; height:42px; border:none; background:none }
 #nameDialog .actions button { height:48px; padding:0 8px; font-size:15px; transform:none }
 #riderName { box-sizing:border-box; padding:0 14px; height:50px; border-radius:6px; width:100%; min-width:0; background:#041730db; border:1px solid #bcdfff92; color:white; line-height:1.3; font-family:inherit; font-weight:700; font-size:16px; user-select:text; -webkit-user-select:text; touch-action:manipulation }
 #riderName::placeholder { color:#afc4dc }
@@ -334,9 +201,8 @@ body:not([data-state=title]) #quality { display:none }
   #nameHint { margin-bottom:10px }
   #nameDialog .actions { margin-top:12px }
 }
-#scores,#submission button { padding:0 16px; font-weight:800; white-space:nowrap }
-.profile svg,#submission svg,.board-heading svg { color:var(--acid) }
-main .actions { margin-top:clamp(12px,2.2vh,24px) }
+#submission button { padding:0 16px; font-weight:800; white-space:nowrap }
+#editName svg,#submission svg,.board-heading svg { color:var(--acid) }
 #submission { display:flex; align-items:center; gap:8px; margin-top:12px; color:var(--blue); font-size:14px }
 #submission button,#closeScores,#reloadScores { min-height:42px; padding:0 12px; font-size:14px }
 #resultScores,#closeScores { margin-left:auto }
@@ -363,9 +229,8 @@ main .actions { margin-top:clamp(12px,2.2vh,24px) }
   .brand { display:none }
   nav { gap:5px }
   #quality { padding:0 7px }
-  .profile { width:86vw; gap:7px }
   #editName { padding:5px 8px; gap:0 6px }
-  #scores,#submission button { padding:0 10px; font-size:14px; gap:6px }
+  #submission button { padding:0 10px; font-size:14px; gap:6px }
   #submission { flex-wrap:wrap; font-size:12px }
   .tabs button { font-size:12px }
   :lang(en) .tabs { grid-template-columns:1fr 1fr }
@@ -374,8 +239,6 @@ main .actions { margin-top:clamp(12px,2.2vh,24px) }
 @media (max-width:380px) {
   #quality::before,#editName svg { display:none }
   #editName { grid-template-columns:1fr }
-  #scores { padding:0 8px; font-size:13px }
-  :lang(en) #scores svg { display:none }
   #editName span { font-size:10px }
   #touch { --pad-gap:6px }
   .board-heading { gap:6px }
@@ -384,21 +247,13 @@ main .actions { margin-top:clamp(12px,2.2vh,24px) }
   .tabs button { padding-inline:1px }
 }
 @media (orientation:landscape) and (max-height:680px) {
-  #bindings,main .eyebrow { display:none }
-  main { top:55% }
-  h1,:lang(en) h1 { font-size:min(7vw,10vh); margin:.2em 0 }
-  #stages { margin:1.6vh 0 }
-  .profile,main .actions { margin-top:2vh }
-  .profile { max-width:min(100%,440px); width:100% }
   #board { padding:14px 20px }
   .tabs { margin-top:10px }
   .tabs button { min-height:40px }
   #submission { margin-top:6px }
 }
 @media (orientation:landscape) and (max-height:370px) {
-  h1,:lang(en) h1 { font-size:8vh }
   #editName { padding-block:3px }
-  .profile,main .actions { margin-top:5px }
 }
 
 /* The orbit camera frames the rider in the open space beside this card. */
@@ -448,3 +303,144 @@ main .actions { margin-top:clamp(12px,2.2vh,24px) }
     to { opacity:1; transform:none }
   }
 }
+
+/* Keep the title independent of the last ride. */
+body[data-stage=night] { --acid:#62f8ff; --blue:#92e5ff }
+body[data-stage=sunset] { --acid:#ffbc68; --blue:#65f8ff }
+body[data-state=title] { --acid:#ffc34b; --blue:#75eeff }
+#title {
+  background:linear-gradient(0deg,#000e24cf,transparent 20%),linear-gradient(90deg,#011229b3,transparent 61%),
+    url('/rush-cover.webp') 62% 14%/cover no-repeat,#03142d;
+}
+body[data-state=title] #sound { display:none }
+#editName { flex:none; width:clamp(150px,16vw,232px); height:46px }
+#language { height:46px }
+main { position:absolute; left:7%; top:49%; transform:translateY(-50%) }
+main .eyebrow { font:700 clamp(12px,1vw,19px) Arial; color:#c8eaff; letter-spacing:.21em }
+h1 { margin:.25em 0 .42em; transform:skew(-11deg); letter-spacing:-.03em; font:1000 min(8.3vw,14vh)/1.05 system-ui,"PingFang TC",sans-serif;
+  -webkit-text-stroke:.032em; filter:drop-shadow(.03em .065em #00356c) drop-shadow(0 6px 14px #00142eaa) }
+h1 span,h1 strong { display:block; white-space:nowrap }
+h1 strong { font-size:1.2em; color:var(--acid); font-weight:1000; margin-left:.075em }
+:lang(en) h1 { font:normal min(5.15vw,9vh)/1.14 Anton; letter-spacing:-.015em; -webkit-text-stroke:.007em; text-transform:uppercase }
+:lang(en) h1 strong { font-weight:400; font-size:1.57em; margin-left:.04em }
+.launch { width:clamp(343px,35vw,580px); transform:skew(-7deg) }
+.launch button>* { transform:skew(7deg) }
+#start { width:100%; position:relative; padding:0 1.2em; gap:.55em; color:#071831; font-size:clamp(21px,1.86vw,32px);
+  background:linear-gradient(110deg,#ffdb65 0%,#ffbb36 80%); height:clamp(58px,5.15vw,86px);
+  border:0; box-shadow:inset 0 2px #ffeb9c,0 4px #ca6a18,0 10px 36px #ff962538; letter-spacing:.13em; font-weight:1000 }
+#start svg { width:1.04em }
+#start::before,#start::after { content:""; position:absolute; width:1.6em; height:100%;
+  background:repeating-linear-gradient(90deg,#fff4cc57 0 19%,transparent 19% 36%); transform:skew(-12deg) }
+#start::before { left:.4em }
+#start::after { right:.4em }
+#start:hover { filter:brightness(1.11); transform:translateY(-2px) }
+.tools { display:flex; gap:8px; margin-top:17px }
+.tools button { flex:1; padding:0 .45em; border-color:#a9d9ff69; background:#021932d6; height:clamp(45px,3.6vw,63px);
+  gap:.46em; font-size:clamp(14px,1.17vw,20px); backdrop-filter:blur(10px); white-space:nowrap }
+.tools button:hover { background:#105287; border-color:#bbf5ff }
+.tools svg { color:#9eeaff; width:1.24em }
+:lang(en) .tools button { font-size:clamp(13px,1.06vw,19px) }
+:lang(en) #scores { flex:1.28 }
+.dialog-head,.option { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.dialog-head { margin-bottom:clamp(13px,2.6vh,32px) }
+.dialog-head h2 { margin:0; line-height:1.15; display:flex; align-items:center; gap:.38em }
+.dialog-head h2::before { content:""; width:.72em; height:.68em; background:repeating-linear-gradient(90deg,var(--acid) 0 20%,transparent 20% 37%); transform:skew(-10deg) }
+.dismiss { width:42px; height:42px; border-radius:50%; border-color:#91b9d859 }
+#options { width:min(450px,92vw); padding:clamp(18px,3vw,34px) }
+.option { padding:11px 0; border-top:1px solid #a8c8e133 }
+.option button { color:var(--blue); width:46%; height:44px; font-size:16px; border-color:#68c4ff70 }
+#courses { width:min(1130px,94vw); max-height:95dvh; padding:clamp(16px,2.6vw,38px);
+  background:linear-gradient(145deg,#0b3053f7,#041124fa 66%); border:1px solid #aad9ff6e; border-radius:14px; box-shadow:0 30px 120px #000a }
+#courses::backdrop { background:#000c20ae; backdrop-filter:blur(12px) }
+#stages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,1.35vw,23px) }
+#stages button { position:relative; display:flex; align-items:flex-end; justify-content:flex-start; overflow:hidden; isolation:isolate;
+  height:min(39vw,56dvh,484px); min-height:196px; padding:clamp(14px,1.7vw,27px); text-align:left; border:1px solid #93bde678;
+  background:#061936; border-radius:9px; touch-action:pan-y; --tint:#dfff4c; --art:url('/cover.webp'); --pos:84% }
+#stages [data-course=night] { --tint:#70f7ff; --art:url('/night-cover-portrait.webp'); --pos:56% }
+#stages [data-course=sunset] { --tint:#ffc372; --art:url('/sunset-cover-portrait.webp'); --pos:57% }
+#stages button::before,#stages button::after { content:""; position:absolute; inset:0; z-index:-2 }
+#stages button::before { background:var(--art) var(--pos) top/cover no-repeat; transition:transform .35s }
+#stages button::after { z-index:-1; background:linear-gradient(0deg,#020f23 0%,#02142ee8 17%,transparent 58%),linear-gradient(135deg,#0313278c,transparent 32%) }
+#stages button:is(:hover,:focus-visible,.loading) { border-color:var(--tint); box-shadow:0 0 0 2px var(--tint); outline:none }
+#stages button:is(:hover,:focus-visible,.loading)::before { transform:scale(1.045) }
+#stages button:disabled:not(.loading) { opacity:.5 }
+#stages i { position:absolute; top:4%; left:6%; font:italic clamp(30px,3.3vw,54px)/1 Anton;
+  text-shadow:0 2px 10px #0008; color:white; transform:skew(-8deg) }
+.courseInfo { width:100%; color:white; text-shadow:0 2px 5px #000b }
+.courseInfo small { font-size:clamp(13px,1vw,17px); color:var(--tint); letter-spacing:.07em }
+.courseInfo strong { display:block; font:1000 clamp(22px,2.45vw,40px)/1.25 system-ui; transform:skew(-8deg); margin:.14em 0 .48em }
+:lang(en) .courseInfo strong { font:normal clamp(22px,2.26vw,38px)/1.2 Anton; text-transform:uppercase }
+.courseStats,.courseStats span { display:flex; align-items:center; gap:.33em; font-variant-numeric:tabular-nums }
+.courseStats { gap:1em; font-size:clamp(12px,1.06vw,17px); border-top:1px solid #abdfff45; padding-top:1em }
+.courseStats svg,.courseGo { color:var(--tint) }
+.courseGo { position:absolute; right:6%; bottom:calc(13% + 1.25em); width:1.5em; height:1.5em }
+#loading,#error { margin:14px 0 0; text-align:center; color:white }
+#stages .loading .courseGo { border:3px solid #fff4; border-top-color:var(--tint); border-radius:50%; animation:spin .72s linear infinite }
+#stages .loading .courseGo use { display:none }
+@keyframes spin { to { transform:rotate(1turn) } }
+@media (max-aspect-ratio:1/1) {
+  #title {
+    --cover-offset:calc(var(--top) + 38px);
+    background:linear-gradient(0deg,#03132a 26%,#03132a96 40%,transparent 61%),
+      linear-gradient(#03132a var(--cover-offset),transparent calc(var(--cover-offset) + 36px)),
+      url('/rush-cover.webp') 73% var(--cover-offset)/auto 64% no-repeat,#03132a;
+  }
+  main { left:8%; right:8%; top:auto; bottom:max(6dvh,env(safe-area-inset-bottom)); transform:none }
+  h1 { font-size:min(15.1vw,9.4dvh); margin-bottom:.39em }
+  :lang(en) h1 { font-size:min(10vw,6.7dvh) }
+  .launch { width:min(100%,485px) }
+  #courses { width:min(92vw,590px) }
+  #stages { grid-template-columns:1fr }
+  #stages button { height:min(22dvh,235px); min-height:121px; padding:14px 17px; --pos:78% }
+  #stages [data-course=night] { --art:url('/night-cover.webp'); --pos:72% }
+  #stages [data-course=sunset] { --art:url('/sunset-cover.webp'); --pos:72% }
+  #stages button::after { background:linear-gradient(90deg,#02132deb,transparent 83%),linear-gradient(0deg,#03132bbe,transparent 46%) }
+  #stages i { position:absolute; left:16px; top:12px; font-size:26px }
+  .courseGo { top:12px; right:14px; filter:drop-shadow(0 1px 3px #000) }
+  .courseInfo strong { margin:.1em 0 .3em; font-size:clamp(22px,6.7vw,32px) }
+  .courseStats { border:0; padding:0 }
+}
+@media (max-width:700px) {
+  #editName { width:min(43vw,160px); height:42px }
+  #language { height:42px }
+  .tools button { gap:5px; font-size:14px; padding:0 4px }
+  :lang(en) .tools button { font-size:12px }
+  #start { height:54px }
+  .tools { gap:6px; margin-top:14px }
+}
+@media (max-width:370px) {
+  .tools svg { display:none }
+  #courses { padding:12px }
+  #courseTitle { font-size:21px }
+}
+@media (orientation:landscape) and (max-height:680px) {
+  #bindings,main .eyebrow { display:none }
+  main { top:55% }
+  h1 { font-size:min(8vw,12vh); margin-bottom:.32em }
+  :lang(en) h1 { font-size:min(5.4vw,8vh) }
+  .launch { width:clamp(295px,40vw,433px) }
+  #start { height:46px; font-size:19px }
+  .tools button { height:40px; font-size:14px }
+  .tools { margin-top:12px }
+  #courses { padding:12px 16px }
+  #courses .dialog-head { margin-bottom:10px }
+  #stages button { min-height:158px; height:58dvh; padding:12px }
+  #stages button::after { background:linear-gradient(0deg,#020f23 1%,#02142ed4 21%,transparent 72%) }
+  .courseStats { padding-top:6px; font-size:11px; gap:7px }
+  .courseInfo strong { margin:2px 0 6px }
+  .courseGo { display:none }
+  #options { padding:12px 24px }
+  #options .dialog-head { margin-bottom:8px }
+  .option { padding:5px 0 }
+  .option button { height:39px }
+}
+@media (max-width:790px) and (orientation:landscape) {
+  #editName { width:20vw; padding-inline:6px; grid-template-columns:1fr }
+  #editName svg { display:none }
+  .tools button,:lang(en) .tools button { font-size:12px }
+  .tools svg,.courseStats svg { display:none }
+  #stages { gap:8px }
+  #stages button { padding:9px }
+  .courseInfo small { font-size:11px }
+}
+@media (prefers-reduced-motion:reduce) { #stages button::before { transition:none } #stages .loading .courseGo { animation:none } }

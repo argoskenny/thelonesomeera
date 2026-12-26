@@ -6,7 +6,6 @@ import { chooseText, clock } from './text.js'
 import { maxTicks, record, recordSlot } from './ranking.js'
 import { setupLeaderboard, saved, save } from './leaderboard.js'
 import { createSound } from './sound.js'
-import { createWorld } from './world.js'
 import { createRollout } from './rollout.js'
 
 const $ = id => document.getElementById(id)
@@ -19,24 +18,34 @@ const stages = {
   night: { key: 'sonic-river-night-v2', targets: [135, 149, 175] },
   sunset: { key: 'sonic-river-' + recordSlot('sunset'), targets: [232, 253, 295] }
 }
-let course, awards, loading = false
+const picker = $('courses')
+const cards = [...all('[data-course]')]
+const requested = new URL(location.href).searchParams.get('stage')
+let stage = Object.hasOwn(stages, requested) ? requested : 'day'
+let course, loading = false, pending = false
 const motion = createMotionSampler()
 const settings = window.tleLanguage
 const query = new URL(location.href).searchParams.get('lang')
 let lang = settings?.current ?? (['zh', 'en'].includes(query) ? query : /^zh/i.test(navigator.language) ? 'zh' : 'en')
 let text = chooseText(lang)
 let draw, state = 'title', r = newRace(), countdown, last = 0, accumulated = 0
-let muted = false, best = 0
+let muted = saved('sonic-river-muted') === 'yes', best = 0
+if (muted) sound.toggle()
 const qualityKey = 'sonic-river-quality'
 const mobile = matchMedia('(pointer:coarse), (max-width:700px)').matches
 let lite = (saved(qualityKey) || (mobile ? 'low' : 'high')) === 'low'
 let trace, ticks, rollout
-const board = setupLeaderboard(key => text(key), () => course.stage, updateProfile)
-const recordKey = () => stages[course.stage].key + board.suffix()
+const board = setupLeaderboard(key => text(key), () => stage, updateProfile)
+const recordKey = (key = stage) => stages[key].key + board.suffix()
 function updateProfile() {
   $('displayName').textContent = board.displayName()
   best = Number(saved(recordKey())) || 0
-  for (const el of all('.best')) el.textContent = best ? clock(best) : '––:––.––'
+  for (const card of cards) {
+    const time = Number(saved(recordKey(card.dataset.course)))
+    const label = card.querySelector('.best')
+    label.textContent = time ? clock(time) : '––:––.––'
+    label.title = text('record')
+  }
 }
 const binding = [
   ['steer', 'A', 'D'], ['boost', 'Shift'], ['brake', 'S'], ['jump', 'Space'],
@@ -57,11 +66,11 @@ function clearInput() {
 clearInput()
 function localize() {
   text = chooseText(lang)
-  const night = course.stage === 'night'
-  const sunset = course.stage === 'sunset'
+  const night = stage === 'night'
+  const sunset = stage === 'sunset'
   const title = text(sunset ? 'sunsetTitle' : night ? 'nightTitle' : 'title')
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'
-  document.title = title + ' | The Lonesome Era'
+  document.title = (state === 'title' ? text('title') : title) + ' | The Lonesome Era'
   $('cancelName').ariaLabel = text('cancelName')
   $('pauseHelp').ariaLabel = $('pauseHelp').title = text('guide')
   $('riderName').placeholder = text('guest')
@@ -70,54 +79,101 @@ function localize() {
   $('quality').ariaLabel = $('quality').title = text('switchQuality') + ' · ' + $('quality').textContent
   $('language').textContent = lang === 'zh' ? 'EN' : '繁中'
   $('language').ariaLabel = lang === 'zh' ? 'English' : '繁體中文'
-  document.querySelector('h1').ariaLabel = title
-  document.querySelector('h1 strong').dataset.t = sunset ? 'sunsetName' : night ? 'nightName' : 'line2'
-  document.querySelector('main .eyebrow span').dataset.t = sunset ? 'sunsetLocation' : night ? 'nightLocation' : 'location'
-  $('stages').ariaLabel = text('stages')
-  $('nightTips').hidden = !night
-  $('sunsetTips').hidden = !sunset
+  $('locale').textContent = lang === 'zh' ? '繁體中文' : 'English'
+  $('sound').querySelector('use').setAttribute('href', muted ? '#muted' : '#volume')
+  $('audio').textContent = text(muted ? 'off' : 'on')
+  $('fullscreen').textContent = text(document.fullscreenElement ? 'on' : 'off')
+  for (const el of all('.dismiss')) el.ariaLabel = text('close')
+  $('nightTips').hidden = state !== 'title' && !night
+  $('sunsetTips').hidden = state !== 'title' && !sunset
+  $('targets').hidden = state === 'title'
   for (const el of all('[data-t]')) el.textContent = text(el.dataset.t)
   for (const el of all('[data-key]')) el.ariaLabel = text(el.dataset.key)
   for (const id of ['sound', 'fullscreen', 'pause']) {
     $(id).ariaLabel = $(id).title = text(id === 'sound' && muted ? 'muted' : id)
   }
-  for (const el of all('.length')) el.textContent = (course.length / 1000).toFixed(2)
   updateProfile()
   const markup = binding.map(([id, ...codes]) =>
     '<span>' + codes.map(k => '<kbd>' + k + '</kbd>').join('') + '<b>' + text(id) + '</b></span>')
   $('bindings').innerHTML = markup.slice(0, 4).join('')
   $('controls').innerHTML = markup.join('')
-  $('targets').textContent = awards.map(([limit, rank]) => text(rank) + ' ' + clock(limit).slice(0, 5)).join('  /  ')
+  $('targets').textContent = awards().map(([limit, rank]) => text(rank) + ' ' + clock(limit).slice(0, 5)).join('  /  ')
 }
-function selectCourse(stage, reload = false) {
-  if (state !== 'title' || (!reload && course?.stage === stage)) return
-  draw?.dispose()
-  draw = null
-  course = createCourse(stage)
-  r = newRace()
-  const { targets } = stages[stage]
-  awards = ['gold', 'silver', 'bronze'].map((rank, i) => [targets[i], rank])
-  document.body.dataset.stage = stage
-  for (const el of all('[data-course]')) el.setAttribute('aria-pressed', String(el.dataset.course === stage))
+function awards() {
+  return ['gold', 'silver', 'bronze'].map((rank, i) => [stages[stage].targets[i], rank])
+}
+function setBusy(busy) {
+  loading = busy
+  $('quality').disabled = busy
+  $('loading').hidden = !busy
+  for (const card of cards) {
+    card.disabled = busy
+    card.classList.toggle('loading', busy && card.dataset.course === stage)
+  }
+}
+function playSelected() {
+  if (!picker.open || !pending) return
+  pending = false
+  picker.close()
+  start()
+}
+async function ride(key) {
+  if (loading || !picker.open) return
+  pending = true
+  sound.start()
   $('error').hidden = true
-  $('start').hidden = false
-  $('start').disabled = true
-  $('start').firstElementChild.dataset.t = 'loading'
-  localize()
-  requestAnimationFrame(() => requestAnimationFrame(load))
-}
-for (const el of all('[data-course]')) el.onclick = () => {
+  if (stage === key && draw) return playSelected()
+  stage = key
   const url = new URL(location.href)
-  url.searchParams.set('stage', el.dataset.course)
-  history.replaceState(history.state, '', url)
-  selectCourse(el.dataset.course)
+  url.searchParams.set('stage', stage)
+  history.replaceState(null, '', url)
+  setBusy(true)
+  try {
+    // Give the selected artwork a frame to show loading before building the scene.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const { createWorld } = await import('./world.js')
+    draw?.dispose()
+    draw = null
+    course = createCourse(stage)
+    r = newRace()
+    draw = await createWorld($('race'), course, lite)
+    draw(r, 0)
+  } catch (error) {
+    draw?.dispose()
+    draw = null
+    pending = false
+    console.error(error)
+    $('error').hidden = false
+  } finally {
+    setBusy(false)
+  }
+  playSelected()
+}
+for (const card of cards) {
+  const key = card.dataset.course
+  card.querySelector('.length').textContent = (createCourse(key).length / 1000).toFixed(2)
+  card.onclick = () => ride(key)
+}
+picker.onclose = () => { pending = false }
+picker.onkeydown = event => {
+  const index = cards.indexOf(event.target)
+  if (index < 0 || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
+  event.preventDefault()
+  const step = ['ArrowUp', 'ArrowLeft'].includes(event.key) ? -1 : 1
+  cards[(index + step + cards.length) % cards.length].focus()
+}
+$('settings').onclick = () => {
+  $('quality').disabled = loading
+  $('options').showModal()
 }
 $('quality').onclick = () => {
   lite = !lite
   save(qualityKey, lite ? 'low' : 'high')
-  selectCourse(course.stage, true)
+  draw?.dispose()
+  draw = null
+  localize()
 }
-$('language').onclick = () => {
+$('locale').onclick = $('language').onclick = () => {
   lang = lang === 'zh' ? 'en' : 'zh'
   if (settings) settings.save(lang)
   else {
@@ -127,13 +183,14 @@ $('language').onclick = () => {
   }
   localize()
 }
-$('sound').onclick = () => {
+$('audio').onclick = $('sound').onclick = () => {
   muted = sound.toggle()
-  $('sound').querySelector('use').setAttribute('href', muted ? '#muted' : '#volume')
+  save('sonic-river-muted', muted ? 'yes' : 'no')
   localize()
   $('sound').blur()
 }
-$('fullscreen').hidden = !document.fullscreenEnabled
+$('fullscreen').parentElement.hidden = !document.fullscreenEnabled
+document.addEventListener('fullscreenchange', localize)
 $('fullscreen').onclick = async () => {
   if (document.fullscreenElement) await document.exitFullscreen()
   else await document.documentElement.requestFullscreen()
@@ -159,7 +216,9 @@ function start() {
   ticks = 0
   sound.start()
   countdown = 2.35
+  document.body.dataset.stage = stage
   mode('count')
+  localize()
   sound.cue('tick')
   last = performance.now()
   accumulated = 0
@@ -200,7 +259,7 @@ function finish() {
   board.finish(trace)
   $('result').innerHTML = [
     ['elapsed', clock(r.time)], ['record', clock(best)],
-    ['rank', text(awards.find(([limit]) => r.time <= limit)?.[1] ?? 'results')],
+    ['rank', text(awards().find(([limit]) => r.time <= limit)?.[1] ?? 'results')],
     ['peak', Math.round(r.peak * 3.6) + ' km/h'],
     ['pickups', r.count],
     ...(course.stage === 'night' ? [['nightScore', r.bases + '/4  ·  ' + r.waves + '/3']] : []),
@@ -219,7 +278,11 @@ $('help').onclick = $('pauseHelp').onclick = () => {
   manual.showModal()
   $('instructions').scrollTop = 0
 }
-$('start').onclick = $('restart').onclick = start
+$('start').onclick = () => {
+  picker.showModal()
+  if (!loading) cards.find(card => card.dataset.course === stage).focus({ preventScroll: true })
+}
+$('restart').onclick = start
 $('pause').onclick = pause
 $('resume').onclick = resume
 menu.oncancel = e => {
@@ -232,9 +295,9 @@ window.addEventListener('keydown', e => {
   if (e.metaKey || e.altKey || e.ctrlKey || $('board').open || $('nameDialog').open || manual.open) return
   const code = e.code
   if (code === 'KeyR' && state !== 'title' && !e.repeat) return start()
-  if (menu.open) return
+  if (menu.open || picker.open || $('options').open) return
   if (state === 'title') {
-    if (code === 'Enter' && e.target === document.body && !e.repeat) start()
+    if (code === 'Enter' && e.target === document.body && !e.repeat) $('start').click()
     return
   }
   if (code === 'Escape' || code === 'KeyP') {
@@ -371,30 +434,6 @@ function loop(now) {
   draw(motion.sample(r, accumulated / step), dt, countdown)
   if (r.finished) finish()
 }
-async function load() {
-  if (draw || loading) return
-  loading = true
-  const selected = course
-  try {
-    const render = await createWorld($('race'), selected, lite)
-    if (selected !== course) return render.dispose()
-    draw = render
-    draw(r, 0)
-    $('start').disabled = false
-    $('start').firstElementChild.dataset.t = 'start'
-    localize()
-  } catch (error) {
-    if (selected !== course) return
-    draw = null
-    console.error(error)
-    $('error').hidden = false
-    $('start').hidden = true
-  } finally {
-    loading = false
-    if (selected !== course) requestAnimationFrame(load)
-  }
-}
-const requestedStage = new URL(location.href).searchParams.get('stage')
-selectCourse(Object.hasOwn(stages, requestedStage) ? requestedStage : 'day')
-board.openName()
+localize()
+if (!saved('sonic-river-name')) board.openName()
 requestAnimationFrame(loop)

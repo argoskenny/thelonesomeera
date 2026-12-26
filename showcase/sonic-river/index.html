@@ -10,6 +10,8 @@
 </head>
 <body data-state="title">
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.6 1.9 1.1 2.6-.7 2 3.5-1.9 2v3l1.9 2-2 3.5-2.6-.7-1.9 1.1L14 22h-4l-.7-2.6-1.9-1.1-2.6.7-2-3.5 1.9-2v-3l-1.9-2 2-3.5 2.6.7 1.9-1.1Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
     <symbol id="trophy" viewBox="0 0 24 24"><path d="M7 3h10v6c0 4-2.4 6-5 6s-5-2-5-6ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 3v5m-4 1h8"/></symbol>
     <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
     <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
@@ -34,51 +36,85 @@
       <div id="author"></div>
     </header>
     <main>
-      <div class="eyebrow"><svg><use href="#pin"/></svg><span data-t="location"></span><b></b></div>
-      <h1 aria-label="超音速單車：河濱狂飆"><span data-t="line1"></span><strong data-t="line2"></strong></h1>
-      <div id="stages" role="group">
-        <button data-course="day" aria-pressed="true">
-          <i>01</i><span><b data-t="line2"></b><small data-t="day"></small></span>
-          <svg aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+      <div class="eyebrow"><svg><use href="#pin"/></svg>TAIPEI &nbsp; / &nbsp; TAIWAN<b></b></div>
+      <h1><span data-t="line1"></span><strong data-t="line2"></strong></h1>
+      <div class="launch">
+        <button id="start" aria-haspopup="dialog" aria-controls="courses">
+          <span data-t="start"></span><svg><use href="#forward"/></svg>
         </button>
-        <button data-course="night" aria-pressed="false">
-          <i>02</i><span><b data-t="nightName"></b><small data-t="night"></small></span>
-          <svg aria-hidden="true"><path d="M20.5 14.5A9 9 0 1 1 9.5 3.4a8 8 0 0 0 11 11.1Z"/><path d="M17 2v6m-3-3h6M21 8v3m-1.5-1.5h3"/></svg>
-        </button>
-        <button data-course="sunset" aria-pressed="false">
-          <i>03</i><span><b data-t="sunsetName"></b><small data-t="sunset"></small></span>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.4"/><ellipse cx="12" cy="12" rx="12" ry="3" transform="rotate(-32 12 12)"/></svg>
-        </button>
+        <div class="tools">
+          <button id="scores" aria-haspopup="dialog" aria-controls="board"><svg><use href="#trophy"/></svg><span data-t="scores"></span></button>
+          <button id="settings" aria-haspopup="dialog" aria-controls="options"><svg><use href="#gear"/></svg><span data-t="settings"></span></button>
+          <button id="help" aria-haspopup="dialog" aria-controls="manual"><svg><use href="#gamepad"/></svg><span data-t="guide"></span></button>
+        </div>
       </div>
-      <div class="stats">
-        <span><svg><use href="#flag"/></svg><b class="length"></b> km</span>
-        <span><svg><use href="#watch"/></svg><span data-t="record"></span> <b class="best"></b></span>
-      </div>
-      <div class="profile">
-        <button id="editName" aria-haspopup="dialog" aria-controls="nameDialog">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2"/></svg>
-          <span data-t="riderLabel"></span>
-          <bdi id="displayName"></bdi>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>
-        </button>
-        <button id="scores"><svg aria-hidden="true"><use href="#trophy"/></svg><span data-t="scores"></span></button>
-      </div>
-      <div class="actions">
-        <button class="primary" id="start" disabled><span data-t="loading"></span><svg><use href="#forward"/></svg></button>
-        <button id="help" aria-haspopup="dialog" aria-controls="manual"><svg><use href="#gamepad"/></svg><span data-t="guide"></span></button>
-      </div>
-      <p id="error" hidden data-t="error"></p>
     </main>
     <div id="bindings"></div>
   </div>
 
   <nav>
-    <button id="quality"></button>
+    <button id="editName" aria-haspopup="dialog" aria-controls="nameDialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2"/></svg>
+      <span data-t="riderLabel"></span>
+      <bdi id="displayName"></bdi>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>
+    </button>
     <button id="language"></button>
     <button id="sound"><svg><use href="#volume"/></svg></button>
-    <button id="fullscreen"><svg><use href="#expand"/></svg></button>
     <button id="pause"><svg><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
   </nav>
+
+  <dialog id="options" aria-labelledby="optionsTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="optionsTitle" data-t="settings"></h2>
+      <button class="dismiss"><svg><use href="#cross"/></svg></button>
+    </form>
+    <div class="option"><span data-t="quality"></span><button id="quality"></button></div>
+    <div class="option"><span data-t="audio"></span><button id="audio"></button></div>
+    <div class="option"><span data-t="language"></span><button id="locale"></button></div>
+    <div class="option"><span data-t="fullscreen"></span><button id="fullscreen"></button></div>
+  </dialog>
+
+  <dialog id="courses" aria-labelledby="courseTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="courseTitle" data-t="stages"></h2>
+      <button class="dismiss"><svg><use href="#cross"/></svg></button>
+    </form>
+    <div id="stages">
+      <button data-course="day">
+        <i>01</i>
+        <span class="courseInfo">
+          <small data-t="day"></small>
+          <strong data-t="line2"></strong>
+          <span class="courseStats"><span><svg><use href="#flag"/></svg><b class="length"></b> km</span>
+            <span><svg><use href="#watch"/></svg><b class="best"></b></span></span>
+        </span>
+        <svg class="courseGo"><use href="#forward"/></svg>
+      </button>
+      <button data-course="night">
+        <i>02</i>
+        <span class="courseInfo">
+          <small data-t="night"></small>
+          <strong data-t="nightName"></strong>
+          <span class="courseStats"><span><svg><use href="#flag"/></svg><b class="length"></b> km</span>
+            <span><svg><use href="#watch"/></svg><b class="best"></b></span></span>
+        </span>
+        <svg class="courseGo"><use href="#forward"/></svg>
+      </button>
+      <button data-course="sunset">
+        <i>03</i>
+        <span class="courseInfo">
+          <small data-t="sunset"></small>
+          <strong data-t="sunsetName"></strong>
+          <span class="courseStats"><span><svg><use href="#flag"/></svg><b class="length"></b> km</span>
+            <span><svg><use href="#watch"/></svg><b class="best"></b></span></span>
+        </span>
+        <svg class="courseGo"><use href="#forward"/></svg>
+      </button>
+    </div>
+    <p role="status" id="loading" data-t="loading" hidden></p>
+    <p role="alert" id="error" hidden data-t="error"></p>
+  </dialog>
 
   <div id="hud" hidden>
     <section class="time"><svg><use href="#watch"/></svg><b id="clock"></b></section>

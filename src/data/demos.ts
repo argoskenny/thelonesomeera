@@ -75,14 +75,14 @@ export const allDemos: Demo[] = [
     title: "超音速單車：河濱狂飆",
     description:
       "三條賽道自由選。白天沿淡水河狂飆，夜晚穿越大巨蛋，黃昏從台北車站翻越陽明山、飛過北海岸，直衝太空站。",
-    image: "/showcase/sonic-river/cover.webp",
+    image: "/showcase/sonic-river/rush-cover.webp",
     imagePosition: "70% center",
     href: "/showcase/sonic-river/index.html",
     tags: ["Three.js", "單車競速", "高速跑酷"],
     model: "GPT 6.3 Astra",
     seo: {
       description: "挑戰台北第三人稱 3D 單車計時賽，自由選擇淡水河濱日賽、霓虹台北夜賽或 25 公里的暮光軌道。從台北車站經圓山、故宮、陽明山和北海岸，穿過噴射線圈直衝太空站。支援鍵盤與觸控。",
-      imageAlt: "穿藍色車衣、戴白色安全帽的台灣車手壓車衝過紅色河濱車道，輪後拖出藍白色光跡。",
+      imageAlt: "台灣車手俯身衝過暮色中的河濱車道，藍白尾流在台北 101 前展開。",
     },
   },
   {
