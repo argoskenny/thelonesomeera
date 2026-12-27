@@ -21,12 +21,12 @@ test("the release keeps every showcase validation and bypasses local cache", () 
   assert.deepEqual(checks.lint.toSorted(), ["course-of-empire", "pulsesync"]);
   assert.deepEqual(checks.typecheck.toSorted(), [
     "colorful_kart", "easylog", "linfini", "mini_fantasy", "pulsesync", "room", "taiwan_night_market", "untamed", "velora",
-    "ximending-busker",
   ]);
   assert.deepEqual(checks.test.toSorted(), [
     "ashfall", "bpd", "colorful_kart", "hell-rider-2", "hell-rider-3", "hell-rider-taipei",
     "iron-pour", "mini_fantasy", "monsoon-run", "pulsesync", "rongan-after-rain", "room", "sonic-river",
     "taipei-titans", "taiwan-demolition", "taiwan-railway", "taiwan_night_market", "trash-dash", "untamed", "velora",
+    "ximending-busker",
   ]);
   const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
   assert.doesNotMatch(scripts["verify:release"] + scripts["build:standalone"], /incremental|build:changed|allow-skip/);
