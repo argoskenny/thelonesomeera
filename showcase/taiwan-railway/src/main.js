@@ -1,3 +1,4 @@
+import { keys, keyMap, shortcut, quickControls, touchLabels, touchIcons, departureHint } from './controls.js'
 import { dict, icon } from './ui.js'
 import { clamp, stations } from './route.js'
 import { command, formatTime, guidance, newTrip, notchLabel, tick, dwell, tolerance } from './simulation.js'
@@ -30,10 +31,10 @@ const lang=()=>settings.lang==='zh'
 const text=id=>dict[id][lang()?0:1]
 const name=st=>lang()?st.name:st.en
 const weather=['sun','cloud','rain','dusk']
-const keys={up:'W',down:'S',brake:'B',coast:'N',emergency:'X',direction:'R',door:'D',light:'L',wiper:'V',horn:'Space',view:'C',pause:'Esc',hud:'H'}
-const keyMap=Object.fromEntries(Object.entries(keys).map(([action,key])=>[key.length===1?'Key'+key:key,action]))
-Object.assign(keyMap,{ArrowUp:'up',ArrowDown:'brake',Escape:'pause',Enter:'confirm',NumpadEnter:'confirm',
-  ArrowLeft:'left',ArrowRight:'right',Home:'center',F1:'guide'})
+const coarse=matchMedia('(pointer:coarse)')
+const touchMode=()=>document.body.classList.contains('show-touch') ||
+  (!document.body.classList.contains('keyboard') && coarse.matches)
+const drivingHelp=()=>touchMode()?(settings.assist?'touchHelp':'touchManual'):(settings.assist?'help':'how')
 let world,audio,t=newTrip(),screen='menu',panel='',paused=false,loading=false,checkpoint
 let last=0, pending=0, frame=0, endAt, captionUntil=0, visible=true, hold=0, dragging, viewHint='', viewUntil=0
 const modal=$('modal')
@@ -50,7 +51,7 @@ function translate(){
   document.title=lang()?'台灣鐵路模擬器':'Taiwan Railway Simulator'
   for (const el of document.querySelectorAll('[data-i]'))el.textContent=text(el.dataset.i)
   for (const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.dataset.icon)
-  for (const el of document.querySelectorAll('[data-label]'))label(el,text(el.dataset.label)+' '+(keys[el.dataset.do]||''))
+  for (const el of document.querySelectorAll('[data-label]'))label(el,[text(el.dataset.label),keys[el.dataset.do]].filter(Boolean).join(' '))
   $('lang').textContent=lang()?'EN':'繁中'
   $('mute').innerHTML=icon(settings.mute?'mute':'sound')
   label($('mute'),text(settings.mute?'unmute':'mute'))
@@ -59,6 +60,16 @@ function translate(){
   $('line-names').innerHTML=stations.map(st=>'<span>'+name(st)+'</span>').join('')
   sky.innerHTML='<strong>'+text(weather[settings.weather])+'</strong>'+weatherList()
   $('extra-controls').innerHTML=['light','wiper','direction','emergency','guide'].map(k=>btn(k,k,'')).join('')
+  delete $('key-strip').dataset.hint
+  $('key-strip').innerHTML=quickControls.map(([action,id])=>
+    '<button data-do="'+action+'"><kbd>'+shortcut(action)+'</kbd>'+text(action==='confirm' && settings.assist?'departDoors':id)+'</button>').join('')
+  for(const button of $('touch-controls').querySelectorAll('button')){
+    const action=button.dataset.do
+    if(action==='coast')button.textContent='N'
+    const caption=document.createElement('span')
+    caption.textContent=text(touchLabels[action])
+    button.append(caption)
+  }
   if (loading)$('start').textContent=text('loading')
 }
 function popup(kind) {
@@ -75,7 +86,7 @@ function popup(kind) {
     html+=row('audio',toggle('mute',!settings.mute))
     html+=row('language','<button data-do="lang">'+(lang()?'English':'繁體中文')+'</button>')
     html+=row('assist',toggle('assist',settings.assist))
-    html+='<p>'+text(settings.assist?'help':'manual')+'</p>'
+    html+='<p>'+text(drivingHelp())+'</p>'
     html+=btn('close','close','primary')
   }
   if(kind==='pause'){
@@ -83,11 +94,13 @@ function popup(kind) {
   }
   if(kind==='guide'){
     const rowKeys=entries=>'<div class="keys">'+entries.map(([key,label])=>'<div><kbd>'+key+'</kbd>'+text(label)+'</div>').join('')+'</div>'
-    html+='<p>'+text(settings.assist?'help':'how')+'</p>'+
-      rowKeys([['Enter',settings.assist?'confirm':'door'],['C','view'],['↑','throttle'],['↓','brake'],['← →','look'],['Esc','pause']])+
+    const primary=rowKeys([[shortcut('confirm'),settings.assist?'confirm':'door'],[keys.view,'view'],
+      [shortcut('up'),'throttle'],[shortcut('brake'),'brake'],['← →','look'],[keys.pause,'pause']])
+    const secondary=rowKeys([...Object.entries(keys).filter(([action])=>!['view','pause'].includes(action)).map(([action,key])=>[key,action]),['Home','center']])
+    html+='<p>'+text(drivingHelp())+'</p>'+
+      (touchMode()?'<p>'+text('touchLook')+'</p>':primary)+
       '<details><summary>'+text('shortcuts')+'</summary>'+
-      rowKeys([...Object.entries(keys).filter(([action])=>!['view','pause'].includes(action)).map(([action,key])=>[key,action]),['Home','center']])+
-      '<p>'+text('drag')+'</p><p>'+text('how2')+'</p></details>'
+      (touchMode()?primary:'')+secondary+'<p>'+text('drag')+'</p></details><p>'+text('how2')+'</p>'
     html+=screen==='menu'?btn('start','start','primary'):btn('resume','resume','primary')
   }
   if(kind==='result'){
@@ -259,35 +272,67 @@ function hud() {
   $('signals').className=g.aspect
   label($('signals'),text(g.aspect))
   let key='',msg='',warn=false
-  const touch=document.body.classList.contains('show-touch')
-  const ready=text(t.assist && !touch && !t.notch && t.direction===1?'launch':'ready')
+  const touch=touchMode()
+  const stopped=Math.abs(t.v)<.01
   if(t.time<viewUntil) msg=text(viewHint)
-  else if(t.time<t.expiry) msg=text(t.message)
-  else if (t.phase==='ready'){msg=ready;key='door'}
-  else if (t.phase==='boarding') {
+  else if (t.phase==='ready'||t.phase==='boarding') {
     const remaining=Math.ceil(t.stopTime+dwell-t.time)
-    if(remaining>0)msg=text('boarding')+'  '+remaining+' s'
-    else {msg=ready;key='door'}
+    if(t.phase==='boarding' && remaining>0)msg=text('boarding')+'  '+remaining+' s'
+    else {
+      const hint=departureHint(t,touch)
+      msg=text(hint.message)
+      key=hint.key
+    }
   }
+  else if(t.phase==='done')msg=text('done')
   else if(t.phase==='depart'||t.phase==='arrived')msg=text(t.phase)
-  else if(speed<.04 && Math.abs(g.distance)<=tolerance){msg=text('opened');key='door'}
-  else if(g.distance< -tolerance) {msg=text('reverse')+' · '+fmtDistance(-g.distance);key='direction';warn=true}
-  else if(t.direction<1){msg=text(t.direction?'reverse':'neutral');key='direction'}
-  else if(speed>g.limit+1){msg=text('over');warn=true;key='down'}
-  else if(g.aspect==='red' && g.sig<g.station.s){msg=text('red')+' · '+fmtDistance(g.sig-t.s);warn=true}
-  else if(speed<2 && t.notch<=0){msg=text('accelerate');key='up'}
+  else if(t.time<t.expiry){
+    msg=text(t.message)
+    if(t.message==='stopFirst')key=stopped?'coast':'brake'
+    if(t.message==='neutral')key='direction'
+  }
+  else if(stopped && Math.abs(g.distance)<=tolerance){msg=text('opened');key='confirm'}
+  else if(g.distance< -tolerance && t.direction!==-1) {
+    warn=true
+    if(!stopped){msg=text('stopReverse');key='brake'}
+    else if(t.notch>0){msg=text('resetPower');key='coast'}
+    else {msg=text('reverse')+' · '+fmtDistance(-g.distance);key='direction'}
+  }
+  else if(t.direction===0){msg=text('neutral');key='direction'}
+  else if(speed>g.limit+1){msg=text('over');warn=true;key='brake'}
+  else if(g.aspect==='red' && g.sig<g.station.s){
+    msg=text(stopped?'waitRed':'red')+' · '+fmtDistance(g.sig-t.s)
+    if(!stopped && !t.assist)key='brake'
+    warn=true
+  }
+  else if(stopped && t.notch<0){msg=text('releaseBrake');key='coast'}
+  else if(speed<2 && t.notch<=0){msg=text(t.direction===-1?'reverse':'accelerate');key='up'}
+  else if(t.direction===-1){msg=text('reverse')+' · '+fmtDistance(Math.abs(g.distance));key='brake'}
   else if(g.distance<Math.max(90,g.stopping+68)){
     msg=text(t.assist?'auto':'stop')+' · '+text('park')+' '+fmtDistance(g.distance)
-    if(!settings.assist)msg+=' · '+text('braking')+' '+fmtDistance(g.stopping)
-    warn=!settings.assist && g.stopping>g.distance
+    if(!t.assist){
+      msg+=' · '+text('braking')+' '+fmtDistance(g.stopping)
+      key='brake'
+      warn=g.stopping>g.distance
+    }
   }
   else if(g.next && g.next[0]-t.s<Math.max(135,g.stopping)){
     msg=text('reduce')+' '+g.next[1]+' · '+fmtDistance(g.next[0]-t.s)
+    if(!t.assist && speed>g.next[1])key='brake'
   }
 
-  const shortcut={door:'Enter',up:'↑',down:'↓'}[key]||keys[key]
-  const hotkey=touch && ['door','up','down'].includes(key) ? icon({door:'door',up:'plus',down:'minus'}[key]) : key ? '<kbd>'+shortcut+'</kbd>' : ''
+  let hotkey=''
+  if(key && touch){
+    if(key==='coast')hotkey='<kbd>N</kbd>'
+    else hotkey=icon(touchIcons[key])
+    if(key==='brake' && t.notch>=0)msg=text('touchBrake')+' · '+msg
+  }else if(key)hotkey='<kbd>'+shortcut(key)+'</kbd>'
   const html=hotkey+msg
+  const strip=$('key-strip')
+  if(strip.dataset.hint!==key){
+    strip.dataset.hint=key
+    for(const button of strip.children)button.classList.toggle('suggested',button.dataset.do===key)
+  }
   if($('prompt').dataset.message!==html) {
     $('prompt').dataset.message=html
     $('prompt').innerHTML=html
@@ -297,8 +342,8 @@ function hud() {
   const marker=$('stop-guide')
   marker.hidden=Math.abs(g.distance)>25
   if(!marker.hidden)marker.querySelector('i').style.left=50-g.distance*2+'%'
-  for (const [id,value] of [['wiper',t.wipers],['light',t.headlights],['door',t.open||key==='door'],['up',key==='up']]) {
-    $('play').querySelector('[data-do="'+id+'"]').classList.toggle('active',value)
+  for (const [id,value] of [['wiper',t.wipers],['light',t.headlights],['door',t.open||key==='confirm'],['up',key==='up']]) {
+    $('play').querySelector(':is(#touch-controls,#extra-controls) [data-do="'+id+'"]').classList.toggle('active',value)
   }
 }
 function run(now){
