@@ -3,6 +3,7 @@ export const projects = [
   "linfini",
   "velora",
   "taiwan-railway",
+  "ximending-busker",
   "sonic-river",
   "trash-dash",
   "qingtian-lane",
@@ -45,7 +46,7 @@ export const checks = {
   test: [
     "velora",
     "taiwan-railway",
-    "sonic-river",
+    "ximending-busker", "sonic-river",
     "hell-rider-taipei", "taiwan_night_market", "taiwan-demolition", "trash-dash",
     "monsoon-run", "taipei-titans", "iron-pour", "ashfall", "hell-rider-3", "hell-rider-2",
     "rongan-after-rain", "colorful_kart", "mini_fantasy", "pulsesync", "room", "bpd", "untamed",

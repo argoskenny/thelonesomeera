@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#12101a">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="description" content="在西門站六號出口拋接彩球、火把與珍奶。靠技巧賺掌聲，或靠出糗賺打賞。">
+    <title>西門町街頭藝人模擬器</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./src/style.css">
+  </head>
+  <body data-mode="menu">
+    <canvas id="scene"></canvas>
+    <div class="vignette"></div>
+    <main id="menu">
+      <a class="brand" href="https://thelonesomeera.com/"><i data-icon="home"></i>THE LONESOME ERA</a>
+      <section class="poster">
+        <h1><img src="./title.webp" alt="西門町街頭藝人模擬器" /><span>XIMENDING BUSKER SIMULATOR</span></h1>
+        <div class="actions">
+          <button class="primary" id="start">
+            <i data-icon="play"></i><b data-copy="start"></b><kbd>Enter</kbd>
+          </button>
+          <div class="pair">
+            <button id="learn"><i data-icon="book"></i><b data-copy="learn"></b></button>
+            <button id="setup"><i data-icon="tune"></i><b data-copy="setup"></b></button>
+          </div>
+        </div>
+      </section>
+      <div class="location"><i data-icon="pin"></i><span data-copy="location"></span></div>
+      <div id="tools">
+        <button id="language"></button>
+        <button id="audio"><i data-icon="audio"></i></button>
+        <button id="full"><i data-icon="full"></i></button>
+      </div>
+    </main>
+    <div id="hud" hidden>
+      <section id="board">
+        <div class="eyeline"><span id="act"></span><time>03:00</time></div>
+        <div class="points"><strong id="points">0</strong><span id="combo"></span></div>
+        <div class="strip"><i data-icon="users"></i><span id="crowd"></span><b id="income"></b></div>
+        <div class="bar"><label data-copy="mood"></label><meter min="0" max="100" id="mood"></meter></div>
+        <div class="bar shame"><label data-copy="shame"></label><meter min="0" max="100" id="shame"></meter></div>
+        <div id="request" hidden><span></span><b></b></div>
+      </section>
+      <button id="pause"><i data-icon="pause"></i></button>
+      <div id="cue" role="status"></div>
+      <div id="speech"></div>
+      <div id="money"></div>
+      <div id="judge"></div>
+      <div id="rings">
+        <div class="ring" id="left">
+          <div></div>
+          <span></span>
+        </div>
+        <div class="ring" id="right">
+          <div></div>
+          <span></span>
+        </div>
+      </div>
+      <div id="balance" hidden><i></i></div>
+      <div id="lesson"></div>
+      <div id="keys"></div>
+    </div>
+    <dialog id="panel">
+      <div class="headline">
+        <h2></h2>
+        <button id="close"><i data-icon="close"></i></button>
+      </div>
+      <div id="content"></div>
+      <div class="pair" id="dialogActions">
+        <button id="back"></button>
+        <button id="ok" class="primary"></button>
+      </div>
+    </dialog>
+    <div id="loading">
+      <img src="./title.webp" alt="">
+      <div></div>
+      <span>西門町 · XIMENDING</span>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

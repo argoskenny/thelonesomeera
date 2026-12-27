@@ -21,6 +21,7 @@ test("the release keeps every showcase validation and bypasses local cache", () 
   assert.deepEqual(checks.lint.toSorted(), ["course-of-empire", "pulsesync"]);
   assert.deepEqual(checks.typecheck.toSorted(), [
     "colorful_kart", "easylog", "linfini", "mini_fantasy", "pulsesync", "room", "taiwan_night_market", "untamed", "velora",
+    "ximending-busker",
   ]);
   assert.deepEqual(checks.test.toSorted(), [
     "ashfall", "bpd", "colorful_kart", "hell-rider-2", "hell-rider-3", "hell-rider-taipei",

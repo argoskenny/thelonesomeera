@@ -61,6 +61,16 @@ const echoesWorks: Demo[] = [
 
 export const allDemos: Demo[] = [
   {
+    preview: true,
+    category: "遊戲",
+    title: "西門町街頭藝人模擬器",
+    description: "在西門站六號出口拋接彩球、火把與珍奶。靠技巧賺掌聲，或靠出糗賺打賞。",
+    image: "/images/demo-og/ximending-busker.jpg",
+    href: "/showcase/ximending-busker/index.html",
+    tags: ["Three.js", "雜耍", "台北"],
+    model: "GPT-6",
+  },
+  {
     category: "場景",
     title: "雨歇｜青田十二巷",
     description:

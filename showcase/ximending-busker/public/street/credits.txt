@@ -1,0 +1,37 @@
+Poly Haven · CC0 1.0
+https://polyhaven.com/license
+sunset.hdr — Industrial Sunset (Pure Sky), Sergej Majboroda & Jarod Guest. From showcase/taipei-titans/assets.
+https://polyhaven.com/a/industrial_sunset_puresky
+floor-color.jpg — Concrete Floor 02. From showcase/suprise-demo/public/assets/afterlight.
+https://polyhaven.com/a/concrete_floor_02
+concrete-normal.jpg — Concrete Wall 007. From showcase/suprise-demo/public/assets/shared.
+https://polyhaven.com/a/concrete_wall_007
+
+scooter.glb — The Lonesome Era's NIGHTFALL scooter, authored in Blender. From showcase/taiwan-railway/public/buildings.
+MIT License
+
+Copyright (c) 2024 Kenny
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+parked-cars.glb — Japan MLIT, Project PLATEAU SDK Toolkits for Unity.
+Sedan and minivan exported for showcase/suprise-demo/public/assets/hanami.
+The taxi uses the sedan with a procedural yellow livery, illuminated taxi sign, headlights and rotating wheels.
+https://github.com/Project-PLATEAU/PLATEAU-SDK-Toolkits-for-Unity/tree/c28b7f50aa51079b62dd416ef8d0ba321c3c3927/Samples~/URP/Vehicles
+MIT notice shared with the people models, in ../people/license.txt
