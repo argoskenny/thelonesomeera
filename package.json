@@ -41,6 +41,7 @@
     "dev:velora": "npm --prefix showcase/velora run dev",
     "build:taiwan-railway": "npm --prefix showcase/taiwan-railway run build",
     "build:velora": "npm --prefix showcase/velora run build",
+    "build:red-envelope": "npm --prefix showcase/red-envelope run build -- --outDir ../../public/showcase/red-envelope --emptyOutDir",
     "build:taipei-bus": "npm --prefix showcase/taipei-bus run build -- --outDir ../../public/showcase/taipei-bus --emptyOutDir",
     "build:ximending-busker": "npm --prefix showcase/ximending-busker run build -- --outDir ../../public/showcase/ximending-busker --emptyOutDir",
     "build:sonic-river": "npm --prefix showcase/sonic-river run build",

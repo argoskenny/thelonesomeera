@@ -3,6 +3,7 @@ export const projects = [
   "linfini",
   "velora",
   "taiwan-railway",
+  "red-envelope",
   "taipei-bus",
   "ximending-busker",
   "sonic-river",
@@ -45,6 +46,7 @@ export const checks = {
   lint: ["pulsesync", "course-of-empire"],
   typecheck: ["colorful_kart", "mini_fantasy", "pulsesync", "room", "taiwan_night_market", "untamed", "easylog", "linfini", "velora"],
   test: [
+    "red-envelope",
     "velora",
     "taiwan-railway",
     "taipei-bus", "ximending-busker", "sonic-river",

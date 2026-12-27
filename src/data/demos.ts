@@ -62,6 +62,19 @@ const echoesWorks: Demo[] = [
 export const allDemos: Demo[] = [
   {
     category: "遊戲",
+    title: "紅包攻防戰：真的不用啦！",
+    description: "大年初二，扮演大舅，在阿嬤家挑戰四位親戚。限時六十秒，紅包留在誰手上，誰就輸了！",
+    image: "/images/demo-og/red-envelope.jpg",
+    href: "/showcase/red-envelope/index.html",
+    tags: ["Three.js", "格鬥", "農曆新年"],
+    seo: {
+      description: "過年紅包到底誰要收？在這款免費 3D 台灣年節格鬥遊戲中，扮演大舅挑戰表姊、姑丈、二姨和太姑婆。用假動作、完美推辭與全家總動員，在 60 秒倒數結束前把紅包送出去！支援鍵盤、觸控及手把。",
+      imageAlt: "穿紅色 POLO 衫的大舅和綁馬尾的表姊，在掛滿春聯的台灣客廳裡互推大吉紅包。",
+    },
+    model: "GPT-6",
+  },
+  {
+    category: "遊戲",
     title: "西門町街頭藝人模擬器",
     description: "在西門站六號出口拋接彩球、火把與珍奶。靠技巧賺掌聲，或靠出糗賺打賞。",
     image: "/images/demo-og/ximending-busker.jpg",

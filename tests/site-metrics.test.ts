@@ -85,6 +85,7 @@ test("VÉLORA publishes both languages and reports a single demo view after cons
 });
 
 for (const [slug, en, zh] of [
+  ["red-envelope", /Cousin Lin/, /表姊/],
   ["taiwan-railway", /Pacific Ocean/, /太平洋/],
   ["ximending-busker", /Ximending/, /西門町/],
   ["taipei-bus", /Xinyi Line/, /信義幹線/],
