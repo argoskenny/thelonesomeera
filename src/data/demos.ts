@@ -71,7 +71,7 @@ export const allDemos: Demo[] = [
       description: "過年紅包到底誰要收？在這款免費 3D 台灣年節格鬥遊戲中，扮演大舅挑戰表姊、姑丈、二姨和太姑婆。用假動作、完美推辭與全家總動員，在 60 秒倒數結束前把紅包送出去！支援鍵盤、觸控及手把。",
       imageAlt: "穿紅色 POLO 衫的大舅和綁馬尾的表姊，在掛滿春聯的台灣客廳裡互推大吉紅包。",
     },
-    model: "GPT-6",
+    model: "GPT 6.3 Astra",
   },
   {
     category: "遊戲",
@@ -97,7 +97,7 @@ export const allDemos: Demo[] = [
       description: "在免費 3D 網頁遊戲《台北公車模擬器》駕駛 88 信義幹線，從捷運市政府站開往台北 101。沿途停靠六站，留意機車與行人、接送乘客，或切換自由駕駛探索雨後的信義區。支援鍵盤與觸控操作。",
       imageAlt: "88 信義幹線公車行駛在雨後的台北街頭，遠處可見台北 101。",
     },
-    model: "GPT-6",
+    model: "GPT 6.3 Astra",
   },
   {
     category: "場景",
