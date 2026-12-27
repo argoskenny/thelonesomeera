@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {streetAt} from './road-grid.js'
+import {LOW} from './quality.js'
 
 // One shared streetscape probe for the fleet. Refresh a face per frame as the
 // bus moves. The old cube remains in use until its replacement is complete.
@@ -17,6 +18,10 @@ export const reflectionGLSL=`
   uniform vec3 probeOrigin,streetMin,streetMax;
   uniform float streetEnabled;
   vec3 localRadiance(vec3 point,vec3 ray,float roughness) {
+    if(streetEnabled<.5) {
+      // Diffuse skyline and sky band for paint and glass without a cube pass.
+      return mix(vec3(.048,.064,.087),vec3(.51,.62,.79),smoothstep(.08,.55,ray.y));
+    }
     vec3 p=clamp(point,streetMin+.1,streetMax-.1);
     vec3 face=mix(streetMin,streetMax,step(vec3(0.),ray));
     vec3 t=abs(face-p)/max(abs(ray),vec3(.0001));
@@ -41,6 +46,10 @@ export function createProbe(renderer,scene,bus,traffic,wet) {
   eye.updateCoordinateSystem()
   const center=new T.Vector3()
   return (state,force,quality)=>{
+    if(quality===LOW) {
+      enabled.value=0
+      return
+    }
     center.set(state.x-6*Math.sin(state.yaw),1.86,state.z-6*Math.cos(state.yaw))
     const jump=center.distanceToSquared(streetEye.value)
     if(!force && !side && jump<(quality===2?5:quality===1?18:100)) return

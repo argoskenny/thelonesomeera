@@ -10,9 +10,10 @@ import { createBus } from './bus.js'
 import { createTraffic } from './traffic.js'
 import { buildStreets } from './streets.js'
 import { stops, point, roads } from './route.js'
+import { LOW, pixelRatio } from './quality.js'
 
 const vec=(...args)=>new T.Vector3(...args)
-export async function createView(canvas,b,seed) {
+export async function createView(canvas,b,seed,initialQuality=1) {
   const renderer = new T.WebGLRenderer({ canvas, antialias:false, powerPreference:'high-performance' })
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -69,20 +70,24 @@ export async function createView(canvas,b,seed) {
   const rightAxis=vec(),upAxis=vec()
   const look={yaw:0,pitch:0,zoom:15}
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  let frame=0,quality=1,lastMode=''
+  let frame=0,quality=initialQuality,lastMode=''
   let scaleFactor=1, slow=0, fast=0
   function resize(q=quality) {
     if(quality!==q) scaleFactor=1
     quality=q
     slow=fast=0
+    const low=q===LOW
+    document.body.classList.toggle('low',low)
     const w=innerWidth,h=innerHeight
-    // Cap the total area of the HDR attachments on Retina/4K. A small
-    // touch screen can still render above CSS resolution on Performance.
-    const cap=[660000,2350000,4200000][quality]
-    const ratio=Math.min(devicePixelRatio,[1.42,1.15,1.65][quality],Math.sqrt(cap/(w*h)))
-    renderer.setPixelRatio(ratio*scaleFactor)
+    renderer.setPixelRatio(pixelRatio(q,w,h,devicePixelRatio)*scaleFactor)
     renderer.setSize(w,h,false)
-    post?.resize(quality)
+    // Entering Low also releases any previously allocated HDR history.
+    post?.resize(q)
+    renderer.shadowMap.enabled=sun.castShadow=!low
+    uniforms.wetActive.value=low?0:1
+    for(const {target} of mirrors) target.setSize(low?96:192,low?176:352)
+    rearCam.far=low?75:260
+    rearCam.updateProjectionMatrix()
     camera.aspect=w/h
     camera.updateProjectionMatrix()
     const width=Math.min(w*.095,h*.14)
@@ -96,7 +101,7 @@ export async function createView(canvas,b,seed) {
     rimLeft.position.copy(insetLeft.position)
     insetLeft.visible=rimLeft.visible=camera.aspect<.96
     const scale=quality===2?.62:quality===1?.4:.31
-    film.setSize(Math.max(1,Math.round(canvas.width*scale)),Math.max(1,Math.round(canvas.height*scale)))
+    film.setSize(low?1:Math.max(1,Math.round(canvas.width*scale)),low?1:Math.max(1,Math.round(canvas.height*scale)))
     frame=0
   }
   resize()
@@ -104,10 +109,11 @@ export async function createView(canvas,b,seed) {
   function adapt(dt) {
     // Hysteresis prevents a single compilation, camera cut or paused tab
     // from reducing the display resolution. High deliberately stays fixed.
-    if(quality===2 || frame<45 || dt<=0 || dt>=.095) return
-    slow=Math.max(0,slow+(dt>.021?1:-.65))
+    const low=quality===LOW
+    if(quality===2 || frame<(low?15:45) || dt<=0 || (!low && dt>=.095)) return
+    slow=Math.max(0,slow+(dt>(low?.029:.021)?1:-.65))
     fast=dt<.018?fast+1:0
-    if(slow>42 && scaleFactor>.72) {
+    if(slow>(low?18:42) && scaleFactor>.72) {
       scaleFactor=Math.max(.72,scaleFactor-.14)
       resize()
     } else if(fast>420 && scaleFactor<1) {
@@ -181,7 +187,7 @@ export async function createView(canvas,b,seed) {
     renderer.setRenderTarget(m.target)
     renderer.render(scene,rearCam)
     bus.root.visible=true
-    uniforms.wetActive.value=1
+    uniforms.wetActive.value=quality===LOW?0:1
   }
   function renderWet(cockpit) {
     flipped.copy(camera,false)
@@ -214,6 +220,7 @@ export async function createView(canvas,b,seed) {
     const state=title?intro:b
     state.next=stops[state.stop][state.en?'en':'zh']
     const inside=!state.view
+    const low=quality===LOW
     if(lastMode!==mode+state.view || force) frame=0
     lastMode=mode+state.view
     renderer.info.reset()
@@ -221,11 +228,14 @@ export async function createView(canvas,b,seed) {
     bus.update(state,dt)
     if(title) traffic.update(state,dt)
     compose(state,mode,t,dt)
-    traffic.paint(state,camera)
-    city.update(camera.position,t)
-    streets.update(state)
-    surfaces(scene,state,traffic)
-    if(frame%[6,3,1][quality]===0){
+    traffic.paint(state,camera,low)
+    city.update(camera.position,low)
+    streets.update(state,low)
+    surfaces(scene,state,traffic,low)
+    if(low) {
+      sun.target.position.set(0,0,0)
+      sun.position.copy(direction)
+    } else if(frame%[6,3,1][quality]===0){
       camera.getWorldDirection(focus).multiplyScalar(21).add(camera.position)
       focus.y=0
       // Snap the shadow projection in light space, not in world metres.
@@ -242,22 +252,25 @@ export async function createView(canvas,b,seed) {
       renderer.shadowMap.needsUpdate=true
     }
     probe(state,frame===0,quality)
-    if (inside && frame%[4,2,1][quality]===0) {
+    if (inside && frame%(low?3:[4,2,1][quality])===0) {
       // The main pass keeps the vehicle in the sun's shadow map even though
       // the mirror cameras must not sample their own housings.
       const shadows=renderer.shadowMap.needsUpdate
       renderer.shadowMap.needsUpdate=false
-      for(const m of mirrors) renderMirror(m)
+      // Seed both views on camera cuts. Stagger subsequent updates so a
+      // phone never has to draw both rear views in the same driving frame.
+      if(low && frame) renderMirror(mirrors[(frame/3)%2])
+      else for(const m of mirrors) renderMirror(m)
       renderer.shadowMap.needsUpdate=shadows
     }
-    if(frame%[4,2,1][quality]===0) {
+    if(!low && frame%[4,2,1][quality]===0) {
       const shadows=renderer.shadowMap.needsUpdate
       renderer.shadowMap.needsUpdate=false
       renderWet(inside)
       renderer.shadowMap.needsUpdate=shadows
     }
     renderer.setRenderTarget(null)
-    if(post) post.draw(scene,traffic,dt,frame===0,title,reduced.matches)
+    if(post && !low) post.draw(scene,traffic,dt,frame===0,title,reduced.matches)
     else renderer.render(scene,camera)
     if (inside && !look.lens && Math.abs(look.yaw)<.47) {
       renderer.autoClear=false

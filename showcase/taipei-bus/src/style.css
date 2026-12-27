@@ -143,6 +143,7 @@ footer i {font-size:19px;color:var(--gold)}
 #speed small {font-size:13px}
 kbd {border:1px solid #ffffff61;border-radius:4px;font:700 .88em system-ui;min-width:1.65em;display:inline-block;text-align:center;color:white;padding:1px .39em;background:#ffffff14}
 #prompt kbd {background:var(--gold);color:var(--deep);border-color:transparent;margin:0 5px}
+#prompt kbd svg {height:1.1em;width:1.1em;display:inline-block;vertical-align:middle}
 dialog {width:min(560px,94vw);border:1px solid #ffffff30;color:inherit;background:linear-gradient(155deg,#1a3035,#0e1c21 80%);border-radius:16px;max-height:92dvh;padding:clamp(18px,3vw,32px);box-shadow:0 15px 120px #0008}
 dialog::backdrop {background:#030e15a1;backdrop-filter:blur(6px)}
 .heading,.bottom,.setting,.stat {display:flex;justify-content:space-between;align-items:center;gap:14px}
@@ -161,18 +162,56 @@ dialog::backdrop {background:#030e15a1;backdrop-filter:blur(6px)}
 #sheetBody .score {font-size:54px;font-weight:850;color:var(--gold);line-height:1.1;letter-spacing:-.04em}
 #sheetBody .score small {font-size:20px}
 #touch {display:none}
+.low button {backdrop-filter:none}
 @media (pointer:coarse),(max-width:710px) {
   #touch {display:block}
   #touch div {position:absolute;display:flex;gap:6px}
   #touch button {padding:0;touch-action:none;width:48px;height:46px;font-size:15px;border-radius:9px}
   #touch button.active {color:var(--gold);border-color:var(--gold)}
-  .buttons {bottom:14px;left:50%;transform:translateX(-50%)}
-  .steer,.pedals {bottom:14px}
-  .steer {left:14px}
-  .pedals {right:14px}
+  .buttons {bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+  .steer,.pedals {bottom:max(14px,env(safe-area-inset-bottom))}
+  .steer {left:max(14px,env(safe-area-inset-left))}
+  .pedals {right:max(14px,env(safe-area-inset-right))}
   #touch .steer button,#touch .pedals button {height:70px;width:68px}
   #touch .pedals button:last-child {background:#0e6654dd}
   #touch .pedals button:first-child {background:#8d3931dd}
+  #touch .steer {
+    gap:4px;
+    background:#071419e8;
+    border-radius:40px;
+    box-shadow:0 0 0 3px #071419cf,0 0 0 4px #a6c4c969,0 4px 9px #0007;
+  }
+  #touch .steer button {
+    width:76px;
+    border-radius:40px 8px 8px 40px;
+    border:1px solid #a6bec45c;
+    background:linear-gradient(165deg,#36515a,#192e36 58%,#10232b);
+    color:var(--gold);
+    box-shadow:inset 0 2px 1px #defbff24,inset 0 -4px 0 #03111681;
+  }
+  #touch .steer button:last-child {border-radius:8px 40px 40px 8px}
+  #touch .steer svg {width:91%;height:79%;pointer-events:none}
+  #touch .steer button:last-child svg,#manualKeys [data-key=KeyE] svg {transform:scaleX(-1)}
+  .steer .rim {opacity:.56}
+  .steer .hatch {opacity:.78}
+  #touch .steer button.active {
+    background:linear-gradient(#ffa625,#ffcf55);
+    border-color:#ffe099;
+    box-shadow:inset 0 3px 6px #ae550b6b;
+    color:#172329;
+  }
+  #touch .pedals button {
+    position:relative;
+    border-radius:14px;
+    box-shadow:inset 0 2px #ffffff1f,inset 0 -4px #0004,0 2px 5px #0005;
+  }
+  .pedals button::after,.pedals button::before {
+    content:"";position:absolute;top:12%;width:53%;height:4px;
+    border-block:1px solid #ffffff47;
+  }
+  .pedals button::after {top:auto;bottom:14%}
+  #touch .pedals button.active {box-shadow:inset 0 0 0 2px var(--gold),inset 0 5px 10px #0006}
+  #manualKeys svg {width:76%;height:24px}
   #prompt {bottom:72px;font-size:13px;padding:6px 9px}
   #speed {bottom:98px;font-size:18px}
 }
@@ -205,7 +244,8 @@ dialog::backdrop {background:#030e15a1;backdrop-filter:blur(6px)}
   #itinerary {margin-top:9px}
   #prompt {max-width:55vw}
   #touch button {width:42px;height:42px}
-  #touch .steer button,#touch .pedals button {height:58px;width:56px}
+  #touch .steer button,#touch .pedals button {height:58px;width:clamp(51px,7.3vw,64px)}
+  #touch .steer button {width:clamp(51px,8.4vw,72px)}
 }
 @media (max-aspect-ratio: 1/1) {
   .brand {letter-spacing:.06em}
@@ -215,11 +255,11 @@ dialog::backdrop {background:#030e15a1;backdrop-filter:blur(6px)}
   h1,:lang(en) h1 {font-size:15vw}
   :lang(en) h1 {font-size:12vw}
   #itinerary {font-size:13px}
-  #touch .steer,#touch .pedals {bottom:82px}
+  #touch .steer,#touch .pedals {bottom:max(82px,calc(env(safe-area-inset-bottom) + 60px))}
   #touch button {width:11.6vw}
-  #touch .steer button,#touch .pedals button {height:64px;width:16vw}
-  #prompt {bottom:164px}
-  #speed {bottom:220px}
+  #touch .steer button,#touch .pedals button {height:64px;width:min(17vw,80px)}
+  #prompt {bottom:max(164px,calc(env(safe-area-inset-bottom) + 141px))}
+  #speed {bottom:max(220px,calc(env(safe-area-inset-bottom) + 197px))}
   #options {gap:4px}
   .keys {grid-template-columns:1fr}
 }
@@ -238,10 +278,13 @@ dialog::backdrop {background:#030e15a1;backdrop-filter:blur(6px)}
 #touch #manual[aria-expanded=true] {color:var(--gold)}
 #touch .buttons:has(#manual[aria-expanded=true]) button {width:min(43px,10.4vw);padding:0;font-size:13px}
 #touch .buttons:has(#manual[aria-expanded=true]) #manual {width:min(50px,11vw)}
-@media (min-aspect-ratio:1/1) and (max-width:710px) {
+@media (min-aspect-ratio:1/1) and (max-width:900px) {
   #touch .buttons:has(#manual[aria-expanded=true]) {gap:3px}
   #manualKeys {gap:3px}
-  #touch .buttons:has(#manual[aria-expanded=true]) button {width:clamp(35px,calc((100vw - 284px)/9),43px)}
+  #touch .buttons:has(#manual[aria-expanded=true]) :is(button,#manual) {
+    width:min(43px,calc((100vw - 4 * clamp(51px,8.4vw,72px) - 58px - 2 * max(14px,env(safe-area-inset-left)))/9));
+    font-size:clamp(11px,1.85vw,13px);
+  }
 }
 @media (max-aspect-ratio:1/1) {
   #touch .buttons:has(#manual[aria-expanded=true]),#manualKeys {gap:3px}
@@ -261,7 +304,7 @@ details[open] summary {margin-bottom:8px}
   #control button {width:38px;border-radius:50%;padding:0}
 }
 @media (max-aspect-ratio: 1/1) {
-  #serve {bottom:164px}
+  #serve {bottom:max(164px,calc(env(safe-area-inset-bottom) + 141px))}
 }
 @media (max-width:420px) {
   .incident-summary {padding:8px}

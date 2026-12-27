@@ -3,17 +3,19 @@ import {createView} from './view.js'
 import {createAudio} from './audio.js'
 import {createInterface,el} from './interface.js'
 import {project,stops} from './route.js'
+import {initialQuality} from './quality.js'
 
 const url=new URL(location.href)
 const qa=url.searchParams.has('qa')
 const seed=qa?72:undefined
 const prefersTouch=matchMedia('(pointer:coarse)').matches
-const prefs={ muted:false, quality:prefersTouch?0:1 }
+const prefs={ muted:false }
 const audio=createAudio()
 let frozen=false,mode='title',sheet='',tm=0,view,frameTime=0,accum=0
 const sim=createSimulation((event,i)=>{if(!frozen)audio.event(event,i)})
 const b=sim.state,ui=createInterface(b,prefs)
 const keys={}
+const holds=new Map()
 const canvas=el('game')
 let saved
 try {
@@ -21,6 +23,7 @@ try {
   Object.assign(prefs,JSON.parse(localStorage.getItem('taipei-bus-options')||'{}'))
   b.assist=prefs.assist??true
 } catch { /* Embedded browsers may disable storage. */ }
+prefs.quality=initialQuality(prefersTouch,prefs)
 function save() {
   try { localStorage.setItem('taipei-bus-options',JSON.stringify({...prefs,assist:b.assist})) } catch {}
 }
@@ -51,6 +54,8 @@ function setMode(m) {
 }
 function release() {
   for(const k in keys) delete keys[k]
+  for(const button of holds.values()) button.classList.remove('active')
+  holds.clear()
 }
 function center() {
   Object.assign(view.look,{yaw:0,pitch:0,zoom:15})
@@ -127,7 +132,11 @@ el('sheetBody').onclick=({target})=>{
   if(target.id==='drivingMode') {hide();action('KeyV')}
 }
 el('sheetBody').onchange=({target})=>{
-  if(target.id==='quality') {prefs.quality=target.selectedIndex;view.resize(prefs.quality)}
+  if(target.id==='quality') {
+    prefs.quality=Number(target.value)
+    prefs.graphicsChosen=true
+    view.resize(prefs.quality)
+  }
   if(target.id==='locale') language(!!target.selectedIndex)
   if(target.id==='assist') {
     b.assist=target.checked
@@ -168,15 +177,34 @@ window.addEventListener('keydown',e=>{
 })
 window.addEventListener('keyup',e=>delete keys[alias[e.code]||e.code])
 window.addEventListener('blur',()=>{release();if(mode==='drive'&&!sheet&&!qa)open('pause')})
+function hold(pointer,button) {
+  const last=holds.get(pointer)
+  if(last===button) return
+  holds.delete(pointer)
+  if(last && ![...holds.values()].includes(last)) {
+    delete keys[last.dataset.key]
+    last.classList.remove('active')
+  }
+  if(button) {
+    holds.set(pointer,button)
+    keys[button.dataset.key]=true
+    button.classList.add('active')
+  }
+}
 for(const btn of document.querySelectorAll('[data-key]')) {
   const k=btn.dataset.key
   if(btn.hasAttribute('data-hold')) {
     btn.onpointerdown=e=>{
+      if(sheet || mode!=='drive' || e.button!==0) return
       btn.setPointerCapture(e.pointerId)
-      keys[k]=true
-      btn.classList.add('active')
+      hold(e.pointerId,btn)
     }
-    btn.onlostpointercapture=()=>{delete keys[k];btn.classList.remove('active')}
+    if(btn.closest('.steer')) btn.onpointermove=e=>{
+      if(!holds.has(e.pointerId))return
+      const next=document.elementFromPoint(e.clientX,e.clientY)?.closest('.steer button')
+      if(next)hold(e.pointerId,next)
+    }
+    btn.onpointerup=btn.onpointercancel=btn.onlostpointercapture=e=>hold(e.pointerId)
   } else btn.onclick=()=>{action(k);btn.blur()}
 }
 let drag
@@ -238,10 +266,9 @@ function frame(t) {
 }
 
 async function init() {
-  view=await createView(canvas,b,seed)
+  view=await createView(canvas,b,seed,prefs.quality)
   // A viewport change clears WebGL buffers even while the modal stops the clock.
   window.addEventListener('resize',()=>{if(sheet || frozen)draw(0,true)})
-  view.resize(prefs.quality)
   draw(0,true)
   el('loading').hidden=true
   el('start').disabled=el('freeDrive').disabled=false

@@ -515,11 +515,11 @@ export function buildStreets(scene,reflection) {
     plane(g,8.82,.028,k+6,1.3,6,markings.stop,-half)
   }
 
-  function cluster(x,z,yaw,radius) {
+  function cluster(x,z,yaw,radius,lowRadius=radius) {
     const g=new T.Group()
     g.position.set(x,0,z);g.rotation.y=yaw
     scene.add(g)
-    clusters.push({g,radius})
+    clusters.push({g,radius,lowRadius,signs:[]})
     return g
   }
   function segment(g,from,to,ri,main) {
@@ -575,7 +575,7 @@ export function buildStreets(scene,reflection) {
       if (c===0 || i<2 && c===r.end) return
       flush(g)
       const p=point(i,c)
-      const branch=cluster(p.x,p.z,r.yaw-half,305)
+      const branch=cluster(p.x,p.z,r.yaw-half,305,sideStreetEnd+110)
       const branchLength=sideStreetEnd
       segment(branch,-branchLength,-halfRoad,i,false)
       segment(branch,halfRoad,branchLength,i,false)
@@ -593,7 +593,7 @@ export function buildStreets(scene,reflection) {
   // on both arms of every cross street.
   for(const end of perimeter) {
     const {x,z,yaw,road,junction}=end
-    const g=cluster(x,z,yaw,392)
+    const g=cluster(x,z,yaw,392,junction+110)
     segment(g,0,junction-halfRoad,road,false)
     line(g,5.22,-junction+16,10.27,.37)
     for(let j=-10;j<=10;j++)line(g,.965*j,-junction+12.51,.56,3.28)
@@ -603,7 +603,7 @@ export function buildStreets(scene,reflection) {
   // three-way junction only the near sidewalk breaks for the turning bus.
   for(const track of links) {
     const mid=track.length*.5,centre=track.at(mid),lane=track.kind==='lane'
-    const g=cluster(centre.x,centre.z,track.yaw,mid+355)
+    const g=cluster(centre.x,centre.z,track.yaw,mid+355,mid+110)
     const h=track.half,walk=track.front-h+1.12
     for(const side of [-1,1])for(const [a,b] of runs(track,side)) {
       const x=side*(h+walk*.5),z=mid-(a+b)*.5,len=b-a
@@ -654,12 +654,27 @@ export function buildStreets(scene,reflection) {
       g.add(mesh)
     }
   }
-  return { ground, update(b) {
-    for(const {g,radius} of clusters) g.visible=Math.hypot(b.x-g.position.x,b.z-g.position.z)<radius
+  // The three main groups span entire avenues. Bound their individual
+  // bulbs, decals and stop signs separately from the connected road mesh.
+  for(const {g,signs} of clusters) {
+    g.updateMatrixWorld()
+    for(const mesh of g.children) {
+      if(mesh.isInstancedMesh) continue
+      const {x,z}=mesh.getWorldPosition(new T.Vector3())
+      signs.push({mesh,x,z})
+    }
+  }
+  return { ground, update(b,low=false) {
+    for(const {g,radius,lowRadius,signs} of clusters) {
+      g.visible=Math.hypot(b.x-g.position.x,b.z-g.position.z)<(low?lowRadius:radius)
+      if(g.visible) for(const {mesh,x,z} of signs) {
+        mesh.visible=!low || (b.x-x)**2+(b.z-z)**2<150**2
+      }
+    }
     for(const light of lights) {
       const {g,ri,s,bulbs,map}=light
       if (!g.visible) continue
-      const near=Math.hypot(b.x-light.position.x,b.z-light.position.z)<190
+      const near=Math.hypot(b.x-light.position.x,b.z-light.position.z)<(low?130:190)
       light.display.visible=near
       if(!near) continue
       const {color,remaining}=lightAt(ri,s,b.time)

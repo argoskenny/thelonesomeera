@@ -137,12 +137,19 @@ const cabinLamps=`
 
 export function createSurfaces(motion,bus) {
   const worldToCabin={value:new T.Matrix4()}
-  const seen=new WeakSet()
-  const grain=microSurface('grain'), weave=microSurface('cloth')
-  const field=lightField()
+  const seen=new WeakMap()
+  let grain,weave,field,low
   function install(mesh,mat) {
-    if(seen.has(mat)) return
-    seen.add(mat)
+    const installed=seen.get(mat)
+    if(installed) {
+      if(installed.low!==low) {
+        // Three caches programs by key, but custom uniforms per material.
+        // Release the old program set before changing the sampler layout.
+        mat.dispose()
+        installed.configure()
+      }
+      return
+    }
     const key=mat.customProgramCacheKey()
     const original=mat.onBeforeCompile
     const actor=!!mesh.userData.actors
@@ -155,18 +162,30 @@ export function createSurfaces(motion,bus) {
     const hasNormal=!!mat.normalMap
     const wall=!!mat.userData.masonry
     const interior=!!finish || cloth || mat.userData.panel
-    if(detail) {
-      const set=cloth?weave:grain
-      mat.roughnessMap=set.rough
-      if(!hasNormal) {
-        mat.normalMap=set.normal
-        mat.normalScale.setScalar(mat.userData.panel?.046:cloth?.51:finish===3?.14:finish===1?.11:actor?(mat.isMeshPhysicalMaterial?.045:.099):mat.transparent?.045:.36)
+    // Hidden and pooled materials may miss a preset change. Reconfigure
+    // them on first use, without stacking onBeforeCompile wrappers.
+    const settings={configure(){
+      settings.low=low
+      if(detail) {
+        const set=low?null:cloth?(weave??=microSurface('cloth')):(grain??=microSurface('grain'))
+        mat.roughnessMap=set?.rough??null
+        if(!hasNormal) {
+          mat.normalMap=set?.normal??null
+          mat.normalScale.setScalar(mat.userData.panel?.046:cloth?.51:finish===3?.14:finish===1?.11:actor?(mat.isMeshPhysicalMaterial?.045:.099):mat.transparent?.045:.36)
+        }
       }
-    }
+      mat.needsUpdate=true
+    }}
+    seen.set(mat,settings)
+    settings.configure()
     const velocity=motion?.register(mesh,mat)
-    mat.customProgramCacheKey=()=>key+'|street-v1|'+[actor,cloth,finish,detail,hasNormal,wall,fade,mat.userData.fareDetail].join('/')
+    mat.customProgramCacheKey=()=>key+'|street-v1|'+[low,actor,cloth,finish,detail,hasNormal,wall,fade,mat.userData.fareDetail].join('/')
     mat.onBeforeCompile=(shader,renderer)=>{
       original.call(mat,shader,renderer)
+      if(low) {
+        if(fade)fadeTraffic(shader,coverage)
+        return
+      }
       if(pbr) {
         if(detail) {
           // Use material space for moving surfaces and metric world-space
@@ -223,12 +242,16 @@ export function createSurfaces(motion,bus) {
       velocity?.(shader)
     }
   }
-  return (scene,state,traffic)=>{
-    worldToCabin.value.copy(bus.matrixWorld).invert()
-    field.update(state,traffic.obstacles)
+  return (scene,state,traffic,compact)=>{
+    low=compact
+    if(!low) {
+      worldToCabin.value.copy(bus.matrixWorld).invert()
+      field??=lightField()
+      field.update(state,traffic.obstacles)
+    }
     scene.traverseVisible(mesh=>{
       if(!mesh.isMesh && !mesh.isLineSegments) return
-      motion?.stage(mesh)
+      if(!low) motion?.stage(mesh)
       if(Array.isArray(mesh.material)) {
         for(const mat of mesh.material) install(mesh,mat)
       } else install(mesh,mesh.material)

@@ -720,12 +720,12 @@ function twoWheeler(b, m, i, type) {
         ],
         color,
         gloss,
-        m.detail ? 38 : 14,
+        m.detail && m.detail!=='compact' ? 38 : 14,
         null,
         0.73,
       );
     b.oval(0, r * 1.983, -axle, 0.106, 0.066, r * 0.961, color, gloss);
-    if (m.detail) scooterDetails(b,m,barZ,front,axle,w,color);
+    if (m.detail && m.detail!=='compact') scooterDetails(b,m,barZ,front,axle,w,color);
     else {
     const round = retro || kit === 'round' || kit === 'basket' || kit === 'rack';
     b.oval(0, 1.018, (barZ + front) / 2 + 0.04, 0.182, 0.113, 0.15, color, gloss);
@@ -752,7 +752,7 @@ function twoWheeler(b, m, i, type) {
     }
     for (const s of sides) {
       b.oval(s * w * 0.208, 0.72, rear - 0.046, 0.043, 0.027, 0.038, 0xea7324, gloss);
-      if(!m.detail) {
+      if(!m.detail || m.detail==='compact') {
       b.oval(s * w * 0.208, 0.863, barZ - 0.126, 0.034, 0.029, 0.026, 0xf19221, gloss);
       if (moto) b.link([s * 0.073, 0.863, barZ - 0.045], [s * w * 0.208, 0.863, barZ - 0.126], 0.009, rubber);
       b.link([s * 0.163, 1.06, barZ], [s * w * 0.373, 1.221, barZ - 0.04], 0.009, frame);
@@ -852,6 +852,11 @@ function twoWheeler(b, m, i, type) {
     return chassis
   }
   if (m.detail && !cycle) {
+    if(m.detail==='compact') {
+      const chassis=b.geometry(2)
+      chassis.userData.radius=r
+      return chassis
+    }
     if(m.detail!=='fallen') for (const s of sides) {
       const gx=s*grip;
       // Hand sewn knuckle pads, cuff and four curled fingers around rubber grips.

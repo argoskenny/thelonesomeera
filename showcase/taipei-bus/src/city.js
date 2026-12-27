@@ -838,20 +838,27 @@ function streetscape(scene, leaves, branchMap, leafMap) {
       mesh.frustumCulled = true
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
       scene.add(mesh)
-      active.push({mesh,items,coverage})
+      let simple
+      if(!parts[name]) {
+        simple=(name==='bicycle'?parkedBicycle(true):parkedScooter(Number(name.slice(-1)),true)).geometry
+        simple.setAttribute('trafficCoverage',coverage)
+      }
+      active.push({mesh,items,coverage,full:part.geometry,simple})
     }
   }
   const center=new T.Vector3()
-  function update(p) {
-    for (const {mesh,items,coverage} of active) {
+  function update(p,low) {
+    for (const {mesh,items,coverage,full,simple} of active) {
+      mesh.geometry=low && simple?simple:full
       mesh.boundingSphere.makeEmpty()
       let n=0
       for (const item of items) {
         const r2 = (p.x-item.x)**2+(p.z-item.z)**2
-        if (r2<item.near || r2>=item.far) continue
+        const far=low && coverage?Math.min(item.far,52**2):item.far
+        if (r2<item.near || r2>=far) continue
         mesh.boundingSphere.expandByPoint(center.setFromMatrixPosition(item.matrix))
         mesh.setMatrixAt(n,item.matrix)
-        coverage?.setX(n,1-T.MathUtils.smoothstep(r2,item.far*.56,item.far))
+        coverage?.setX(n,1-T.MathUtils.smoothstep(r2,far*.56,far))
         mesh.setColorAt(n++,item.color)
       }
       mesh.count=n
@@ -1376,18 +1383,19 @@ export function createCity(scene) {
     }
   }
   street.finish()
-  let x=Infinity,z=Infinity
-  function update(p) {
-    if ((p.x-x)**2+(p.z-z)**2<6.25) return
+  let x=Infinity,z=Infinity,lastLow
+  function update(p,low=false) {
+    if (lastLow===low && (p.x-x)**2+(p.z-z)**2<6.25) return
+    lastLow=low
     x=p.x
     z=p.z
     for (const {mesh,box,radius,shadows,span} of sectors) {
       const distance = box.distanceToPoint(p)
-      mesh.visible = distance<radius
+      mesh.visible = distance<(low?Math.min(radius,290):radius)
       mesh.castShadow = shadows && distance<110
       if (mesh.visible && span) span(p)
     }
-    street.update(p)
+    street.update(p,low)
   }
   update(new T.Vector3(8,2,95))
   return { update, facadeMap: mat.map, retract:camera.retract }

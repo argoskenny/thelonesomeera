@@ -101,8 +101,8 @@ export function createMotion(bus) {
   }
   function register(o,mat) {
     const actor=!!o.userData.actors
-    const skin=o.isSkinnedMesh ? lastRig.get(o) : null
-    return shader=>decorate(shader,mat,actor,skin)
+    // Low can install the material before a motion history exists.
+    return shader=>decorate(shader,mat,actor,o.isSkinnedMesh?lastRig.get(o):null)
   }
   function stage(o) {
     if(o.userData.actors && o.count) instances(o)
@@ -114,11 +114,8 @@ export function createMotion(bus) {
       const tex=new T.DataTexture(data.slice(),width,height,T.RGBAFormat,T.FloatType)
       tex.needsUpdate=true
       lastRig.set(o,{bones:{value:tex},valid:{value:false}})
-      // Each visible copy has independent bone history, even when the
-      // same model queues outside and sits inside at the same time.
-      const original=o.material
-      o.material=original.clone()
-      o.material.onBeforeCompile=original.onBeforeCompile
+      // createCommuterRig already owns a separate outfit material per
+      // skeleton. Keep its shader hooks intact across quality switches.
     }
     // An off-stage rig can be assigned to another person between two
     // displayed frames, even if there was no frame with it visibly absent.

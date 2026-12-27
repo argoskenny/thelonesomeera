@@ -2,6 +2,7 @@ import {streetAt} from './road-grid.js'
 import { grades, navigation } from './simulation.js'
 import { impactCost, fineStep, crashLimit } from './impacts.js'
 import { roads,stops } from './route.js'
+import {presets} from './quality.js'
 
 const svg = {
   home:'M3 10 12 3l9 7v10h-6v-7H9v7H3Z',
@@ -23,6 +24,16 @@ const svg = {
   stop:'M5 5q7-5 14 0v9H5Zm0 4h14M12 14v8m-3 0h6',
 }
 export const el=id=>document.getElementById(id)
+// Two halves of the same steering rocker. The outer index marks follow
+// the rim and the tapered cutout in the paddle points towards the turn.
+const paddle=`<svg viewBox="0 0 64 48" fill="currentColor" aria-hidden="true">
+  <path class="rim" d="M22 5C10 7 5 14 5 24s5 17 17 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  <path class="blade" d="M16 22.5 33 8h10L29 20h23l-4 8H29l14 12H33L16 25.5q-1.8-1.5 0-3Z"/>
+  <path class="hatch" d="M55 20h4l-4 8h-4z"/>
+</svg>`
+const indicator=`<svg viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
+  <path d="M2 12 14 2v6h12v8H14v6zM31 8v8"/>
+</svg>`
 export const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+svg[n]+'"/></svg>'
 const set=(id,txt)=>{ if(el(id).textContent!==String(txt)) el(id).textContent=txt }
 const cached={}
@@ -115,11 +126,13 @@ export function createInterface(b,prefs) {
     ]) label(el(id),tr(zh,en))
     const captions=['左燈','右燈','前門','後門','手煞','倒車','雨刷','喇叭','左轉','右轉','煞車','油門']
     const english=['Left signal','Right signal','Front door','Rear door','Park brake','Reverse','Wipe','Horn','Left','Right','Brake','Gas']
-    const compact=['⇦','⇨','F','G','P','B','R','H','◀','▶','Brake','Gas']
+    const compact=['L','R','F','G','P','B','R','H','Left','Right','Brake','Gas']
     showManual(!el('manualKeys').hidden)
     document.querySelectorAll('#touch [data-key]').forEach((node,i)=>{
       label(node,tr(captions[i],english[i]))
-      node.textContent=b.en||i===8||i===9 ? compact[i]:captions[i]
+      if(node.closest('.steer')) node.innerHTML=paddle
+      else if(node.dataset.key==='KeyQ'||node.dataset.key==='KeyE') node.innerHTML=indicator
+      else node.textContent=b.en?compact[i]:captions[i]
     })
   }
   function hint(n) {
@@ -219,13 +232,14 @@ export function createInterface(b,prefs) {
     html('speed',b.view||innerWidth<700?Math.round(b.speed*3.6)+' <small>km/h</small>':'')
     el('prompt').dataset.warn=+(b.time<b.until && !!issues[b.note])
     const touch=matchMedia('(pointer:coarse),(max-width:710px)').matches
-    const tips={Space:'P',KeyW:'Gas',KeyS:'Brake',KeyX:'Ⅱ',KeyQ:'⇦',KeyE:'⇨'}
+    const tips={Space:'P',KeyW:'Gas',KeyS:'Brake',KeyX:'Ⅱ',KeyQ:'Left signal',KeyE:'Right signal'}
     const serve=!b.free && n.near && b.speed<=.05 && !b.arrived && !b.front && !b.rear && !b.openF && !b.openG
     el('serve').hidden=!serve
     const message=(serve?'':hint(n)).replace(/\[(\w+)\]/g,(_,key)=>{
       const code=key==='Space'?key:'Key'+key
+      if(touch && (key==='C'||key==='X'))return '<kbd>'+icon(key==='C'?'camera':'pause')+'</kbd>'
       const node=document.querySelector('[data-key="'+code+'"]')
-      const tip=b.en?(tips[code]||key):(node?.textContent||key)
+      const tip=b.en?(tips[code]||key):(node?.textContent||node?.title||key)
       const desktop={W:'↑',S:'↓'}[key]||key
       return '<kbd>'+(touch?tip:desktop)+'</kbd>'
     })
@@ -278,7 +292,7 @@ export function createInterface(b,prefs) {
     if(pause||type==='keys') {
       const list=items=>'<div class="keys">'+items.map(([keys,zh,en])=>'<div>'+keys.split(' ').map(k=>'<kbd>'+k+'</kbd>').join('')+tr(zh,en)+'</div>').join('')+'</div>'
       if (matchMedia('(pointer:coarse)').matches) {
-        body+='<p class="note">'+tr('停穩後點「接送乘客」。車門自動關閉後，點油門起步。點「手動」可個別控制車門、方向燈及手煞車。','Stop and tap Serve stop. Once the doors close, press Gas. Tap More for doors, indicators and parking brake.')+'</p>'
+        body+='<p class="note">'+tr('左手按住金色方向鍵轉向，左右滑動可換向。右手控制油門與煞車。停穩後點「接送乘客」，車門關閉後按油門起步。點「手動」可控制車門、方向燈及手煞車。','Hold the gold arrows to steer. Slide between them to change direction. Use Gas and Brake on the right. Stop and tap Serve stop. Once the doors close, press Gas. Tap More for doors, indicators and parking brake.')+'</p>'
       } else {
         body+=list(bindings)
         body+='<p class="note">'+tr('停穩按 Enter 自動開關門。車門關好後，按 ↑ 起步。','Stop and press Enter. Once the doors close, press ↑ to depart.')+'</p>'
@@ -297,7 +311,9 @@ export function createInterface(b,prefs) {
     if(pause) body+='<details id="preferences"><summary>'+tr('畫質、語言與駕駛設定','Graphics, language and driving')+'</summary>'
     if(pause||type==='settings') {
       const setting=(title,id,choices,idx)=>'<label class="setting">'+title+'<select id="'+id+'">'+choices.map((name,i)=>'<option '+(idx===i?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
-      body+=setting(tr('畫質','Graphics'),'quality',tr(['效能','平衡','高畫質'],['Performance','Balanced','High']),prefs.quality)
+      body+='<label class="setting">'+tr('畫質','Graphics')+'<select id="quality">'+presets.map(p=>
+        '<option value="'+p.id+'"'+(prefs.quality===p.id?' selected':'')+'>'+loc(p)+'</option>'
+      ).join('')+'</select></label>'
       body+=setting(tr('語言','Language'),'locale',['繁體中文','English'],+b.en)
       body+='<label class="setting">'+tr('轉向與方向燈輔助','Steering and signals')+'<input id="assist" type="checkbox" '+(b.assist?'checked':'')+'></label>'
       body+='<label class="setting">'+tr('音效與到站廣播','Sound & announcements')+'<input id="volume" type="checkbox" '+(!prefs.muted?'checked':'')+'></label>'

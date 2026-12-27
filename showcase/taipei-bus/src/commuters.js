@@ -5,7 +5,7 @@ import * as T from 'three'
 import { leftHand,poseLeft,raiseArm } from './hail.js'
 import { fareGrip,cuff,concealed } from './fare-grip.js'
 import { fareTarget,poseGrip,handScale } from './fare-pose.js'
-import { tailoredMesh,faceShield,dressPassenger } from './tailoring.js'
+import { tailoredMesh,compactRider,faceShield,dressPassenger } from './tailoring.js'
 import { strideSample,stairFoot } from './gait.js'
 import { portrait,loadPortraits } from './portrait.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -436,6 +436,7 @@ export function createCommuters(scene,bus) {
       skin.geometry.setAttribute('tailoring',new T.BufferAttribute(
         new Uint8Array(4*skin.geometry.attributes.position.count),4,true))
       pool[id].source=source
+      pool[id].skin=skin
       const make=riding=>{
         const model=clone(source)
         model.traverse(o=>{
@@ -447,7 +448,9 @@ export function createCommuters(scene,bus) {
       if([1,3,6].includes(id)) make(true)
     })
   ])
-  function begin() {
+  let low=false
+  function begin(compact=false) {
+    low=compact
     for(const rig of active) {
       rig.root.visible=false
       if(!rig.actor)rig.slot.available.push(rig)
@@ -508,10 +511,16 @@ export function createCommuters(scene,bus) {
     }
     // Positions are continuous. Stagger only the distant limb solves, using
     // the same skinned mesh, materials and recorded stride at every range.
-    const cadence=pose.range2>65**2?20:pose.range2>37**2?30:0
-    const tick=cadence?Math.floor(time*cadence+actor.phase):null
-    if(!cadence || reassigned || rig.tick!==tick || rig.cadence!==cadence){
+    const compact=low && !!pose.actor && !pose.car
+    const cadence=compact && pose.range2>22**2?15:pose.range2>65**2?20:pose.range2>37**2?30:0
+    const tick=cadence?Math.floor(time*cadence+(actor.phase??0)):null
+    if(!cadence || reassigned || rig.compact!==compact || rig.tick!==tick || rig.cadence!==cadence){
       rig.pose(time,pose,x,y,z,yaw)
+      if(compact) {
+        const source=pool[id]
+        rig.mesh.geometry=helmet?(source.helmet??=compactRider(source.skin,id)):source.skin.geometry
+      }
+      rig.compact=compact
       rig.cadence=cadence
       rig.tick=tick
     }

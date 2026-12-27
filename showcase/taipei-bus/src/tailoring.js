@@ -11,11 +11,12 @@ const vec = (...v)=>new T.Vector3(...v)
 const {sin,cos,PI}=Math
 const sides=[-1,1]
 
-function refine(g,riding) {
+function refine(g,riding,compact) {
   const {position:p,normal:n,uv,skinIndex:joint,skinWeight:w}=g.attributes
   const count=p.count, indices=g.index.array
   const pos=Array.from(p.array), normals=Array.from(n.array), tex=Array.from(uv.array)
   const bones=Array.from(joint.array), weights=Array.from(w.array)
+  if(compact) return {pos,normals,tex,bones,weights,faces:Array.from(indices)}
   const faces=[], edge=new Map()
   const a=vec(),b=vec(),na=vec(),nb=vec(),e=vec()
   // Midpoint of the cubic joining the two tangent planes. Clamp at hard
@@ -74,8 +75,8 @@ function refine(g,riding) {
   return {pos,normals,tex,bones,weights,faces}
 }
 
-function atelier(mesh,riding,id) {
-  const data=id==null?{pos:[],normals:[],tex:[],bones:[],weights:[],faces:[]}:refine(mesh.geometry,riding)
+function atelier(mesh,riding,id,compact=false) {
+  const data=id==null?{pos:[],normals:[],tex:[],bones:[],weights:[],faces:[]}:refine(mesh.geometry,riding,compact)
   if(id!=null)sculpt(data,id)
   const {pos,normals,tex,bones,weights,faces}=data
   const accent=new Array(pos.length/3*4).fill(0)
@@ -249,7 +250,7 @@ const fit={
   3:[.007,1.637,.014,0xad2526],
   6:[.001,1.616,.055,0xe38b18]
 }
-function helmet(t,id) {
+function helmet(t,id,compact=false) {
   t.bind('Head')
   const [x,y,z,col]=fit[id]
   function shell(u,v,r=0) {
@@ -260,15 +261,17 @@ function helmet(t,id) {
       z+(.154+r)*sin(phi)*cos(a)+.026*front*v]
   }
   const rim=[]
-  for(let j=0;j<56;j++){
+  const slices=compact?20:56, rings=compact?6:12
+  for(let j=0;j<slices;j++){
     const rows=[]
-    for(let k=0;k<=12;k++) {
-      const p=shell(j/56,k/12),q=shell((j+1)/56,k/12)
+    for(let k=0;k<=rings;k++) {
+      const p=shell(j/slices,k/rings),q=shell((j+1)/slices,k/rings)
       rows.push([...p.map((v,i)=>(v+q[i])/2),...p.map((v,i)=>(q[i]-v)/2)])
     }
     t.sheet(rows,col,.24)
-    rim.push(shell(j/56,1))
+    rim.push(shell(j/slices,1))
   }
+  if(compact)return
   rim.push(rim[0])
   t.pipe(rim,.006,0x161a1c,.45,7,96)
   t.pipe(rim.map(([a,b,c])=>[a,b+.005,c]),.0021,0xadb1aa,.23,5,96)
@@ -369,6 +372,14 @@ function tailoring(t,id,riding) {
     t.box(.074,1.275+h,z+.127,.058,.022,.004,0xc4b8a8,.71,-.069)
     t.box(.095,1.287+h,z+.13,.006,.035,.005,0x302c2b,.23,-.13)
   }
+}
+
+// Mobile traffic uses the original scan without subdivision and a fitted
+// shell. Keep the original skeleton, skin weights and separate shield.
+export function compactRider(mesh,id) {
+  const t=atelier(mesh,true,id,true)
+  helmet(t,id,true)
+  return t.finish()
 }
 
 export function tailoredMesh(mesh,id,riding=false) {

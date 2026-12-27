@@ -9,7 +9,10 @@ const errors=[]
 await mkdir(output,{recursive:true})
 const browser=await chromium.launch({headless:true,channel:'chrome',args:['--enable-gpu','--disable-background-timer-throttling']})
 try{
-  const p=await browser.newPage({viewport:{width:1920,height:1080},locale:'zh-TW',deviceScaleFactor:1})
+  const device=action==='mobile-drive'
+    ?{viewport:{width:844,height:390},deviceScaleFactor:3,hasTouch:true,isMobile:true}
+    :{viewport:{width:1920,height:1080},deviceScaleFactor:1}
+  const p=await browser.newPage({...device,locale:'zh-TW'})
   function watch(p){
     p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
     p.on('console',m=>{if(m.type()==='error'){console.log(m.text().slice(0,500));errors.push(m.text().slice(0,250))}})
@@ -226,7 +229,8 @@ try{
     await snap('score')
     await press('Enter')
     assert.equal((await state()).stop,0)
-  } else if(action==='drive') {
+  } else if(action==='drive'||action==='mobile-drive') {
+    if(action==='mobile-drive')assert.ok(await p.locator('body.low').count())
     await snap('title')
     await p.evaluate(()=>busQA.freeze())
     await p.locator('#start').click()
@@ -560,13 +564,13 @@ try{
     await p.evaluate(()=>busQA.freeze())
     await press('Enter')
     await press('r')
-    for(const index of [2,0,1]) {
+    for(const index of [2,-1,0,1,-1,2]) {
       await press('Escape')
       if(!await p.locator('#quality').isVisible()) await p.locator('#preferences summary').click()
-      await p.locator('#quality').selectOption({index})
+      await p.locator('#quality').selectOption(String(index))
       await p.locator('#resume').click()
       const size=await p.evaluate(()=>busQA.size())
-      assert.equal(size[0],index===0?1083:1920)
+      assert.equal(size[0],index===-1?800:index===0?1083:1920)
       await p.emulateMedia({reducedMotion:index===0?'reduce':'no-preference'})
       for(let j=0;j<10;j++) await step(1)
       await snap('graphics-'+index)
@@ -624,9 +628,23 @@ try{
     const mobile=await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:1,hasTouch:true,isMobile:true,locale:'en-US'})
     watch(mobile)
     await check(mobile)
+    assert.equal(await mobile.locator('body.low').count(),1)
     assert.equal(await mobile.evaluate(()=>busQA.snapshot().en),true)
     await snap('mobile',mobile)
+    await mobile.locator('#optionsButton').tap()
+    assert.equal(await mobile.locator('#quality').inputValue(),'-1')
+    assert.match(await mobile.locator('#quality option:checked').innerText(),/Low/)
+    await mobile.locator('#quality').selectOption('0')
+    await check(mobile)
+    assert.equal(await mobile.locator('body.low').count(),0)
+    await mobile.locator('#optionsButton').tap()
+    assert.equal(await mobile.locator('#quality').inputValue(),'0')
+    await mobile.locator('#quality').selectOption('-1')
+    await mobile.locator('#resume').tap()
     await mobile.locator('#language').tap()
+    await check(mobile)
+    assert.equal(await mobile.locator('body.low').count(),1)
+    assert.equal(await mobile.evaluate(()=>busQA.snapshot().en),false)
     await mobile.locator('#start').tap()
     await mobile.locator('#manual').tap()
     assert.ok(await mobile.locator('[data-key="KeyF"]').isVisible())
@@ -646,6 +664,33 @@ try{
     await mobile.evaluate(()=>busQA.run(1))
     const current=()=>mobile.evaluate(()=>busQA.snapshot())
     assert.equal((await current()).view,1)
+    assert.equal(await mobile.locator('.steer button svg').count(),2)
+    assert.equal(await mobile.locator('.steer button').first().getAttribute('aria-label'),'左轉')
+    // Use real simultaneous CDP contacts. Move the steering thumb to the
+    // other half without releasing the accelerator or losing capture.
+    const cdp=await mobile.context().newCDPSession(mobile)
+    const point=async (key,id)=>{
+      const r=await mobile.locator('[data-key="'+key+'"]').boundingBox()
+      return {id,x:r.x+r.width/2,y:r.y+r.height/2}
+    }
+    const touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+    const gas=await point('KeyW',1), left=await point('KeyA',2), right=await point('KeyD',2)
+    await touch('touchStart',gas)
+    await touch('touchStart',gas,left)
+    await mobile.evaluate(()=>busQA.run(12))
+    assert.ok((await current()).steer<0 && (await current()).speed>0)
+    await snap('steering-left',mobile)
+    await touch('touchMove',gas,right)
+    await mobile.evaluate(()=>busQA.run(30))
+    assert.ok((await current()).steer>0)
+    assert.equal(await mobile.locator('#touch [data-hold].active').count(),2)
+    await touch('touchCancel')
+    await mobile.evaluate(()=>busQA.run(30))
+    assert.equal(await mobile.locator('#touch [data-hold].active').count(),0)
+    await mobile.locator('#pause').tap()
+    await mobile.locator('#return').tap()
+    await mobile.locator('#freeDrive').tap()
+    await mobile.evaluate(()=>busQA.run(1))
     await mobile.locator('#manual').tap()
     for(const [width,height] of [[390,844],[320,568],[667,375],[844,390]]) {
       await mobile.setViewportSize({width,height})

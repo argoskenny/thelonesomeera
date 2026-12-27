@@ -198,7 +198,7 @@ export function createTraffic(scene,busRoot,seed) {
     }
   }
 
-  function renderVehicle(v,distance) {
+  function renderVehicle(v,distance,low) {
     const {x,z,yaw,small,type,variant,width,length,odometer}=v
     const lean=small ? .043*Math.sin(odometer*.43+v.id)*Math.min(1,v.speed*.25) : 0
     const slide=v.skid
@@ -207,16 +207,18 @@ export function createTraffic(scene,busRoot,seed) {
     const tilt=slide ? spring*slide.roll*.17 : 0
     const nose=slide ? spring*slide.pitch*.078 : 0
     const height=.008+Math.abs(nose)*length*.22
-    let detail=!small
+    let detail=!small && !low
     const fall=v.fall
     if(fall) {
-      detail='fallen'
+      detail=low?'compact':'fallen'
       fallen(v)
     } else if(small) {
       const cycle=type==='bike'
       const scooter={cycle,phase:odometer*1.15,grip:cycle?width*.5-.076:width*.344,
         moto:type==='moto',pitch:nose,roll:lean+tilt}
-      detail=commuters.show(focus.time,variant,x,height,z,yaw,{cycle,scooter,actor:v,brake:v.braking?1:0,bank:lean*.91})
+      detail=commuters.show(focus.time,variant,x,height,z,yaw,{cycle,scooter,actor:v,brake:v.braking?1:0,bank:lean*.91,
+        range2:low?distance*distance:undefined})
+      if(low && detail)detail='compact'
     }
     const mesh=model(type,variant,small,detail)
     if (!small) {
@@ -276,12 +278,17 @@ export function createTraffic(scene,busRoot,seed) {
     dirty=true
   }
 
-  function paint(state,camera) {
-    if(!dirty)return
+  const frustum=new THREE.Frustum(), clip=new THREE.Matrix4(), bounds=new THREE.Sphere()
+  let previousLow
+  function paint(state,camera,low=false) {
+    if(!dirty && previousLow===low)return
+    previousLow=low
     dirty=false
     focus=state
     const exposed=trafficSight(camera,state)
-    commuters.begin()
+    commuters.begin(low)
+    if(low)frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    const sx=Math.sin(state.yaw),sz=Math.cos(state.yaw)
     debris(state)
     for (const mesh of group.children) {
       mesh.boundingSphere.makeEmpty()
@@ -289,16 +296,28 @@ export function createTraffic(scene,busRoot,seed) {
     }
     for (const v of inRange) {
       const dist=distance2(state,v)
+      if(low && !v.fall && dist>12**2) {
+        if(dist>(v.type==='pedestrian'?72:112)**2)continue
+        // Cull only the visual instance. The 60 Hz obstacle list and
+        // contact tests stay independent of the current view and preset.
+        bounds.center.set(v.x,1,v.z)
+        bounds.radius=(v.length||1)*.5+2
+        if(!frustum.intersectsSphere(bounds)) {
+          const x=v.x-state.x,z=v.z-state.z,back=x*sx+z*sz
+          if(state.view || back< -6 || back>80 || Math.abs(x*sz-z*sx)>back*.79+10)continue
+        }
+      }
       if(dist>80**2 && !v.fall && !exposed(v))continue
       if (v.type==='pedestrian') {
-        v.coverage=1-THREE.MathUtils.smoothstep(dist,86**2,112**2)
+        v.coverage=1-THREE.MathUtils.smoothstep(dist,low?50**2:86**2,low?72**2:112**2)
         if (v.fall) fallen(v)
         else person(v.variant,v.x,v.y,v.z,v.yaw,{actor:v,walk:v.stepping?v.odometer:null,
-          stride:v.stride,glance:v.glance,range2:v.profile?dist:undefined})
+          stride:v.stride,glance:v.glance,range2:low||v.profile?dist:undefined})
       } else {
         const distance=Math.sqrt(dist)
         v.coverage=vehicleCoverage(v,distance)
-        if(v.coverage>0) renderVehicle(v,distance)
+        if(low)v.coverage*=1-THREE.MathUtils.smoothstep(distance,76,112)
+        if(v.coverage>0) renderVehicle(v,distance,low)
       }
     }
     busRoot.updateWorldMatrix(true,false)

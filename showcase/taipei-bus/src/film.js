@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {LOW} from './quality.js'
 
 // All buffers are scene-linear HDR until the last pass. The DOM and mirror
 // overlays are drawn afterwards and never enter a temporal history.
@@ -363,7 +364,7 @@ export function createFilm(renderer,camera,sun,motion) {
   const lastJitter=new T.Vector2(), rotation=new T.Quaternion()
   let frame=0
   function resize(q) {
-    const {width:w,height:h}=renderer.domElement
+    const {width:w,height:h}=q===LOW?{width:1,height:1}:renderer.domElement
     main.setSize(w,h)
     history.forEach(b=>b.setSize(w,h))
     const scale=q===0?3:2
