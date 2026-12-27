@@ -23,22 +23,44 @@ try {
     p.on('response', (res) => {
       if (res.status() >= 400) errors.push([res.status(), res.url()])
     })
-    p.on('request', (req) => {
-      if (req.url().includes('site-metrics.js') && req.frame().url().includes('ximending-busker'))
-        errors.push('metrics')
+  }
+  const production = new URL(origin).hostname === 'thelonesomeera.com'
+  const analytics = async (p, choice) => {
+    const tags = []
+    await p.route('https://www.googletagmanager.com/gtag/js**', route => {
+      tags.push(route.request().url())
+      return route.fulfill({ contentType: 'application/javascript', body: '' })
     })
+    await p.goto(url)
+    await p.waitForSelector('#loading', { state: 'hidden' })
+    await p.waitForSelector('tle-privacy button')
+    assert.equal(tags.length, 0)
+    await p.click('tle-privacy button[value="' + choice + '"]')
+    if (choice === 'yes') {
+      await p.click('#setup')
+      await p.waitForLoadState('networkidle')
+      assert.equal(tags.length, 1)
+      const events = await p.evaluate(() => window.dataLayer.filter(e => e[0] === 'event').map(e => [e[1], e[2].content_slug]))
+      assert.deepEqual(events, ['page_view', 'demo_view', 'demo_interaction'].map(name => [name, 'ximending-busker']))
+    } else {
+      await p.reload()
+      await p.waitForLoadState('networkidle')
+      assert.equal(tags.length, 0)
+      assert.equal(await p.evaluate(() => window.dataLayer.length), 0)
+    }
+    console.log('GA consent', choice, 'OK')
   }
   watch(page)
+  if (production) await analytics(page, 'no')
   const snap = (p, name) => p.screenshot({ path: path.join(folder, name + '.jpg'), quality: 91 })
   for (const route of ['/', '/demo', '/blog', '/about']) {
     const res = await page.goto(origin + route)
     assert.equal(res.status(), 200)
     await page.waitForSelector('main')
-    assert.equal(await page.locator('a[href*="ximending-busker"]').count(), 0)
-    assert.ok(!(await res.text()).includes('ximending-busker'))
+    if (route === '/demo') await page.locator('a[href*="ximending-busker"]').first().waitFor()
     console.log(route, 'OK')
   }
-  assert.ok(!(await (await page.request.get(origin + '/sitemap.xml')).text()).includes('ximending-busker'))
+  assert.ok((await (await page.request.get(origin + '/sitemap.xml')).text()).includes('ximending-busker'))
   const site = async (p, address, lang) => {
     await p.goto(address)
     await p.waitForSelector('#loading', { state: 'hidden' })
@@ -46,7 +68,12 @@ try {
     const canonical = await p.locator('link[rel=canonical]').getAttribute('href')
     assert.equal(canonical, 'https://thelonesomeera.com' + new URL(address).pathname)
     assert.equal(await p.locator('meta[property="og:url"]').getAttribute('content'), canonical)
-    assert.equal(await p.locator('meta[name="robots"]').getAttribute('content'), 'noindex,nofollow')
+    assert.equal(await p.locator('meta[name="robots"]').getAttribute('content'), 'index,follow,max-image-preview:large')
+    const work = JSON.parse(await p.locator('#demo-work').textContent())
+    assert.equal(work['@type'], 'VideoGame')
+    assert.equal(work.url, canonical)
+    assert.equal(work.description, await p.locator('meta[name="description"]').getAttribute('content'))
+    assert.equal(await p.locator('script[src="/site-metrics.js"]').count(), 1)
     for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
       assert.equal(
         await p.locator(tag).getAttribute('content'),
@@ -146,6 +173,7 @@ try {
     isMobile: true,
   })
   watch(phone)
+  if (production) await analytics(phone, 'yes')
   await site(phone, url, 'en')
   await phone.tap('#language')
   assert.equal(await phone.locator('html').getAttribute('lang'), 'zh-Hant')

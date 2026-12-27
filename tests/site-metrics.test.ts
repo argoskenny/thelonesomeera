@@ -84,24 +84,29 @@ test("VÉLORA publishes both languages and reports a single demo view after cons
   }
 });
 
-test("Taiwan Railway publishes localized game metadata and consent-based GA4 views", () => {
-  for (const [file, lang] of [["index.html", "zh-Hant"], ["index.en.html", "en"]]) {
-    const path = "/showcase/taiwan-railway/" + file;
-    const html = readFileSync("public" + path, "utf8");
-    assert.match(html, /name="robots" content="index,follow,max-image-preview:large"/);
-    assert.match(html, /src="\/language\.js\?v=[a-f0-9]+" data-native="true"/);
-    assert.doesNotMatch(html, /noindex|googletagmanager/);
-    const work = JSON.parse(html.match(/id="demo-work">(.+?)<\/script>/)![1]);
-    assert.equal(work["@type"], "VideoGame");
-    assert.equal(work.inLanguage, lang);
-    assert.equal(work.url, "https://thelonesomeera.com" + path);
-    assert.match(work.image.caption, lang === "en" ? /Pacific Ocean/ : /太平洋/);
-    const demo = visit(path);
-    assert.deepEqual(demo.events(), ["page_view", "demo_view"]);
-    assert.match(JSON.stringify(demo.dataLayer), /"content_slug":"taiwan-railway"/);
-    assert.deepEqual(visit(path, "thelonesomeera.com", "no").events(), []);
-  }
-});
+for (const [slug, en, zh] of [
+  ["taiwan-railway", /Pacific Ocean/, /太平洋/],
+  ["ximending-busker", /Ximending/, /西門町/],
+] as const) {
+  test(slug + " publishes localized game metadata and consent-based GA4 views", () => {
+    for (const [file, lang] of [["index.html", "zh-Hant"], ["index.en.html", "en"]]) {
+      const path = "/showcase/" + slug + "/" + file;
+      const html = readFileSync("public" + path, "utf8");
+      assert.match(html, /name="robots" content="index,follow,max-image-preview:large"/);
+      assert.match(html, /src="\/language\.js\?v=[a-f0-9]+" data-native="true"/);
+      assert.doesNotMatch(html, /noindex|googletagmanager/);
+      const work = JSON.parse(html.match(/id="demo-work">(.+?)<\/script>/)![1]);
+      assert.equal(work["@type"], "VideoGame");
+      assert.equal(work.inLanguage, lang);
+      assert.equal(work.url, "https://thelonesomeera.com" + path);
+      assert.match(work.image.caption, lang === "en" ? en : zh);
+      const demo = visit(path);
+      assert.deepEqual(demo.events(), ["page_view", "demo_view"]);
+      assert.ok(JSON.stringify(demo.dataLayer).includes(`"content_slug":"${slug}"`));
+      assert.deepEqual(visit(path, "thelonesomeera.com", "no").events(), []);
+    }
+  });
+}
 
 test("L’INFINI publishes localized fragrance metadata and consent-based GA4 views", () => {
   for (const [file, lang] of [["index.html", "zh-Hant"], ["index.en.html", "en"]]) {

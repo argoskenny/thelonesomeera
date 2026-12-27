@@ -85,7 +85,7 @@ npm run dev
 - `node test/compare.mjs /tmp/before /tmp/after /tmp/compare.html` 比對兩次拍攝的鏡位、姿勢和時間，輸出可離線拖曳的對照頁。
 - `node test/renderer.mjs` 讀回 GPU 的深度與速度資料，檢查材質覆蓋、歷史影像交換、減少動態效果以及模擬持續掉幀時的降解析度。需要支援浮點渲染的 WebGL 2 裝置。
 - `node test/bench.mjs desktop phone crowd retina low` 實測 Chrome 的火把表演，用四秒暖機和七秒半取樣，列出 FPS、p95、p99 和掉幀。phone 模擬手機視窗，運算仍使用測試電腦的 GPU。
-- 主站從根目錄執行 `npm run build:ximending-busker` 做單項建置，`npm run build` 產生主站及雙語頁。路徑是 `/showcase/ximending-busker/index.html` 與 `index.en.html`，以 `preview: true` 隱藏。只有網址的人可以直接開啟，此設定沒有密碼保護。
+- 主站從根目錄執行 `npm run build:ximending-busker` 做單項建置，`npm run build` 產生主站及雙語頁。路徑是 `/showcase/ximending-busker/index.html` 與 `index.en.html`。遊戲收錄於 Demo 列表與網站地圖，沿用全站的 GA4 同意設定。
 - 主站啟動後，從遊戲目錄執行 `node test/controls.mjs http://127.0.0.1:4321` 檢查導覽、雙語、觸控及模擬手把。依實際伺服器調整連接埠。
 - 立體街道前景使用 HDR 照明及 PBR 材質，遠處建築用透視對齊的街景圖。道具碰撞採分步更新與簡化碰撞體，喜劇演出使用骨骼 IK、局部關節彈簧與定向初速。觀眾台詞以雙語對話泡泡呈現。
 

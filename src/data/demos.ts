@@ -61,13 +61,16 @@ const echoesWorks: Demo[] = [
 
 export const allDemos: Demo[] = [
   {
-    preview: true,
     category: "遊戲",
     title: "西門町街頭藝人模擬器",
     description: "在西門站六號出口拋接彩球、火把與珍奶。靠技巧賺掌聲，或靠出糗賺打賞。",
     image: "/images/demo-og/ximending-busker.jpg",
     href: "/showcase/ximending-busker/index.html",
     tags: ["Three.js", "雜耍", "台北"],
+    seo: {
+      description: "在台北西門町挑戰三分鐘街頭雜耍！跟著節奏接住彩球、火把和珍珠奶茶，累積連擊、吸引觀眾，失手也可能笑翻全場、賺到打賞。這款免費 3D 網頁遊戲支援鍵盤、觸控與手把。",
+      imageAlt: "戴黑禮帽、穿紅色燕尾服的街頭藝人在西門町霓虹招牌下拋接彩球，路人駐足圍觀。",
+    },
     model: "GPT-6",
   },
   {
