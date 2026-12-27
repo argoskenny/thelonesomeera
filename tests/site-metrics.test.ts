@@ -87,6 +87,7 @@ test("VÉLORA publishes both languages and reports a single demo view after cons
 for (const [slug, en, zh] of [
   ["taiwan-railway", /Pacific Ocean/, /太平洋/],
   ["ximending-busker", /Ximending/, /西門町/],
+  ["taipei-bus", /Xinyi Line/, /信義幹線/],
 ] as const) {
   test(slug + " publishes localized game metadata and consent-based GA4 views", () => {
     for (const [file, lang] of [["index.html", "zh-Hant"], ["index.en.html", "en"]]) {

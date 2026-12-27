@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="開著十二米低底盤公車，沿雨後的信義區接送乘客。">
+  <title>台北公車模擬器</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="./src/art/tickets.webp">
+  <link rel="prefetch" as="image" href="./src/art/revoked.webp">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body data-mode="title">
+  <canvas id="game" tabindex="-1"></canvas>
+  <div id="grade"></div>
+  <section id="home">
+    <a href="https://thelonesomeera.com/" class="brand"><i data-icon="home"></i>THE LONESOME ERA</a>
+    <main>
+      <div class="eyebrow"><i data-icon="bus"></i><span id="series">TAIPEI BUS SIMULATOR</span></div>
+      <h1 id="title">台北公車</h1>
+      <div class="run"><b>88</b><strong id="name"></strong><span id="stops"></span></div>
+      <div id="itinerary"><i></i><span id="from"></span><i></i><span id="to"></span></div>
+      <div class="actions">
+        <button id="start" class="primary" disabled><i data-icon="wheel"></i><span></span><kbd>Enter</kbd></button>
+        <button id="freeDrive" disabled><span></span><kbd>V</kbd></button>
+        <button id="guide"><i data-icon="keys"></i><span></span></button>
+      </div>
+    </main>
+    <footer><i data-icon="sun"></i><span id="weather"></span><em></em>17:42</footer>
+  </section>
+  <div id="options">
+    <button id="language"></button>
+    <button id="sound"></button>
+    <button id="optionsButton"><i data-icon="settings"></i></button>
+    <button id="full"><i data-icon="full"></i></button>
+  </div>
+  <section id="hud">
+    <div class="nav">
+      <div class="way"><i id="direction"></i><b id="distance"></b></div>
+      <div class="destination"><p><b id="status"></b><span id="ordinal"></span></p><strong id="place"></strong><p class="clock" id="schedule"><span id="now"></span><span id="due"></span></p></div>
+      <div id="fines">
+        <div><span id="countLabel"></span><b id="record"></b></div>
+        <div><span id="fineLabel"></span><b id="fineBalance"></b></div>
+      </div>
+    </div>
+    <div id="control">
+      <button id="camera" data-key="KeyC"><i data-icon="camera"></i><kbd>C</kbd></button>
+      <button id="pause"><i data-icon="pause"></i><kbd>Esc</kbd></button>
+    </div>
+    <div id="people"><i data-icon="user"></i><b id="riders"></b><span id="ring"></span></div>
+    <aside id="incident" role="alert" aria-atomic="true" hidden></aside>
+    <div id="speed"></div>
+    <button id="serve" class="primary" data-key="Enter" hidden><kbd>Enter</kbd><span></span></button>
+    <div id="prompt" role="status"></div>
+    <div id="touch">
+      <div class="buttons">
+        <button id="manual" aria-expanded="false" aria-controls="manualKeys"></button>
+        <span id="manualKeys" hidden><button data-key="KeyQ">Q</button><button data-key="KeyE">E</button><button data-key="KeyF">F</button><button data-key="KeyG">G</button><button data-key="Space">P</button><button data-key="KeyB">B</button></span>
+        <button data-key="KeyR">R</button><button data-key="KeyH">H</button>
+      </div>
+      <div class="steer"><button data-key="KeyA" data-hold>◀</button><button data-key="KeyD" data-hold>▶</button></div>
+      <div class="pedals"><button data-key="KeyS" data-hold></button><button data-key="KeyW" data-hold></button></div>
+    </div>
+  </section>
+  <dialog id="sheet" aria-labelledby="sheetTitle">
+    <div class="heading"><h2 id="sheetTitle"></h2><strong id="limitBadge" hidden></strong><button id="close"><i data-icon="close"></i></button></div>
+    <div id="sheetBody"></div>
+    <div class="bottom"><button id="resume" class="primary" autofocus><span></span><kbd>Enter</kbd></button><button id="return"></button></div>
+  </dialog>
+  <div id="loading"><i data-icon="bus"></i><strong>88</strong><span></span></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

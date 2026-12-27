@@ -74,6 +74,19 @@ export const allDemos: Demo[] = [
     model: "GPT-6",
   },
   {
+    category: "遊戲",
+    title: "台北公車模擬器",
+    description: "駕駛十二米低底盤公車，從市政府穿過雨後的信義區，沿途靠站接送乘客，準時抵達台北 101。",
+    image: "/images/demo-og/taipei-bus.jpg",
+    href: "/showcase/taipei-bus/index.html",
+    tags: ["Three.js", "駕駛模擬", "台北"],
+    seo: {
+      description: "在免費 3D 網頁遊戲《台北公車模擬器》駕駛 88 信義幹線，從捷運市政府站開往台北 101。沿途停靠六站，留意機車與行人、接送乘客，或切換自由駕駛探索雨後的信義區。支援鍵盤與觸控操作。",
+      imageAlt: "88 信義幹線公車行駛在雨後的台北街頭，遠處可見台北 101。",
+    },
+    model: "GPT-6",
+  },
+  {
     category: "場景",
     title: "雨歇｜青田十二巷",
     description:

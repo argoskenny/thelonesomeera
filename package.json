@@ -41,6 +41,7 @@
     "dev:velora": "npm --prefix showcase/velora run dev",
     "build:taiwan-railway": "npm --prefix showcase/taiwan-railway run build",
     "build:velora": "npm --prefix showcase/velora run build",
+    "build:taipei-bus": "npm --prefix showcase/taipei-bus run build -- --outDir ../../public/showcase/taipei-bus --emptyOutDir",
     "build:ximending-busker": "npm --prefix showcase/ximending-busker run build -- --outDir ../../public/showcase/ximending-busker --emptyOutDir",
     "build:sonic-river": "npm --prefix showcase/sonic-river run build",
     "build:qingtian-lane": "npm --prefix showcase/qingtian-lane run build",
