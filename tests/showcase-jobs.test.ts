@@ -25,7 +25,7 @@ test("the release keeps every showcase validation and bypasses local cache", () 
   assert.deepEqual(checks.test.toSorted(), [
     "ashfall", "bpd", "colorful_kart", "hell-rider-2", "hell-rider-3", "hell-rider-taipei",
     "iron-pour", "mini_fantasy", "monsoon-run", "pulsesync", "red-envelope", "rongan-after-rain", "room", "sonic-river",
-    "taipei-bus", "taipei-titans", "taiwan-demolition", "taiwan-railway", "taiwan_night_market", "trash-dash", "untamed", "velora",
+    "taipei-bus", "taipei-titans", "taiwan-demolition", "taiwan-railway", "taiwan_night_market", "the-bill-is-mine", "trash-dash", "untamed", "velora",
     "ximending-busker",
   ]);
   const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));

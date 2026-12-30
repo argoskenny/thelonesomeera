@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <title>這攤我請！｜THE BILL IS MINE</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/theme.css" />
+    <link rel="stylesheet" href="./src/hud.css" />
+    <link rel="preload" href="./brush.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <canvas id="game" tabindex="-1" aria-label="金滿樓"></canvas>
+    <div id="shade"></div>
+    <div id="boot">
+      <div>金滿樓</div>
+      <i></i>
+      <p>19:30　·　TAIPEI</p>
+    </div>
+    <main id="title" hidden>
+      <header><span class="lantern">宴</span><span id="venue"></span></header>
+      <section id="mast">
+        <h1 aria-label="這攤我請！"><span>這攤</span><span>我請</span><em>！</em></h1>
+        <div class="wordmark"><b></b>THE BILL IS MINE<b></b></div>
+      </section>
+      <div id="menu">
+        <p id="rule"></p>
+        <button data-act="start" class="gold" id="start"></button>
+        <footer id="misc"></footer>
+      </div>
+    </main>
+    <nav id="shortcuts" hidden>
+      <a id="home" href="https://thelonesomeera.com/" aria-label="The Lonesome Era"
+        ><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M2 11 12 3l10 8M5 10v11h5v-7h4v7h5V10" /></svg
+      ></a>
+      <button data-act="sound" id="sound"></button>
+      <button data-act="lang" id="lang"></button>
+    </nav>
+    <div id="hud" hidden>
+      <section id="score">
+        <ul id="roster" role="list"></ul>
+        <div id="alert" aria-live="polite"></div>
+      </section>
+      <div id="timer" role="timer">30</div>
+      <button id="pause" data-act="pause">Ⅱ</button>
+      <div id="mark" aria-hidden="true">1P</div>
+      <div id="call"></div>
+      <div id="subtitle" aria-live="polite"></div>
+      <div id="move"></div>
+      <div id="stick"><i></i></div>
+      <div id="actions">
+        <button data-act="attack" id="attack"></button>
+        <button data-act="guard" id="guard"></button>
+        <button data-act="spin" id="spin"></button>
+      </div>
+    </div>
+    <div id="fx" hidden></div>
+    <div id="finish" hidden>
+      <div id="endingCue"></div>
+      <div id="closingLine" role="status">
+        <div id="payer"></div>
+        <div id="quote"></div>
+      </div>
+      <button id="skip" data-act="skip"></button>
+    </div>
+    <div id="overlay" hidden>
+      <section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

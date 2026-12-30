@@ -1,5 +1,6 @@
 // Directory names shared by dependency installation and standalone builds.
 export const projects = [
+  "the-bill-is-mine",
   "linfini",
   "velora",
   "taiwan-railway",
@@ -46,6 +47,7 @@ export const checks = {
   lint: ["pulsesync", "course-of-empire"],
   typecheck: ["colorful_kart", "mini_fantasy", "pulsesync", "room", "taiwan_night_market", "untamed", "easylog", "linfini", "velora"],
   test: [
+    "the-bill-is-mine",
     "red-envelope",
     "velora",
     "taiwan-railway",

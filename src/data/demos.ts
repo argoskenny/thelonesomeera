@@ -62,6 +62,19 @@ const echoesWorks: Demo[] = [
 export const allDemos: Demo[] = [
   {
     category: "遊戲",
+    title: "這攤我請！",
+    description: "拿著信用卡衝向金滿樓的櫃檯，撞開大舅、迴旋揮卡，搶在五位長輩之前付掉一萬六千八百八十元！",
+    image: "/images/demo-og/the-bill-is-mine.jpg",
+    href: "/showcase/the-bill-is-mine/index.html",
+    tags: ["Three.js", "格鬥", "台灣辦桌"],
+    seo: {
+      description: "除夕圍爐，誰搶得到帳單？在這款免費 3D 台灣餐廳大亂鬥中，衝撞、迴旋揮卡，和五位親戚搶著付 16,880 元。先刷滿或在 30 秒倒數結束時領先就贏！支援鍵盤、觸控與手把。",
+      imageAlt: "金滿樓的結帳櫃檯前，穿藍襯衫的主角和五位親戚同時亮出信用卡。",
+    },
+    model: "GPT-6",
+  },
+  {
+    category: "遊戲",
     title: "紅包攻防戰：真的不用啦！",
     description: "大年初二，扮演大舅，在阿嬤家挑戰四位親戚。限時六十秒，紅包留在誰手上，誰就輸了！",
     image: "/images/demo-og/red-envelope.jpg",

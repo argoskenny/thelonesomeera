@@ -1,0 +1,17 @@
+{
+  "name": "the-bill-is-mine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4398 --strictPort --base /showcase/the-bill-is-mine/",
+    "build": "vite build --base ./",
+    "test": "node --test test/*.test.js",
+    "playtest": "node test/playtest.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "@dimforge/rapier3d-compat": "0.19.3"
+  },
+  "devDependencies": { "playwright": "1.61.1", "vite": "6.4.3" }
+}
