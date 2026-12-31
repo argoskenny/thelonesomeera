@@ -46,7 +46,7 @@ const languageScript = "/language.js?v=" +
 
 export function languageTags(href: string) {
   const key = href.split("/")[2] ?? "selfiecat";
-  const native = ["the-bill-is-mine", "red-envelope", "ximending-busker", "taipei-bus", "linfini", "taiwan-railway", "velora", "selfiecat", "taiwan_night_market", "rongan-after-rain", "trash-dash", "taiwan-demolition", "sonic-river"].includes(key);
+  const native = ["forme", "the-bill-is-mine", "red-envelope", "ximending-busker", "taipei-bus", "linfini", "taiwan-railway", "velora", "selfiecat", "taiwan_night_market", "rongan-after-rain", "trash-dash", "taiwan-demolition", "sonic-river"].includes(key);
   // Production caches JavaScript for seven days, including unbundled dictionaries.
   const file = "/locales/" + key + ".js";
   const dictionary = native ? "" : file + "?v=" +

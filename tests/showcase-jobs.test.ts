@@ -20,10 +20,10 @@ test("the install and build registry has unique, source-backed projects", () => 
 test("the release keeps every showcase validation and bypasses local cache", () => {
   assert.deepEqual(checks.lint.toSorted(), ["course-of-empire", "pulsesync"]);
   assert.deepEqual(checks.typecheck.toSorted(), [
-    "colorful_kart", "easylog", "linfini", "mini_fantasy", "pulsesync", "room", "taiwan_night_market", "untamed", "velora",
+    "colorful_kart", "easylog", "forme", "linfini", "mini_fantasy", "pulsesync", "room", "taiwan_night_market", "untamed", "velora",
   ]);
   assert.deepEqual(checks.test.toSorted(), [
-    "ashfall", "bpd", "colorful_kart", "hell-rider-2", "hell-rider-3", "hell-rider-taipei",
+    "ashfall", "bpd", "colorful_kart", "forme", "hell-rider-2", "hell-rider-3", "hell-rider-taipei",
     "iron-pour", "mini_fantasy", "monsoon-run", "pulsesync", "red-envelope", "rongan-after-rain", "room", "sonic-river",
     "taipei-bus", "taipei-titans", "taiwan-demolition", "taiwan-railway", "taiwan_night_market", "the-bill-is-mine", "trash-dash", "untamed", "velora",
     "ximending-busker",

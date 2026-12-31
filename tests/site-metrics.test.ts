@@ -84,14 +84,15 @@ test("VÉLORA publishes both languages and reports a single demo view after cons
   }
 });
 
-for (const [slug, en, zh] of [
+for (const [slug, en, zh, type = "VideoGame"] of [
+  ["forme", /Sella walnut chair/, /Sella 胡桃木單椅/, "CreativeWork"],
   ["the-bill-is-mine", /Jin Man Lou/, /金滿樓/],
   ["red-envelope", /Cousin Lin/, /表姊/],
   ["taiwan-railway", /Pacific Ocean/, /太平洋/],
   ["ximending-busker", /Ximending/, /西門町/],
   ["taipei-bus", /Xinyi Line/, /信義幹線/],
 ] as const) {
-  test(slug + " publishes localized game metadata and consent-based GA4 views", () => {
+  test(slug + " publishes localized demo metadata and consent-based GA4 views", () => {
     for (const [file, lang] of [["index.html", "zh-Hant"], ["index.en.html", "en"]]) {
       const path = "/showcase/" + slug + "/" + file;
       const html = readFileSync("public" + path, "utf8");
@@ -99,7 +100,7 @@ for (const [slug, en, zh] of [
       assert.match(html, /src="\/language\.js\?v=[a-f0-9]+" data-native="true"/);
       assert.doesNotMatch(html, /noindex|googletagmanager/);
       const work = JSON.parse(html.match(/id="demo-work">(.+?)<\/script>/)![1]);
-      assert.equal(work["@type"], "VideoGame");
+      assert.equal(work["@type"], type);
       assert.equal(work.inLanguage, lang);
       assert.equal(work.url, "https://thelonesomeera.com" + path);
       assert.match(work.image.caption, lang === "en" ? en : zh);

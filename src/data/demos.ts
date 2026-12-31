@@ -61,6 +61,19 @@ const echoesWorks: Demo[] = [
 
 export const allDemos: Demo[] = [
   {
+    category: "網站",
+    title: "FORMÉ｜形塑寧靜的家具",
+    description: "從一張胡桃木單椅出發，拆解榫接、細看五種材質，走進一座隨日光變化的湖畔住宅。探索 FORMÉ 的六件家具。",
+    image: "/images/demo-og/forme.jpg",
+    href: "/showcase/forme/index.html",
+    tags: ["Three.js", "WebGL", "Furniture"],
+    seo: {
+      description: "走進 FORMÉ 的 3D 家具展覽，拆解 Sella 胡桃木單椅、比較五種材質，旋轉六款家具查看尺寸，再看湖畔住宅從晨光走入夜色。",
+      imageAlt: "午後陽光穿過白色窗簾，FORMÉ 的 Sella 胡桃木單椅在石材地面投下長影。",
+    },
+    model: "GPT-6",
+  },
+  {
     category: "遊戲",
     title: "這攤我請！",
     description: "拿著信用卡衝向金滿樓的櫃檯，撞開大舅、迴旋揮卡，搶在五位長輩之前付掉一萬六千八百八十元！",

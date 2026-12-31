@@ -1,0 +1,228 @@
+.print-edition {
+  background: #140e0d;
+}
+.print-edition section {
+  position: relative;
+  outline: 0;
+  scroll-margin-top: 76px;
+}
+.print-edition img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.print-head {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 76px;
+  z-index: 2;
+  transition: background 0.34s;
+  pointer-events: none;
+}
+.print-head.opaque {
+  background: #211712;
+}
+.print-head header {
+  top: max(16px, env(safe-area-inset-top));
+  filter: drop-shadow(0 1px 4px #180c0666);
+}
+.print-cover,
+.print-samples {
+  display: flex;
+  align-items: flex-end;
+  isolation: isolate;
+  min-height: 100svh;
+  padding: var(--base) var(--edge);
+}
+.print-edition :is(.print-cover, .print-samples) img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.print-cover h1 {
+  font-size: min(5.2vw, 8dvh);
+  text-shadow: 0 1px 9px #180d06b2;
+}
+.print-note {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  margin-left: auto;
+  font-size: 0.84rem;
+  text-shadow: 0 1px 5px #1a0f09;
+}
+.print-note button {
+  font-size: inherit;
+}
+.print-spread {
+  display: grid;
+  align-items: center;
+  background: #f5eee6;
+  color: var(--ink);
+  grid-template-columns: 1fr 1fr;
+  gap: 7vw;
+  padding: 7vw;
+}
+.print-spread h2 {
+  margin: 1.3rem 0 0.28em;
+}
+.print-spread p,
+.print-samples p {
+  margin-top: 1.1em;
+  max-width: 39ch;
+}
+.print-spread ol {
+  padding: 0;
+  list-style: decimal-leading-zero inside;
+  margin: 1.9em 0 0;
+  line-height: 2.13;
+}
+.print-spread li {
+  border-bottom: 1px solid #3828143b;
+}
+.print-spread li::marker {
+  font-size: 0.75em;
+  color: #6c5c52;
+}
+.print-spread div > em {
+  font-size: 1.52em;
+}
+.print-samples {
+  min-height: 87svh;
+}
+.print-samples::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(16deg, #130c09b5, transparent 72%);
+  z-index: -1;
+}
+.print-pieces {
+  grid-template-columns: 1.35fr 1fr;
+  padding: 7vw var(--edge);
+  gap: 6vw;
+  min-height: min(85svh, 70vw);
+}
+.print-pieces > img,
+.print-room img {
+  animation: reveal 0.53s both;
+}
+.print-controls,
+.print-controls a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.print-controls {
+  margin-top: 2rem;
+}
+.print-controls a {
+  margin-left: 1em;
+}
+.print-room > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 1rem 0;
+}
+.print-room img {
+  max-height: calc(100svh - 76px - 6em);
+  object-fit: contain;
+}
+.print-room button {
+  min-height: 55px;
+  color: #b59880;
+  flex-direction: column;
+}
+.print-room em {
+  font-size: 1.5em;
+}
+.print-room button[aria-pressed='true'] {
+  color: var(--milk);
+  text-decoration: underline;
+  text-underline-offset: 0.36em;
+}
+.print-end {
+  text-align: center;
+  padding: 4vw 0 var(--base);
+  background: #120c0b;
+}
+.print-end img {
+  max-width: min(1280px, 116svh);
+  margin: 0 auto;
+  mask-image: radial-gradient(ellipse closest-side at 50% 44%, #000 80%, transparent 131%);
+}
+.print-end h2 {
+  width: min(52%, 61svh);
+  margin: max(-18vw, -230px, -21svh) auto 0;
+  position: relative;
+}
+.print-end p {
+  font: 400 2rem var(--serif);
+  margin: 1em 0;
+}
+.print-end a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 3em auto 0;
+  gap: 0.4rem;
+  width: max-content;
+}
+:lang(zh-Hant) .print-edition em {
+  font-style: normal;
+}
+@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+  .print-cover {
+    flex-direction: column;
+    align-items: start;
+    justify-content: end;
+    gap: 4dvh;
+  }
+  .print-cover h1 {
+    font-size: min(10vw, 5dvh);
+  }
+  .print-note {
+    margin: 0;
+    font-size: 0.83em;
+  }
+  .print-spread {
+    grid-template-columns: 1fr;
+    gap: 6dvh;
+    padding: var(--base) var(--edge);
+  }
+  .print-spread div > h2,
+  .print-samples h2 {
+    font-size: 11vw;
+  }
+  .print-spread > img {
+    max-height: 50svh;
+    object-fit: contain;
+  }
+  .print-room em {
+    font-size: 1em;
+  }
+  .print-end h2 {
+    width: 75%;
+  }
+  .print-end p {
+    font-size: 1.44rem;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .print-edition .print-cover picture img {
+    object-fit: cover;
+  }
+  .print-cover::after {
+    content: '';
+    position: absolute;
+    inset: 68% 0 0;
+    background: linear-gradient(transparent, #1d100bd1);
+    z-index: -1;
+  }
+  .print-samples {
+    min-height: 65svh;
+  }
+}
